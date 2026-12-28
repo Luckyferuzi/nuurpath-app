@@ -66,11 +66,12 @@ const FullFooter = ({ brand }) => {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_1fr_1fr_1.1fr]">
           <div>
             <Link to="/" className="inline-flex items-center gap-3.5 text-left">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/95 p-1.5 shadow-sm">
+              <div className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm">
                 <img
                   src="/nuurpath-logo-clean.png"
                   alt={brand.shortName || 'NuurPath'}
-                  className="h-full w-full object-contain"
+                  className="h-10 w-auto object-contain"
+                  loading="eager"
                   onError={(e) => {
                     e.currentTarget.src = '/nuurpath-logo.png';
                   }}

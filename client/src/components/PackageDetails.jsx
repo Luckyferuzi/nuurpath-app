@@ -219,10 +219,10 @@ const PackageDetails = () => {
         <img
           src={headerBackdropImage}
           alt={pkg.title}
-          className="absolute inset-0 h-full w-full object-cover object-[center_62%] opacity-60"
+          className="absolute inset-0 h-full w-full object-cover object-[center_68%] opacity-70"
           loading="eager"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081B26]/94 via-[#081B26]/78 to-[#081B26]/42" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081B26]/88 via-[#081B26]/60 to-[#081B26]/22" aria-hidden="true" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
             <Link to="/packages" className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E9D9B3] hover:text-white">

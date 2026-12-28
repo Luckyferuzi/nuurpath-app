@@ -76,11 +76,11 @@ export const PublicPageHeader = ({
         <img
           src={coverImage}
           alt={title || 'NuurPath'}
-          className="absolute inset-0 h-full w-full object-cover object-[center_62%] opacity-60"
+          className="absolute inset-0 h-full w-full object-cover object-[center_68%] opacity-70"
           loading="eager"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#081B26]/92 via-[#081B26]/75 to-[#081B26]/40"
+          className="absolute inset-0 bg-gradient-to-r from-[#081B26]/88 via-[#081B26]/60 to-[#081B26]/22"
           aria-hidden="true"
         />
       </>
