@@ -172,9 +172,9 @@ const Navbar = () => {
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-t border-[#E4E8E5] bg-white px-4 pb-6 pt-3 shadow-2xl lg:hidden"
+            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-t border-[#E4E8E5] bg-white px-4 py-3.5 shadow-xl lg:hidden"
           >
-            <div className="divide-y divide-[#F0F2F0]">
+            <div className="grid grid-cols-2 gap-1.5">
               {customerLinks.map((link) => (
                 <NavLink
                   key={link.to}
@@ -182,82 +182,77 @@ const Navbar = () => {
                   end={link.to === '/'}
                   onClick={() => setIsMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center justify-between px-2 py-3 text-sm font-medium transition-colors ${
+                    `flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'font-semibold text-[#0B5D3B]'
-                        : 'text-[#0D1B24] hover:text-[#0B5694]'
+                        ? 'bg-[#F7F8F6] font-semibold text-[#0B5D3B]'
+                        : 'text-[#0D1B24] hover:bg-[#F7F8F6] hover:text-[#0B5694]'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <span>{link.label}</span>
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-[#C49A3D]' : 'bg-transparent'}`}
-                        aria-hidden="true"
-                      />
+                      <span className="truncate">{link.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C49A3D]" aria-hidden="true" />
+                      )}
                     </>
                   )}
                 </NavLink>
               ))}
             </div>
 
-            <div className="mt-4 border-t border-[#E4E8E5] pt-4">
+            <div className="mt-3 border-t border-[#E4E8E5] pt-3">
               {isAuthenticated ? (
-                <div className="grid gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <Link
                     to="/dashboard"
                     onClick={() => setIsMenuOpen(false)}
-                    className="rounded-lg bg-[#081B26] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                    className="flex-1 rounded-lg bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white"
                   >
                     My Account
                   </Link>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      to="/wishlist"
-                      onClick={() => setIsMenuOpen(false)}
-                      className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-sm font-medium text-[#0D1B24]"
-                    >
-                      Saved
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      type="button"
-                      className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-sm font-medium text-[#52626D]"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
+                  <Link
+                    to="/wishlist"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-xs font-medium text-[#0D1B24]"
+                  >
+                    Saved
+                  </Link>
                   {isStaffUser && (
                     <Link
                       to="/admin"
                       onClick={() => setIsMenuOpen(false)}
-                      className="rounded-lg bg-[#C49A3D] px-4 py-2.5 text-center text-sm font-semibold text-[#081B26]"
+                      className="rounded-lg bg-[#C49A3D] px-3 py-2 text-center text-xs font-semibold text-[#081B26]"
                     >
                       Staff Desk
                     </Link>
                   )}
+                  <button
+                    onClick={handleLogout}
+                    type="button"
+                    className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-xs font-medium text-[#52626D]"
+                  >
+                    Sign Out
+                  </button>
                 </div>
               ) : (
-                <Link
-                  to="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg bg-[#081B26] px-4 py-3 text-center text-sm font-semibold text-white"
-                >
-                  Account Sign In
-                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-lg bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white"
+                  >
+                    Account Sign In
+                  </Link>
+                  <Link
+                    to="/book-consultation"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-lg border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-2 text-center text-xs font-semibold text-[#0B5D3B]"
+                  >
+                    Book Advisor →
+                  </Link>
+                </div>
               )}
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F8F6] px-3.5 py-2.5 text-xs text-[#52626D]">
-                <span>Dar es Salaam &amp; Bukoba</span>
-                <Link
-                  to="/book-consultation"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="font-semibold text-[#0B5D3B] hover:underline"
-                >
-                  Speak to an advisor →
-                </Link>
-              </div>
             </div>
           </nav>
         </>

@@ -1732,10 +1732,6 @@
     border-color: #e4e8e5;
   }
 
-  :where(.divide-\[\#F0F2F0\] > :not(:last-child)) {
-    border-color: #f0f2f0;
-  }
-
   :where(.divide-white\/10 > :not(:last-child)) {
     border-color: #ffffff1a;
   }
