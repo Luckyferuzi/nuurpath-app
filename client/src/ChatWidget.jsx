@@ -9,8 +9,8 @@ const ChatMessage = ({ msg, currentUser }) => {
     const isOwnMessage = msg.email === currentUser.email;
     const alignClass = isOwnMessage ? 'justify-end' : 'justify-start';
     const bubbleClass = isOwnMessage
-        ? 'bg-[#0B1C3E] text-white rounded-br-none'
-        : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none shadow-sm';
+        ? 'bg-[#081B26] text-white rounded-br-none'
+        : 'bg-white border border-[#E4E8E5] text-[#081B26] rounded-bl-none shadow-sm';
 
     return (
         <div className={`mb-3 flex ${alignClass}`}>
@@ -157,37 +157,40 @@ const ChatWidget = () => {
     if (!isAuthenticated) return null;
 
     return (
-        <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end">
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
             {isOpen && (
-                <div className="bg-white w-80 h-96 rounded-lg shadow-2xl border border-gray-200 flex flex-col mb-4 overflow-hidden">
-                    <div className="bg-[#0B1C3E] text-white p-4 flex justify-between items-center">
-                        <h3 className="font-bold">Support Chat</h3>
-                        <button onClick={() => setIsOpen(false)} className="text-white hover:text-gray-300">
+                <div className="bg-white w-80 h-96 rounded-2xl shadow-2xl border border-[#E4E8E5] flex flex-col mb-3 overflow-hidden">
+                    <div className="bg-[#081B26] text-white px-4 py-3.5 flex justify-between items-center">
+                        <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C49A3D]">NuurPath</p>
+                            <h3 className="text-sm font-semibold">Live Support</h3>
+                        </div>
+                        <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white text-lg leading-none">
                             ×
                         </button>
                     </div>
 
                     {socketError ? (
-                        <div className="flex-1 p-6 bg-gray-50 flex flex-col justify-center text-center">
-                            <p className="text-sm text-gray-600 mb-4">{socketError}</p>
+                        <div className="flex-1 p-6 bg-[#F7F8F6] flex flex-col justify-center text-center">
+                            <p className="text-sm text-[#4A5A53] mb-4">{socketError}</p>
                             <a
                                 href={whatsappUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center rounded-md bg-[#25D366] px-4 py-2 text-sm font-bold text-white"
+                                className="inline-flex items-center justify-center rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white"
                             >
                                 Continue on WhatsApp
                             </a>
                         </div>
                     ) : (
                         <>
-                            <div className="flex-1 p-4 overflow-y-auto bg-gray-50">
+                            <div className="flex-1 p-4 overflow-y-auto bg-[#F7F8F6]">
                                 {renderMessages()}
-                                {isTyping && <div className="text-xs text-gray-500 italic ml-2 mb-2">Support is typing...</div>}
+                                {isTyping && <div className="text-xs text-[#6D7C75] italic ml-2 mb-2">Support is typing...</div>}
                                 <div ref={messagesEndRef} />
                             </div>
 
-                            <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-gray-200 flex gap-2 items-center">
+                            <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-[#E4E8E5] flex gap-2 items-center">
                                 <input
                                     type="file"
                                     ref={fileInputRef}
@@ -198,10 +201,10 @@ const ChatWidget = () => {
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="text-gray-500 hover:text-[#0B1C3E] p-1 transition-colors"
+                                    className="text-[#4A5A53] hover:text-[#081B26] p-1 transition-colors"
                                     title="Send Image"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
                                 </button>
@@ -210,11 +213,11 @@ const ChatWidget = () => {
                                     value={message}
                                     onChange={handleInputChange}
                                     placeholder="Type a message..."
-                                    className="flex-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:border-[#0B1C3E] text-sm"
+                                    className="flex-1 px-3 py-2 border border-[#E4E8E5] rounded-xl focus:outline-none focus:border-[#081B26] text-sm"
                                 />
                                 <button
                                     type="submit"
-                                    className="bg-[#D4AF37] text-white p-2 rounded-md hover:bg-[#b5952f] transition-colors"
+                                    className="bg-[#C49A3D] text-[#081B26] p-2 rounded-xl hover:bg-[#d6ad50] transition-colors"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
@@ -228,7 +231,8 @@ const ChatWidget = () => {
 
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="bg-[#0B1C3E] text-white p-4 rounded-full shadow-lg hover:bg-[#1a2f55] transition-all transform hover:scale-105 flex items-center justify-center"
+                aria-label="Open support chat"
+                className="bg-[#081B26] text-white p-3.5 rounded-full shadow-lg border border-white/15 hover:bg-[#0D2B3E] transition-all flex items-center justify-center"
             >
                 {isOpen ? (
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

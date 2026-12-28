@@ -1,123 +1,83 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from '../lib/api';
+import { usePublicContent } from '../contexts/PublicContentContext.jsx';
+import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
+
+const DEFAULT_SECTIONS = [
+  {
+    title: '1. Introduction',
+    body: 'Welcome to NuurPath International Ltd. These Terms and Conditions govern your use of our website, your traveler account, and any Hajj, Umrah, holiday package, flight, consultation, visa, or passport inquiry submitted through NuurPath.',
+  },
+  {
+    title: '2. Inquiries, Pricing & Confirmation',
+    body: 'Submissions through the website are formal inquiries subject to availability, airline or hotel confirmation, and direct review by our team. Displayed prices are starting estimates and are confirmed in writing before any payment is requested. NuurPath does not collect automated card payments online.',
+  },
+  {
+    title: '3. Communication & Follow-Up',
+    body: 'By submitting an inquiry, you consent to NuurPath contacting you by phone, WhatsApp, or email to confirm travel dates, review documents, and coordinate next steps.',
+  },
+  {
+    title: '4. Travel Documents & Visas',
+    body: 'Travelers are responsible for ensuring passport validity (typically at least 6 months beyond travel) and accurate personal documentation. While NuurPath provides expert visa and passport guidance, final issuance rests with the respective embassy or government authority.',
+  },
+  {
+    title: '5. Changes, Cancellations & Supplier Rules',
+    body: 'Confirmed air tickets, hotels, ground transport, and pilgrimage permits are governed by the terms of the respective airlines, hotels, and official authorities. Any changes or cancellations depend on supplier rules at the time of request.',
+  },
+];
 
 const TermsAndConditions = () => {
-    useEffect(() => {
-        window.scrollTo(0, 0);
-        document.title = "Terms and Conditions | NuurPath International Limited";
-    }, []);
+  const { siteConfig } = usePublicContent();
+  const [customContent, setCustomContent] = useState('');
 
-    const containerStyle = {
-        padding: '60px 20px',
-        backgroundColor: '#f9fafb', // gray-50
-        minHeight: '100vh',
-        fontFamily: "'Plus Jakarta Sans', sans-serif"
-    };
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = 'Terms and Conditions | NuurPath International Ltd';
 
-    const contentWrapperStyle = {
-        maxWidth: '900px',
-        margin: '0 auto'
-    };
+    axios.get('/content/terms')
+      .then((res) => {
+        if (res.data?.content) setCustomContent(res.data.content);
+      })
+      .catch(() => {});
+  }, []);
 
-    const headerStyle = {
-        fontSize: '2.25rem',
-        fontWeight: '900',
-        textTransform: 'uppercase',
-        letterSpacing: '-0.05em',
-        color: '#0B1C3E', // brand-primary
-        marginBottom: '2rem',
-        lineHeight: '1'
-    };
+  const legalEmail = siteConfig?.brand?.legalEmail || siteConfig?.brand?.email || 'info@nuurpath.com';
 
-    const dividerStyle = {
-        height: '4px',
-        width: '64px',
-        backgroundColor: '#D4AF37', // brand-accent
-        marginBottom: '3rem'
-    };
+  return (
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
+      <PublicPageHeader
+        eyebrow="Legal & Transparency"
+        title="Terms and Conditions"
+        description="Clear terms governing travel inquiries, confirmations, and documentation support with NuurPath International Ltd."
+      />
 
-    const cardStyle = {
-        backgroundColor: 'white',
-        padding: '3rem',
-        borderRadius: '2.5rem',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        border: '1px solid #f3f4f6',
-        color: '#4b5563', // gray-600
-        lineHeight: '1.625'
-    };
-
-    const sectionTitleStyle = {
-        fontSize: '1.25rem',
-        fontWeight: '900',
-        color: '#0B1C3E',
-        textTransform: 'uppercase',
-        marginBottom: '1rem',
-        letterSpacing: '-0.025em'
-    };
-
-    const sectionStyle = {
-        marginBottom: '2rem'
-    };
-
-    return (
-        <div style={containerStyle}>
-            <div style={contentWrapperStyle}>
-                <h1 style={headerStyle}>Terms and Conditions</h1>
-                <div style={dividerStyle}></div>
-                
-                <div style={cardStyle}>
-                    <p style={{ fontWeight: 'bold', color: '#1f2937', marginBottom: '2rem' }}>Effective Date: January 2024</p>
-                    
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>1. Introduction</h3>
-                        <p>
-                            Welcome to NuurPath International Limited. These Terms and Conditions govern your use of our website, your account, and any package, flight, consultation, or service request you submit through NuurPath.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>2. Requests, Pricing, and Confirmation</h3>
-                        <p>
-                            Requests submitted through the website are expressions of interest and are subject to review, availability, and follow-up confirmation from our team. Prices shown on the website are estimated package values and may change before your itinerary or service is confirmed. NuurPath does not collect online payment on the website unless clearly stated otherwise.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>3. Communication and Follow-Up</h3>
-                        <p>
-                            By submitting a request, you agree that NuurPath may contact you by phone, email, or WhatsApp to confirm details, request documents, share updates, or continue service coordination.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>4. Travel Documents</h3>
-                        <p>
-                            It is the traveler&apos;s responsibility to ensure that all travel documents, including passports and visas, are valid and complete. NuurPath may provide guidance, reminders, or application support, but we do not guarantee visa issuance, passport approval, or other government decisions.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>5. Changes, Cancellations, and Supplier Terms</h3>
-                        <p>
-                            Confirmed travel arrangements may be subject to airline, hotel, transport, embassy, or other third-party supplier rules. Cancellations, changes, refunds, and administration fees may vary depending on the supplier and the stage of your request or confirmed itinerary.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>6. Liability</h3>
-                        <p>
-                            NuurPath International Limited acts as an intermediary and service coordinator for independent suppliers that provide transportation, accommodation, appointments, tours, documentation support, or related services. Those services remain subject to the suppliers&apos; own terms and conditions.
-                        </p>
-                    </div>
-
-                    <div style={{ paddingTop: '2rem', borderTop: '1px solid #f3f4f6' }}>
-                        <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>
-                            For legal or privacy inquiries, please contact us at <a href="mailto:legal@nuurpathtravels.com" style={{ color: '#0B1C3E', fontWeight: 'bold', textDecoration: 'none' }}>legal@nuurpathtravels.com</a>. You can also review our <a href="/privacy" style={{ color: '#0B1C3E', fontWeight: 'bold', textDecoration: 'none' }}>Privacy Policy</a>.
-                        </p>
-                    </div>
-                </div>
+      <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="mx-auto max-w-4xl rounded-2xl bg-white p-7 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-10">
+          {customContent ? (
+            <div className="whitespace-pre-line text-sm leading-7 text-[#52626D]">
+              {customContent}
             </div>
+          ) : (
+            <div className="space-y-7">
+              {DEFAULT_SECTIONS.map((section) => (
+                <section key={section.title}>
+                  <h2 className="font-display text-2xl font-semibold text-[#081B26]">{section.title}</h2>
+                  <p className="mt-2 text-sm leading-7 text-[#52626D]">{section.body}</p>
+                </section>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-8 border-t border-[#E4E8E5] pt-5 text-sm text-[#52626D]">
+            Questions regarding these terms may be sent to{' '}
+            <a href={`mailto:${legalEmail}`} className="font-semibold text-[#0B5694] hover:underline">
+              {legalEmail}
+            </a>.
+          </div>
         </div>
-    );
+      </PublicPageShell>
+    </div>
+  );
 };
 
 export default TermsAndConditions;

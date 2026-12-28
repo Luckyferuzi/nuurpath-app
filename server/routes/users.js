@@ -34,7 +34,7 @@ async function countAdmins() {
 }
 
 // @route   GET api/users
-// @desc    Get all users with pagination
+// @desc    Get all users with pagination, search, and role filtering
 // @access  Private (Admin)
 router.get('/', auth, requireAdmin, async (req, res) => {
     try {
@@ -45,21 +45,54 @@ router.get('/', auth, requireAdmin, async (req, res) => {
 
         const limit = 10;
         const skip = (page - 1) * limit;
+        const search = toTrimmedString(req.query.search);
+        const roleFilter = toTrimmedString(req.query.role).toLowerCase();
 
-        const [users, totalUsers] = await prisma.$transaction([
+        const where = {};
+
+        if (search) {
+            where.OR = [
+                { name: { contains: search, mode: 'insensitive' } },
+                { email: { contains: search, mode: 'insensitive' } },
+            ];
+        }
+
+        if (roleFilter === 'staff') {
+            where.role = { in: [ADMIN_ROLE, MANAGER_ROLE] };
+        } else if (roleFilter === 'customers' || roleFilter === USER_ROLE) {
+            where.role = { equals: USER_ROLE, mode: 'insensitive' };
+        } else if (roleFilter === ADMIN_ROLE || roleFilter === MANAGER_ROLE) {
+            where.role = { equals: roleFilter, mode: 'insensitive' };
+        }
+
+        const [users, filteredTotal, totalAll, staffCount, customerCount, adminCount, managerCount] = await prisma.$transaction([
             prisma.user.findMany({
+                where,
                 skip,
                 take: limit,
                 orderBy: { createdAt: 'desc' },
-                select: { id: true, name: true, email: true, role: true, createdAt: true }
+                select: { id: true, name: true, email: true, role: true, createdAt: true },
             }),
-            prisma.user.count()
+            prisma.user.count({ where }),
+            prisma.user.count(),
+            prisma.user.count({ where: { role: { in: [ADMIN_ROLE, MANAGER_ROLE] } } }),
+            prisma.user.count({ where: { role: { equals: USER_ROLE, mode: 'insensitive' } } }),
+            prisma.user.count({ where: { role: { equals: ADMIN_ROLE, mode: 'insensitive' } } }),
+            prisma.user.count({ where: { role: { equals: MANAGER_ROLE, mode: 'insensitive' } } }),
         ]);
 
         res.json({
             users,
             currentPage: page,
-            totalPages: Math.ceil(totalUsers / limit)
+            totalPages: Math.max(1, Math.ceil(filteredTotal / limit)),
+            totalUsers: filteredTotal,
+            counts: {
+                all: totalAll,
+                staff: staffCount,
+                customers: customerCount,
+                admin: adminCount,
+                manager: managerCount,
+            },
         });
     } catch (err) {
         console.error(err.message);

@@ -65,12 +65,12 @@ const FeaturedPackagesCarousel = () => {
         className="absolute inset-0 transform bg-cover bg-center transition-all duration-700 ease-in-out hover:scale-105"
         style={{ backgroundImage: `url(${imageUrl})` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1C3E] via-[#0B1C3E]/50 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081B26] via-[#081B26]/50 to-transparent"></div>
       </div>
 
       <div className="absolute bottom-0 left-0 z-10 w-full p-8 text-white md:p-12">
         <div className="max-w-3xl animate-fadeInUp">
-          <span className="mb-4 inline-block rounded-full bg-[#D4AF37] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#0B1C3E]">
+          <span className="mb-4 inline-block rounded-full bg-[#C49A3D] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#081B26]">
             Featured Package
           </span>
           <h2 className="mb-4 text-4xl font-black leading-tight drop-shadow-lg md:text-6xl">
@@ -85,13 +85,13 @@ const FeaturedPackagesCarousel = () => {
           <div className="flex flex-wrap gap-4">
             <Link
               to={`/packages/${currentPackage._id || currentPackage.id}`}
-              className="rounded-lg bg-[#D4AF37] px-8 py-3 font-bold text-[#0B1C3E] shadow-lg transition-colors hover:bg-white"
+              className="rounded-lg bg-[#C49A3D] px-8 py-3 font-bold text-[#081B26] shadow-lg transition-colors hover:bg-white"
             >
               View Package
             </Link>
             <Link
               to={`/book/${currentPackage._id || currentPackage.id}`}
-              className="rounded-lg border-2 border-white bg-transparent px-8 py-3 font-bold text-white shadow-lg transition-colors hover:bg-white hover:text-[#0B1C3E]"
+              className="rounded-lg border-2 border-white bg-transparent px-8 py-3 font-bold text-white shadow-lg transition-colors hover:bg-white hover:text-[#081B26]"
             >
               Request Package
             </Link>
@@ -126,7 +126,7 @@ const FeaturedPackagesCarousel = () => {
             key={idx}
             onClick={() => setCurrentIndex(idx)}
             className={`h-2 rounded-full transition-all duration-300 ${
-              idx === currentIndex ? 'w-8 bg-[#D4AF37]' : 'w-2 bg-white/50 hover:bg-white'
+              idx === currentIndex ? 'w-8 bg-[#C49A3D]' : 'w-2 bg-white/50 hover:bg-white'
             }`}
             aria-label={`Go to slide ${idx + 1}`}
             type="button"

@@ -396,7 +396,7 @@ const ManageMediaPosts = () => {
               setShowForm(true);
             }
           }}
-          className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b]"
+          className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
         >
           {showForm ? 'Close Form' : 'Add Travel Evidence'}
         </button>
@@ -433,7 +433,7 @@ const ManageMediaPosts = () => {
                   value={formData.title}
                   onChange={(event) => setFormData({ ...formData, title: event.target.value })}
                   required
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
               <label className="block">
@@ -443,7 +443,7 @@ const ManageMediaPosts = () => {
                   value={formData.destination}
                   onChange={(event) => setFormData({ ...formData, destination: event.target.value })}
                   placeholder="Makkah, Madinah, Zanzibar, Kigali..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
               <label className="block lg:col-span-2">
@@ -453,7 +453,7 @@ const ManageMediaPosts = () => {
                   onChange={(event) => setFormData({ ...formData, caption: event.target.value })}
                   required
                   placeholder="Explain what happened, what the traveler experienced, or what this evidence proves."
-                  className="h-32 w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="h-32 w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
               <label className="block">
@@ -462,7 +462,7 @@ const ManageMediaPosts = () => {
                   type="date"
                   value={formData.eventDate}
                   onChange={(event) => setFormData({ ...formData, eventDate: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
               <label className="block">
@@ -470,7 +470,7 @@ const ManageMediaPosts = () => {
                 <select
                   value={formData.relatedPackageId}
                   onChange={(event) => setFormData({ ...formData, relatedPackageId: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 >
                   <option value="">Not linked to a package</option>
                   {packages.map((pkg) => (
@@ -485,20 +485,20 @@ const ManageMediaPosts = () => {
                   value={formData.videoUrl}
                   onChange={(event) => setFormData({ ...formData, videoUrl: event.target.value })}
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
             </div>
 
-            <div className="rounded-[1.5rem] border border-[#ebe4d3] bg-[#fbfaf7] p-5">
+            <div className="rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-black text-[#101c2d]">Images</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                  <h3 className="text-lg font-black text-[#081B26]">Images</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     Upload proof photos, traveler moments, or destination highlights. Keep bigger videos as external links.
                   </p>
                 </div>
-                <label className="rounded-full border border-[#101c2d] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white">
+                <label className="rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white">
                   Add Images
                   <input
                     type="file"
@@ -538,18 +538,18 @@ const ManageMediaPosts = () => {
                   ))}
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-[#67707e]">
+                <p className="mt-4 text-sm text-[#52626D]">
                   No images selected yet. Add at least one image or provide a video link before saving.
                 </p>
               )}
             </div>
 
-            <label className="inline-flex items-center gap-3 text-sm font-semibold text-[#101c2d]">
+            <label className="inline-flex items-center gap-3 text-sm font-semibold text-[#081B26]">
               <input
                 type="checkbox"
                 checked={formData.isPublished}
                 onChange={(event) => setFormData({ ...formData, isPublished: event.target.checked })}
-                className="h-4 w-4 rounded border-gray-300 text-[#101c2d] focus:ring-[#7f6a3d]"
+                className="h-4 w-4 rounded border-gray-300 text-[#081B26] focus:ring-[#9A7422]"
               />
               Publish this post on the homepage immediately
             </label>
@@ -558,7 +558,7 @@ const ManageMediaPosts = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-full bg-[#081B26] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {submitting ? 'Saving...' : editingMediaPostId ? 'Save Travel Evidence' : 'Create Travel Evidence'}
               </button>
@@ -591,7 +591,7 @@ const ManageMediaPosts = () => {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search by title, caption, package, or destination..."
-              className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+              className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
             />
           </label>
         </div>
@@ -615,8 +615,8 @@ const ManageMediaPosts = () => {
               const heroImage = post.heroImage || post.images?.[0];
 
               return (
-                <article key={post.id} className="overflow-hidden rounded-[1.75rem] border border-[#ebe4d3] bg-white shadow-sm">
-                  <div className="relative h-64 bg-[#0B1C3E]/10">
+                <article key={post.id} className="overflow-hidden rounded-[1.75rem] border border-[#E4E8E5] bg-white shadow-sm">
+                  <div className="relative h-64 bg-[#081B26]/10">
                     {heroImage ? (
                       <img
                         src={resolveBackendUrl(heroImage)}
@@ -624,12 +624,12 @@ const ManageMediaPosts = () => {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm font-semibold text-[#67707e]">
+                      <div className="flex h-full items-center justify-center text-sm font-semibold text-[#52626D]">
                         No image uploaded yet
                       </div>
                     )}
                     <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#101c2d]">
+                      <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#081B26]">
                         Order #{currentIndex + 1}
                       </span>
                       <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] ${post.isPublished ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -641,19 +641,19 @@ const ManageMediaPosts = () => {
                   <div className="p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">
+                        <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">
                           {formatMediaPostDate(post.eventDate || post.createdAt)}
                         </div>
-                        <h3 className="mt-2 text-2xl font-black text-[#101c2d]">{post.title}</h3>
+                        <h3 className="mt-2 text-2xl font-black text-[#081B26]">{post.title}</h3>
                       </div>
                       {post.relatedPackage?.title && (
-                        <span className="rounded-full bg-[#D4AF37]/20 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#7f6a3d]">
+                        <span className="rounded-full bg-[#C49A3D]/20 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#9A7422]">
                           {post.relatedPackage.title}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-4 text-sm leading-7 text-[#5b6472]">
+                    <p className="mt-4 text-sm leading-7 text-[#52626D]">
                       {post.caption}
                     </p>
 
@@ -671,7 +671,7 @@ const ManageMediaPosts = () => {
                           href={post.videoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full bg-[#101c2d] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#16263b]"
+                          className="rounded-full bg-[#081B26] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#0D2B3E]"
                         >
                           Watch video
                         </a>
@@ -679,45 +679,45 @@ const ManageMediaPosts = () => {
                     </div>
 
                     <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
                         <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Likes</div>
-                        <div className="mt-2 text-2xl font-black text-[#101c2d]">{post.engagement?.likes || 0}</div>
+                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.likes || 0}</div>
                       </div>
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
                         <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Comments</div>
-                        <div className="mt-2 text-2xl font-black text-[#101c2d]">{post.engagement?.comments || 0}</div>
+                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.comments || 0}</div>
                       </div>
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
                         <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Video Opens</div>
-                        <div className="mt-2 text-2xl font-black text-[#101c2d]">{post.engagement?.videoViews || 0}</div>
+                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.videoViews || 0}</div>
                       </div>
                     </div>
 
                     {(post.recentComments?.length > 0 || post.recentInteractions?.length > 0) ? (
                       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#fbfaf7] p-4">
+                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#F7F8F6] p-4">
                           <div className="flex items-center justify-between gap-3">
-                            <h4 className="text-sm font-black text-[#101c2d]">Latest replies</h4>
+                            <h4 className="text-sm font-black text-[#081B26]">Latest replies</h4>
                             <StaffInfoPill tone="warm">{post.engagement?.comments || 0}</StaffInfoPill>
                           </div>
                           <div className="mt-3 space-y-3">
                             {post.recentComments?.length ? post.recentComments.map((comment) => (
                               <div key={comment.id} className="rounded-[1rem] border border-white bg-white px-3 py-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-sm font-black text-[#101c2d]">{comment.authorDisplayName || comment.authorName}</span>
+                                  <span className="text-sm font-black text-[#081B26]">{comment.authorDisplayName || comment.authorName}</span>
                                   <span className="text-xs text-[#7a828f]">{formatMediaPostRelativeTime(comment.createdAt)}</span>
                                 </div>
-                                <p className="mt-2 text-sm leading-6 text-[#5b6472]">{comment.message}</p>
+                                <p className="mt-2 text-sm leading-6 text-[#52626D]">{comment.message}</p>
                               </div>
                             )) : (
-                              <p className="text-sm leading-6 text-[#67707e]">No replies yet on this story.</p>
+                              <p className="text-sm leading-6 text-[#52626D]">No replies yet on this story.</p>
                             )}
                           </div>
                         </div>
 
-                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#fbfaf7] p-4">
+                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#F7F8F6] p-4">
                           <div className="flex items-center justify-between gap-3">
-                            <h4 className="text-sm font-black text-[#101c2d]">Recent activity</h4>
+                            <h4 className="text-sm font-black text-[#081B26]">Recent activity</h4>
                             <StaffInfoPill tone="accent">
                               {(post.engagement?.likes || 0) + (post.engagement?.videoViews || 0)}
                             </StaffInfoPill>
@@ -726,15 +726,15 @@ const ManageMediaPosts = () => {
                             {post.recentInteractions?.length ? post.recentInteractions.map((interaction) => (
                               <div key={interaction.id} className="rounded-[1rem] border border-white bg-white px-3 py-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-sm font-black text-[#101c2d]">{interaction.actorName}</span>
+                                  <span className="text-sm font-black text-[#081B26]">{interaction.actorName}</span>
                                   <span className="text-xs text-[#7a828f]">{formatMediaPostRelativeTime(interaction.createdAt)}</span>
                                 </div>
-                                <p className="mt-2 text-sm leading-6 text-[#5b6472]">
+                                <p className="mt-2 text-sm leading-6 text-[#52626D]">
                                   {formatMediaPostInteractionLabel(interaction.type)}
                                 </p>
                               </div>
                             )) : (
-                              <p className="text-sm leading-6 text-[#67707e]">No likes or video opens tracked yet.</p>
+                              <p className="text-sm leading-6 text-[#52626D]">No likes or video opens tracked yet.</p>
                             )}
                           </div>
                         </div>
@@ -744,14 +744,14 @@ const ManageMediaPosts = () => {
                     <div className="mt-5 flex flex-wrap gap-3">
                       <Link
                         to={`/stories/${post.id}`}
-                        className="rounded-full border border-[#d8cfbf] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#faf8f3]"
+                        className="rounded-full border border-[#DCE2DE] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6]"
                       >
                         Preview Story
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleEdit(post)}
-                        className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                        className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                       >
                         Edit
                       </button>
@@ -759,7 +759,7 @@ const ManageMediaPosts = () => {
                         type="button"
                         onClick={() => handlePublishToggle(post)}
                         disabled={actionPostId === post.id}
-                        className="rounded-full border border-[#101c2d] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {post.isPublished ? 'Move to Draft' : 'Publish'}
                       </button>

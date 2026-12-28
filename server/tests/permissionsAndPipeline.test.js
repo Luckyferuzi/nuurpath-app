@@ -119,6 +119,11 @@ describe('admin, manager, and protected pipeline behavior', () => {
     test('manager can update flight pipeline status and internal notes', async () => {
         const { app, mockPrisma } = loadRouterWithMocks('../../routes/flightRoutes', '/flights');
 
+        mockPrisma.flightBooking.findUnique.mockResolvedValue({
+            id: 11,
+            status: 'New',
+            assignedStaffId: null,
+        });
         mockPrisma.flightBooking.update.mockResolvedValue({
             id: 11,
             userId: 55,
@@ -162,6 +167,12 @@ describe('admin, manager, and protected pipeline behavior', () => {
 
     test('invalid flight pipeline statuses are rejected', async () => {
         const { app, mockPrisma } = loadRouterWithMocks('../../routes/flightRoutes', '/flights');
+
+        mockPrisma.flightBooking.findUnique.mockResolvedValue({
+            id: 11,
+            status: 'New',
+            assignedStaffId: null,
+        });
 
         const response = await request(app)
             .put('/flights/11')
@@ -224,6 +235,11 @@ describe('admin, manager, and protected pipeline behavior', () => {
     test('manager can update service inquiry pipeline notes', async () => {
         const { app, mockPrisma } = loadRouterWithMocks('../../routes/serviceRoutes', '/services');
 
+        mockPrisma.serviceInquiry.findUnique.mockResolvedValue({
+            id: 61,
+            status: 'New',
+            assignedStaffId: null,
+        });
         mockPrisma.serviceInquiry.update.mockResolvedValue({
             id: 61,
             inquiryId: 61,

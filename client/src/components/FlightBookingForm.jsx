@@ -54,7 +54,7 @@ function formatDisplayDate(value) {
 }
 
 function getFieldClassName() {
-  return 'w-full rounded-2xl border border-[#d8cfbf] bg-white px-4 py-3 text-sm text-[#101c2d] placeholder:text-[#8d94a0] transition-colors focus:border-[#0B1C3E] focus:outline-none focus:ring-4 focus:ring-[#0B1C3E]/10';
+  return 'w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] placeholder:text-[#7A8791] transition-colors focus:border-[#0B5694] focus:outline-none focus:ring-2 focus:ring-[#0B5694]/15';
 }
 
 export default function FlightBookingForm() {
@@ -204,70 +204,72 @@ export default function FlightBookingForm() {
 
   if (successDetails) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+      <div className="bg-[#F7F8F6] text-[#0D1B24]">
         <PublicPageHeader
-          eyebrow="Flight request sent"
+          eyebrow="Flight Request Sent"
           title="Your flight request has been received"
           description="The route and traveler details are now with the NuurPath team. We will review flight options and continue with you on WhatsApp for quotation and the next step."
+          coverImage="/hero-travel.jpg"
           aside={(
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">Reference</p>
-              <p className="mt-3 text-3xl font-black">#{successDetails.requestId}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">
-                Keep this number for quick follow-up if you contact NuurPath.
+            <div className="rounded-2xl bg-white/10 p-5 text-white backdrop-blur-md">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D9B3]">Reference</p>
+              <p className="mt-2 text-3xl font-bold">#{successDetails.requestId}</p>
+              <p className="mt-2 text-xs leading-6 text-slate-200">
+                Keep this number for quick follow-up with NuurPath.
               </p>
             </div>
           )}
         />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="rounded-[1.7rem] border border-[#d7eadb] bg-white p-6 shadow-sm sm:p-8">
-            <div className="rounded-[1.35rem] border border-[#d7eadb] bg-[#f5fbf6] p-5">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#2d5f50]">Request snapshot</p>
+        <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
+            <div className="rounded-2xl bg-emerald-50/70 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0B5D3B]">Request snapshot</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[1.1rem] bg-white p-4 sm:col-span-2">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Route</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.from} to {successDetails.to}</p>
+                <div className="rounded-xl bg-white p-4 sm:col-span-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Route</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.from} to {successDetails.to}</p>
                 </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Departure</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(successDetails.departureDate)}</p>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Departure</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{formatDisplayDate(successDetails.departureDate)}</p>
                 </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Trip type</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.tripType}</p>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Trip type</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.tripType}</p>
                 </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Passengers</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.passengers}</p>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Passengers</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.passengers}</p>
                 </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Cabin</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.travelClass}</p>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Cabin</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.travelClass}</p>
                 </div>
                 {successDetails.returnDate ? (
-                  <div className="rounded-[1.1rem] bg-white p-4 sm:col-span-2">
-                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Return date</p>
-                    <p className="mt-2 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(successDetails.returnDate)}</p>
+                  <div className="rounded-xl bg-white p-4 sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Return date</p>
+                    <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{formatDisplayDate(successDetails.returnDate)}</p>
                   </div>
                 ) : null}
               </div>
             </div>
 
-            <div className="mt-6 rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <h2 className="text-xl font-black tracking-tight text-[#101c2d]">What happens next</h2>
-              <ol className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
+            <div className="mt-6 rounded-2xl bg-[#F7F8F6] p-5">
+              <h2 className="font-display text-2xl font-semibold text-[#081B26]">What happens next</h2>
+              <ol className="mt-4 space-y-3 text-sm leading-7 text-[#52626D]">
                 {requestSteps.map((step, index) => (
                   <li key={step} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1C3E] text-xs font-black text-white">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#081B26] text-xs font-bold text-white">
                       {index + 1}
                     </span>
                     <span>{step}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-5 text-sm leading-7 text-[#5f6774]">
-                No online payment is required on the website. Any confirmed quote or payment step is explained by the team only after they review your request.
+              <p className="mt-5 text-sm leading-7 text-[#52626D]">
+                No online payment is required on the website. Any confirmed quote or payment step is explained by the team only after reviewing your request.
               </p>
             </div>
 
@@ -276,15 +278,15 @@ export default function FlightBookingForm() {
                 href={successDetails.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 rounded-full bg-[#25D366] px-6 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-95"
+                className="flex-1 rounded-full bg-[#0B5D3B] px-6 py-3 text-center text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#094c30]"
               >
-                Continue on WhatsApp
+                Continue on WhatsApp ↗
               </a>
               {isAuthenticated ? (
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard?tab=flights')}
-                  className="rounded-full border border-[#0B1C3E] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#0B1C3E] transition-colors hover:bg-[#faf8f3]"
+                  className="rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5694]"
                 >
                   View My Requests
                 </button>
@@ -292,7 +294,7 @@ export default function FlightBookingForm() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
+                  className="rounded-full bg-[#F7F8F6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] transition hover:bg-[#E9EEEC]"
                 >
                   Send Another Request
                 </button>
@@ -301,51 +303,44 @@ export default function FlightBookingForm() {
           </section>
 
           <aside className="space-y-6">
-            <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">Payment note</p>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">
+            <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Payment note</p>
+              <p className="mt-3 text-sm leading-7 text-[#52626D]">
                 NuurPath first confirms the route and available options, then shares the payment steps directly with the traveler after review.
               </p>
             </section>
 
-            <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Next action</p>
+            <section className="rounded-2xl np-nuur-dark p-6 text-white">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D9B3]">Next action</p>
               <p className="mt-3 text-sm leading-7 text-slate-200">
                 Staff will use the phone number already submitted here for direct follow-up after reviewing your flight request.
               </p>
             </section>
           </aside>
         </div>
-      </PublicPageShell>
+        </PublicPageShell>
+      </div>
     );
   }
 
   return (
-    <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
       <PublicPageHeader
-        eyebrow="Flight request"
-        title="Request a flight quote with a clearer first step"
-        description="Use the website to submit the route, trip type, dates, and traveler details before WhatsApp continuation. This helps the NuurPath team review the request seriously before they contact you."
+        eyebrow="Air Ticketing Desk"
+        title="Request a Flight Quote"
+        description="Submit your route, trip type, travel dates, and cabin preference—our ticketing desk reviews airline options and replies personally."
+        coverImage="/hero-travel.jpg"
         aside={(
-          <>
-            <div className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">No online payment</p>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">
-                Flight requests are reviewed first. If you decide to continue after quotation, the team explains the offline payment step directly.
-              </p>
-            </div>
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">Follow-up</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">
-                The number you submit here is the same number the team will use for WhatsApp continuation after reviewing the route.
-              </p>
-            </div>
-          </>
+          <div className="rounded-2xl bg-white/10 p-5 text-sm leading-6 text-slate-200 backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">No Online Payment</p>
+            <p className="mt-2">Flight quotes are reviewed and confirmed first before any payment step is shared.</p>
+          </div>
         )}
       />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_360px]">
-        <section className="rounded-[1.75rem] border border-[#e5dece] bg-white p-6 shadow-sm sm:p-8">
+      <PublicPageShell background="stone" contentClassName="py-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_340px]">
+        <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
           {error ? (
             <div className="mb-6 rounded-[1.2rem] border border-[#f0d7d7] bg-[#fff6f6] px-4 py-3 text-sm text-[#b84f4f]">
               {error}
@@ -355,15 +350,15 @@ export default function FlightBookingForm() {
           <form onSubmit={handleSubmit} className="space-y-8">
             <section>
               <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Route and trip type</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h2 className="text-xl font-black tracking-tight text-[#081B26]">Route and trip type</h2>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   Start with the route and the shape of the trip so the team can review the right options.
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">From</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">From</span>
                   <input
                     type="text"
                     name="from"
@@ -375,7 +370,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">To</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">To</span>
                   <input
                     type="text"
                     name="to"
@@ -394,8 +389,8 @@ export default function FlightBookingForm() {
                     key={option}
                     className={`flex cursor-pointer items-start gap-3 rounded-[1.2rem] border px-4 py-4 transition-colors ${
                       formData.tripType === option
-                        ? 'border-[#0B1C3E] bg-[#f5f8ff]'
-                        : 'border-[#e5dece] bg-[#fcfbf8]'
+                        ? 'border-[#081B26] bg-[#f5f8ff]'
+                        : 'border-[#E4E8E5] bg-[#F7F8F6]'
                     }`}
                   >
                     <input
@@ -407,8 +402,8 @@ export default function FlightBookingForm() {
                       className="mt-1"
                     />
                     <span>
-                      <span className="block text-sm font-bold text-[#101c2d]">{option}</span>
-                      <span className="mt-1 block text-sm leading-6 text-[#5f6774]">
+                      <span className="block text-sm font-bold text-[#081B26]">{option}</span>
+                      <span className="mt-1 block text-sm leading-6 text-[#52626D]">
                         {option === 'Round Trip'
                           ? 'Include both departure and return dates.'
                           : 'Share the outbound plan first and continue from there.'}
@@ -421,15 +416,15 @@ export default function FlightBookingForm() {
 
             <section>
               <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Schedule and traveler details</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h2 className="text-xl font-black tracking-tight text-[#081B26]">Schedule and traveler details</h2>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   Add the dates, passenger count, and cabin preference the team should review first.
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Departure date</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Departure date</span>
                   <input
                     type="date"
                     name="departureDate"
@@ -440,7 +435,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Return date</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Return date</span>
                   <input
                     type="date"
                     name="returnDate"
@@ -451,7 +446,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Passengers</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Passengers</span>
                   <input
                     type="number"
                     name="passengers"
@@ -463,7 +458,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Cabin class</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Cabin class</span>
                   <select
                     name="travelClass"
                     className={fieldClassName}
@@ -480,15 +475,15 @@ export default function FlightBookingForm() {
 
             <section>
               <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Contact for follow-up</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h2 className="text-xl font-black tracking-tight text-[#081B26]">Contact for follow-up</h2>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   These details are used for the route follow-up after review.
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Contact name</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Contact name</span>
                   <input
                     type="text"
                     name="contactName"
@@ -500,7 +495,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Contact email</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Contact email</span>
                   <input
                     type="email"
                     name="contactEmail"
@@ -512,7 +507,7 @@ export default function FlightBookingForm() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Phone or WhatsApp number</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Phone or WhatsApp number</span>
                   <input
                     type="tel"
                     name="contactPhone"
@@ -527,13 +522,13 @@ export default function FlightBookingForm() {
             </section>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-2xl text-sm leading-7 text-[#5f6774]">
+              <p className="max-w-2xl text-sm leading-7 text-[#52626D]">
                 The website records the first serious step, but quotation and any payment instruction only happen after human review from NuurPath.
               </p>
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-full bg-[#0B1C3E] px-7 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-[#081B26] px-7 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? 'Sending Request...' : 'Request Flight Quote'}
               </button>
@@ -542,52 +537,56 @@ export default function FlightBookingForm() {
         </section>
 
         <aside className="space-y-6">
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">Request summary</p>
-            <h2 className="mt-3 text-xl font-black tracking-tight text-[#101c2d]">What you are about to send</h2>
-            <div className="mt-5 space-y-4">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B5694]">Request summary</p>
+            <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">What you are about to send</h2>
+            <div className="mt-5 space-y-3.5 text-sm">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Route</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{routeSummary}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Route</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{routeSummary}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Trip type</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.tripType}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Trip type</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formData.tripType}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Departure date</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(formData.departureDate)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Departure date</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formatDisplayDate(formData.departureDate)}</p>
               </div>
               {formData.tripType === 'Round Trip' ? (
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Return date</p>
-                  <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(formData.returnDate)}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Return date</p>
+                  <p className="mt-1 font-semibold text-[#081B26]">{formatDisplayDate(formData.returnDate)}</p>
                 </div>
               ) : null}
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Passengers and cabin</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.passengers} traveler(s) | {formData.travelClass}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Passengers & cabin</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formData.passengers} traveler(s) · {formData.travelClass}</p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">What the team reviews</p>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">What the team reviews</p>
+            <ul className="mt-4 space-y-2.5 text-sm leading-6 text-[#52626D]">
               {reviewPoints.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex items-start gap-2">
+                  <span className="font-bold text-[#0B5D3B]">✓</span>
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </section>
 
-          <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Trust note</p>
+          <section className="rounded-2xl np-nuur-dark p-6 text-white">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D9B3]">Trust note</p>
             <p className="mt-3 text-sm leading-7 text-slate-200">
-              This page is designed for the real first step: the request is captured on the website, then the team continues with you directly without forcing an immediate WhatsApp jump.
+              Your route request is reviewed by a real consultant who follows up with clear fares directly.
             </p>
           </section>
         </aside>
       </div>
-    </PublicPageShell>
+      </PublicPageShell>
+    </div>
   );
 }

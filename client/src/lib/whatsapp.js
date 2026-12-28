@@ -1,4 +1,4 @@
-import { CONFIG } from '../config';
+import { getRuntimeWhatsAppNumber } from './siteConfig';
 
 function formatTravelDate(value) {
   if (!value) {
@@ -14,7 +14,7 @@ function formatTravelDate(value) {
 }
 
 export function getWhatsAppNumber() {
-  return String(CONFIG.WHATSAPP || '').replace(/\D/g, '');
+  return getRuntimeWhatsAppNumber();
 }
 
 export function normalizeWhatsAppPhoneNumber(value) {

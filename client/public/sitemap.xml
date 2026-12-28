@@ -6,6 +6,16 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://nuurpath.com/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/book-consultation</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://nuurpath.com/book-flight</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -21,9 +31,68 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nuurpath.com/packages/1</loc>
+    <lastmod>2026-12-27T20:43:24.866Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/packages/2</loc>
+    <lastmod>2026-12-27T20:43:24.878Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/packages/3</loc>
+    <lastmod>2026-12-27T20:43:24.885Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/packages/4</loc>
+    <lastmod>2026-12-27T20:43:24.895Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/packages/5</loc>
+    <lastmod>2026-12-27T20:43:24.911Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://nuurpath.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/services/1/request</loc>
+    <lastmod>2026-12-27T20:43:25.090Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/services/2/request</loc>
+    <lastmod>2026-12-27T20:43:25.107Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/services/3/request</loc>
+    <lastmod>2026-12-27T20:43:25.116Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/services/4/request</loc>
+    <lastmod>2026-12-27T20:43:25.124Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nuurpath.com/services/request</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nuurpath.com/stories</loc>

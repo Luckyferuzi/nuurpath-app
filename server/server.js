@@ -387,6 +387,69 @@ async function startServer() {
         return sendStoredFile(res, storedFile);
     }));
 
+    app.get('/api/chat/threads', auth, asyncHandler(async (req, res) => {
+        if (!canManageSupportChats(req.user)) {
+            return res.status(403).json({ success: false, message: 'Staff access required.' });
+        }
+
+        const messages = await prisma.chatMessage.findMany({
+            where: { room: { startsWith: 'support:user:' } },
+            orderBy: { createdAt: 'desc' },
+            take: 400,
+        });
+
+        const threadMap = new Map();
+        messages.forEach((msg) => {
+            const roomKey = String(msg.room || '');
+            const rawUserId = roomKey.replace('support:user:', '');
+            const userId = toPositiveInteger(rawUserId);
+            if (!userId) {
+                return;
+            }
+
+            if (!threadMap.has(userId)) {
+                threadMap.set(userId, {
+                    userId,
+                    roomKey,
+                    lastMessage: msg.message,
+                    lastMessageAt: msg.createdAt,
+                    unreadCount: 0,
+                    author: msg.author,
+                    email: msg.email,
+                });
+            }
+
+            const existing = threadMap.get(userId);
+            if (!msg.read && msg.email !== 'bot@nuurpath.com' && msg.email !== 'system@nuurpath.com' && msg.email !== req.user.email) {
+                existing.unreadCount += 1;
+            }
+        });
+
+        const userIds = Array.from(threadMap.keys());
+        const users = userIds.length > 0
+            ? await prisma.user.findMany({
+                where: { id: { in: userIds } },
+                select: { id: true, name: true, email: true, role: true },
+            })
+            : [];
+        const userById = new Map(users.map((u) => [u.id, u]));
+
+        const threads = Array.from(threadMap.values()).map((thread) => {
+            const account = userById.get(thread.userId);
+            return {
+                userId: thread.userId,
+                roomKey: thread.roomKey,
+                name: account?.name || thread.author || `Customer #${thread.userId}`,
+                email: account?.email || thread.email || '',
+                lastMessage: thread.lastMessage,
+                lastMessageAt: thread.lastMessageAt,
+                unreadCount: thread.unreadCount,
+            };
+        });
+
+        return res.json(threads);
+    }));
+
     app.post('/api/chat/upload', auth, asyncHandler(async (req, res) => {
         try {
             await runUpload(chatUpload.single('file'), req, res);

@@ -1,69 +1,80 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../lib/api';
+import { PublicPageShell } from './PublicPageShell.jsx';
 
 const ForgotPassword = () => {
-    const [email, setEmail] = useState('');
-    const [message, setMessage] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    const onSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setMessage('');
-        setError('');
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+    setError('');
 
-        try {
-            const res = await axios.post('/auth/forgot-password', { email });
-            setMessage(res.data.msg);
-        } catch (err) {
-            setError(err.response?.data?.msg || 'Something went wrong. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
+    try {
+      const res = await axios.post('/auth/forgot-password', { email });
+      setMessage(res.data.msg);
+    } catch (err) {
+      setError(err.response?.data?.msg || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const containerStyle = {
-        maxWidth: '400px',
-        margin: '50px auto',
-        padding: '20px',
-        border: '1px solid #ddd',
-        borderRadius: '8px',
-        backgroundColor: '#fff',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-    };
+  return (
+    <PublicPageShell background="stone" contentClassName="py-14 sm:py-20">
+      <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(8,27,38,0.08)]">
+        <div className="p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A7422]">Password Recovery</p>
+          <h1 className="font-display mt-2 text-3xl font-semibold text-[#081B26]">Forgot Password</h1>
+          <p className="mt-2 text-sm text-[#52626D]">
+            Enter the email linked to your account to receive reset instructions.
+          </p>
 
-    return (
-        <div style={containerStyle}>
-            <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Forgot Password</h2>
-            {message && <div className="alert alert-success" style={{ color: '#155724', backgroundColor: '#d4edda', padding: '10px', borderRadius: '4px', marginBottom: '15px' }}>{message}</div>}
-            {error && <div className="alert alert-danger" style={{ color: '#721c24', backgroundColor: '#f8d7da', padding: '10px', borderRadius: '4px', marginBottom: '15px' }}>{error}</div>}
-            
-            <form onSubmit={onSubmit}>
-                <div className="mb-3" style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>Email Address</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
-                    />
-                </div>
-                <button 
-                    type="submit" 
-                    disabled={loading}
-                    style={{ width: '100%', padding: '10px', backgroundColor: '#0B1C3E', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}
-                >
-                    {loading ? 'Sending...' : 'Send Reset Link'}
-                </button>
-            </form>
-            <p style={{ marginTop: '15px', textAlign: 'center' }}>
-                <Link to="/login" style={{ color: '#007bff' }}>Back to Login</Link>
-            </p>
+          {message && (
+            <div className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-[#0B5D3B]">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Email Address</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] focus:border-[#0B5694] focus:outline-none focus:ring-2 focus:ring-[#0B5694]/15"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#0B5D3B] disabled:opacity-60"
+            >
+              {loading ? 'Sending...' : 'Send Reset Link'}
+            </button>
+          </form>
+
+          <p className="mt-6 border-t border-[#F0F2F0] pt-4 text-center text-sm">
+            <Link to="/login" className="font-medium text-[#0B5694] hover:underline">
+              ← Back to Sign In
+            </Link>
+          </p>
         </div>
-    );
+      </div>
+    </PublicPageShell>
+  );
 };
 
 export default ForgotPassword;

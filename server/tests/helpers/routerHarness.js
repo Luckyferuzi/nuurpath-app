@@ -32,6 +32,7 @@ function createMockPrisma() {
         privateConsultation: createModelMock(),
         chatMessage: createModelMock(),
         storedFile: createModelMock(),
+        siteContent: createModelMock(),
         $transaction: jest.fn(async (operations) => {
             if (Array.isArray(operations)) {
                 return Promise.all(operations);

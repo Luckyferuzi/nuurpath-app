@@ -21,6 +21,9 @@ Current status:
 - Phase 14 is completed.
 - Phase 15 is completed.
 - Phase 16 is completed.
+- Phase 17 is planned next.
+- Phase 18 is planned next.
+- Phase 19 is planned next.
 - When resuming work later, read this file first and then continue from the next approved phase.
 
 ## How To Use This Document
@@ -133,6 +136,9 @@ Recommended implementation order:
 14. Phase 14: Campaign composer and draft workspace
 15. Phase 15: Campaign sending and history
 16. Phase 16: Campaign refinement and trust controls
+17. Phase 17: AWS SES preparation and delivery foundation
+18. Phase 18: AWS SES backend migration
+19. Phase 19: Delivery feedback and reputation safety
 
 Why this order:
 - Phase 1 removes visible friction immediately.
@@ -151,6 +157,9 @@ Why this order:
 - Phase 14 adds the simple admin composer so staff can prepare messages safely.
 - Phase 15 adds actual send workflows and history after message authoring is stable.
 - Phase 16 then refines the experience, trust controls, and compliance behavior after the core campaign flow works end to end.
+- Phase 17 prepares the external AWS and DNS foundation so the next code change does not start blind.
+- Phase 18 then swaps SMTP for an HTTPS-based SES sender that works on free Render while preserving the current admin flow.
+- Phase 19 finishes the migration with bounce, complaint, and suppression safety so offer sending stays trustworthy.
 
 ---
 
@@ -2155,7 +2164,364 @@ Examples to evaluate after the core flow exists:
 
 ---
 
-## Shared Notes For Phases 8 To 16
+## Phase 17: AWS SES Preparation and Delivery Foundation
+
+Status:
+- Planned
+
+### Objective
+
+Prepare the external sending foundation for NuurPath offer and update emails before any backend mailer code is changed.
+
+### Why This Phase Comes Next
+
+The current SMTP-based delivery path times out on free Render because outbound SMTP ports are blocked there. The next safe step is to prepare an HTTPS-based sending provider that fits the real business goal:
+- admin sends offers, discounts, updates, and professional follow-up
+- recipients can still receive personalized one-by-one emails
+- the existing admin composer stays simple
+
+### Main Deliverables
+
+#### 1. Confirm the sending direction clearly
+
+Required direction:
+- use `Amazon SES`
+- keep the sender identity as `info@nuurpath.com`
+- keep the inbox receiving side on `PrivateEmail`
+- keep the admin audience model as:
+  - Users only
+  - Subscribers only
+  - Both
+- keep actual delivery one recipient at a time for privacy, personalization, and simpler troubleshooting
+
+Important note:
+- this phase is intentionally the preparation phase, not the code-migration phase
+
+#### 2. Create the AWS account correctly
+
+Required owner action:
+- create the AWS account using the `Paid` plan
+
+Reason:
+- the paid plan gives access to all AWS services immediately
+- the free signup credits can still apply after choosing the paid plan
+- SES is a real production service, so this avoids plan limitations and future account-closing surprises
+
+#### 3. Choose the SES region and verify the domain
+
+Recommended starting region:
+- `us-east-1`
+
+Required owner actions:
+- open Amazon SES in the chosen region
+- verify the domain `nuurpath.com`
+- enable Easy DKIM if AWS presents that option
+- add the AWS-provided DNS records in Namecheap
+
+Important DNS rule:
+- do not remove the existing `PrivateEmail` MX records
+- SES is for sending
+- PrivateEmail can continue handling inbox receiving
+
+#### 4. Confirm the sender and reply path
+
+Required business decision:
+- sender email: `info@nuurpath.com`
+- reply-to email: normally `info@nuurpath.com` unless the business wants another mailbox later
+
+Required owner check:
+- make sure `info@nuurpath.com` remains a real mailbox that staff can monitor
+
+#### 5. Request SES production access for the correct use case
+
+Required owner action:
+- request SES production access in the same region chosen for sending
+
+How to describe the use case:
+- NuurPath sends customer offers, discounts, updates, and follow-up emails
+- recipients come from:
+  - registered users
+  - newsletter or subscriber signups
+- the website sends individualized emails, not a hidden bulk blast
+- the product already supports unsubscribe and suppression behavior
+- no purchased or scraped lists are used
+
+Important decision:
+- choose the use case that matches promotional and marketing-style sending, not only strict transactional sending
+
+#### 6. Create the AWS access credentials for the backend
+
+Required owner actions after SES setup is ready:
+- create an IAM user or role for programmatic SES sending
+- grant only the permissions needed for SES send operations
+- generate:
+  - `AWS_ACCESS_KEY_ID`
+  - `AWS_SECRET_ACCESS_KEY`
+
+Recommended first environment contract:
+- `EMAIL_PROVIDER=ses`
+- `AWS_REGION=us-east-1`
+- `AWS_ACCESS_KEY_ID=...`
+- `AWS_SECRET_ACCESS_KEY=...`
+- `AWS_SES_FROM_EMAIL=info@nuurpath.com`
+- `AWS_SES_FROM_NAME=NuurPath`
+- `AWS_SES_REPLY_TO=info@nuurpath.com`
+
+Optional later environment values:
+- `AWS_SES_CONFIGURATION_SET`
+
+### Owner Checklist Before Code Changes
+
+The owner should complete these steps before Phase 18 starts:
+
+1. Create the AWS account and choose the `Paid` plan.
+2. Open SES in the chosen region, recommended `us-east-1`.
+3. Verify `nuurpath.com` and publish the SES DNS records in Namecheap.
+4. Keep the existing `PrivateEmail` MX records unchanged.
+5. Confirm `info@nuurpath.com` is the sender and reply-to mailbox.
+6. Request SES production access for promotional or marketing-style sending.
+7. Create the IAM access key for SES API sending.
+8. Add the SES environment values to the Render backend service when ready.
+9. Confirm back here when AWS shows:
+   - domain verified
+   - production access approved
+   - access key created
+
+### Likely Files To Touch
+
+Documentation and configuration:
+- `implementation.md`
+- `server/.env.example`
+- `.env.example`
+- `README.md`
+
+### Acceptance Criteria
+
+- AWS account is created with access to SES
+- `nuurpath.com` is verified in SES in the chosen region
+- `info@nuurpath.com` is confirmed as the sender identity
+- SES production access is approved for the real business use case
+- IAM credentials for SES API sending are ready
+- Render environment values are known before backend code migration starts
+
+### Implementation Notes
+
+- No code migration should start until the SES region, verified domain, sender email, and production-access status are all confirmed.
+- This phase exists to reduce risk and prevent blind backend changes.
+- PrivateEmail remains useful after this phase because it can still receive replies and staff mail. Only the outbound provider changes.
+
+---
+
+## Phase 18: AWS SES Backend Migration
+
+Status:
+- Planned
+
+### Objective
+
+Replace the blocked SMTP delivery path with an HTTPS-based Amazon SES integration while preserving the calm admin workflow already built in earlier phases.
+
+### Why This Phase Comes After Phase 17
+
+The code migration should only begin after:
+- SES is available
+- the domain is verified
+- production access is approved
+- the backend credentials are ready
+
+This keeps the migration focused on code quality instead of external setup confusion.
+
+### Main Deliverables
+
+#### 1. Add provider-aware email configuration
+
+Required outcome:
+- the backend can understand that email delivery now uses `SES` instead of SMTP
+
+Recommended direction:
+- introduce an explicit provider flag such as `EMAIL_PROVIDER=ses`
+- validate all required AWS environment values in production
+- fail early with clear errors if the SES configuration is incomplete
+
+#### 2. Replace SMTP transport with SES API delivery
+
+Required outcome:
+- mail sending uses the Amazon SES API over HTTPS
+- the system no longer depends on blocked SMTP ports on Render free services
+
+Important implementation rule:
+- use the SES API path, not SES SMTP credentials
+
+Recommended technical direction:
+- use the AWS SDK for SES or SESv2
+- centralize all outbound email delivery through the shared email service
+- migrate:
+  - campaign test sends
+  - full audience sends
+  - booking confirmations
+  - any other existing product emails
+
+#### 3. Preserve the current admin experience
+
+Required outcome:
+- the admin does not need to learn a new sending interface
+- the current simple composer remains the same in spirit
+
+Expected behavior after migration:
+- Users only still works
+- Subscribers only still works
+- Both still works
+- personalization tokens still work
+- preview stays side-by-side and calm
+- actual sending still happens one recipient at a time internally
+
+#### 4. Improve operational error reporting
+
+Required outcome:
+- staff should stop seeing vague timeout failures when the real problem is configuration or SES account state
+
+Examples of errors that should become clearer:
+- missing AWS credentials
+- domain not verified
+- SES still in sandbox
+- production access not granted
+- access denied from IAM policy
+- daily or per-second send quota issues
+
+#### 5. Update environment examples and implementation guidance
+
+Required outcome:
+- future setup should not require rediscovering the correct env keys
+
+### Likely Files To Touch
+
+Backend:
+- `server/utils/emailService.js`
+- `server/config/env.js`
+- `server/controllers/newsletterController.js`
+- any other controller or service that sends email today
+
+Configuration and docs:
+- `server/.env.example`
+- `.env.example`
+- `README.md`
+- possibly `server/package.json`
+
+### Acceptance Criteria
+
+- the backend sends mail through Amazon SES over HTTPS
+- test-send works from the admin workspace on free Render
+- full audience sends work with the existing personalized per-recipient flow
+- existing transactional or operational emails continue working through the same provider
+- configuration failures now surface as clear actionable errors instead of generic connection timeouts
+
+### Implementation Notes
+
+- The migration should preserve the current personalization and audience-merging logic instead of redesigning those systems again.
+- This phase is about delivery-provider replacement, not about making the composer noisier.
+- If production access is not approved yet, the UI and backend should communicate that state clearly rather than pretending delivery is ready.
+
+---
+
+## Phase 19: Delivery Feedback and Reputation Safety
+
+Status:
+- Planned
+
+### Objective
+
+Finish the provider migration with the delivery-safety work needed for real offer and discount sending so NuurPath does not keep sending to bad, bouncing, or complaining addresses.
+
+### Why This Phase Comes Last In This Group
+
+Once SES delivery works, the next risk is not transport failure. The next risk is sender reputation and repeated delivery to unhealthy recipients. This phase protects the long-term sending quality.
+
+### Main Deliverables
+
+#### 1. Capture provider delivery identifiers
+
+Required outcome:
+- campaign recipient records should store enough SES detail to support troubleshooting later
+
+Examples:
+- SES message ID
+- provider request metadata where useful
+
+#### 2. Add bounce and complaint feedback ingestion
+
+Required outcome:
+- the system should learn when SES reports:
+  - bounce
+  - complaint
+  - delivery issue
+
+Recommended direction:
+- use SES feedback destinations such as SNS or another AWS-supported event path
+- expose a secure backend endpoint or event handler that turns provider feedback into application suppression updates
+
+#### 3. Harden suppression behavior automatically
+
+Required outcome:
+- addresses that hard-bounce or complain should stop receiving future offer emails automatically
+
+Expected data behavior:
+- connect SES feedback to the existing suppression logic
+- do not keep retrying permanently bad addresses
+
+#### 4. Improve admin delivery history without making it noisy
+
+Required outcome:
+- staff should understand the difference between:
+  - sent
+  - failed
+  - suppressed
+  - bounced
+  - complained
+
+Important UX rule:
+- keep the history readable and calm
+- avoid turning it into a complex analytics dashboard
+
+#### 5. Document the owner-side AWS follow-up steps
+
+Required owner actions likely needed in this phase:
+- create the SES feedback destination
+- connect it to the backend route or event target
+- confirm the event flow with a test bounce or complaint scenario
+
+### Likely Files To Touch
+
+Backend:
+- `server/controllers/newsletterController.js`
+- `server/routes/newsletterRoutes.js`
+- `server/utils/emailService.js`
+- `server/prisma/schema.prisma`
+- new Prisma migration
+- new SES feedback handler files if needed
+
+Frontend:
+- `client/src/components/ManageNewsletter.jsx`
+- any campaign history or delivery status components
+
+Documentation:
+- `implementation.md`
+- `README.md`
+
+### Acceptance Criteria
+
+- bounce or complaint feedback can reach the application reliably
+- bad recipient addresses are automatically suppressed for future offer sends
+- campaign history distinguishes delivery failure from suppression or complaint behavior
+- the admin can review delivery health without reading large noisy logs
+
+### Implementation Notes
+
+- This phase matters because successful sending is not enough. Responsible sending also requires stopping bad addresses automatically.
+- Keep the interface operational and professional rather than turning it into an enterprise mail console.
+
+---
+
+## Shared Notes For Phases 8 To 19
 
 - The redesign should preserve the NuurPath identity and current business model rather than introducing unnecessary novelty.
 - The package experience should be treated as the strongest public conversion surface in the whole product.
@@ -2196,6 +2562,12 @@ Video support should be introduced carefully:
 - small clips only, or
 - external hosted links
 
+### Email delivery
+
+- Free Render blocks outbound SMTP ports, so future mail delivery on the current hosting plan should use an HTTPS-based provider API instead of direct SMTP.
+- PrivateEmail can remain the inbox provider while Amazon SES handles outbound sending.
+- Offer and discount delivery should continue sending one personalized message per recipient even when the admin selects many recipients together.
+
 ### Copywriting
 
 Customer-facing copy should stay simple and reassuring.
@@ -2224,6 +2596,9 @@ If implementation starts now, this is the recommended working order:
 14. Phase 14
 15. Phase 15
 16. Phase 16
+17. Phase 17
+18. Phase 18
+19. Phase 19
 
 ### Why this sequence is safe
 
@@ -2242,6 +2617,9 @@ If implementation starts now, this is the recommended working order:
 - Phase 14 introduces the admin composer only after those foundations are trustworthy.
 - Phase 15 adds send workflows and campaign history once authoring is stable.
 - Phase 16 then refines quality, compliance, and usability after the end-to-end flow exists.
+- Phase 17 prepares the SES account, DNS, sender identity, and Render environment contract before code changes begin.
+- Phase 18 then performs the backend provider migration from blocked SMTP to SES over HTTPS without changing the simple admin workflow.
+- Phase 19 completes the delivery system with bounce, complaint, and suppression hardening so offer sending remains trustworthy over time.
 
 ## Definition Of Success
 
@@ -2253,6 +2631,7 @@ This roadmap is successful when:
 - the website feels more alive through quiet updates and evidence content
 - admins can communicate offers, campaigns, and professional updates to the right audience without losing trust or opt-out control
 - campaign tooling stays simple enough for everyday admin use while still supporting personalization and safe delivery
+- outbound email delivery works on the current free Render hosting model through an HTTPS-based provider path instead of blocked SMTP
 - future work can continue cleanly from this document phase by phase
 
 ## Session Handoff Note

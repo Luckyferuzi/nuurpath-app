@@ -15,15 +15,15 @@ const NewsletterCampaignDraftCard = ({
     <article className={`rounded-[1.5rem] border p-5 shadow-sm transition ${
       isActive
         ? 'border-[#bca77a] bg-[#fffdf8]'
-        : 'border-[#ebe4d3] bg-white'
+        : 'border-[#E4E8E5] bg-white'
     }`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">
+          <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">
             Updated {formatAdminDate(campaign.updatedAt, 'Recently')}
           </div>
-          <h3 className="mt-2 text-xl font-black text-[#101c2d]">{campaign.internalName}</h3>
-          <p className="mt-2 text-sm font-semibold text-[#101c2d]">{campaign.subject}</p>
+          <h3 className="mt-2 text-xl font-black text-[#081B26]">{campaign.internalName}</h3>
+          <p className="mt-2 text-sm font-semibold text-[#081B26]">{campaign.subject}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <StaffInfoPill tone="dark">{campaign.status}</StaffInfoPill>
@@ -32,7 +32,7 @@ const NewsletterCampaignDraftCard = ({
         </div>
       </div>
 
-      <p className="mt-4 text-sm leading-6 text-[#67707e]">{helperLine}</p>
+      <p className="mt-4 text-sm leading-6 text-[#52626D]">{helperLine}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <StaffInfoPill tone="warm">{campaign.audienceLabel || campaign.audienceType.replace(/_/g, ' ')}</StaffInfoPill>
@@ -45,8 +45,8 @@ const NewsletterCampaignDraftCard = ({
           onClick={onOpen}
           className={`rounded-full px-4 py-2 text-sm font-bold transition ${
             isActive
-              ? 'bg-[#101c2d] text-white hover:bg-[#16263b]'
-              : 'border border-[#d6ccb8] text-[#101c2d] hover:bg-[#faf8f3]'
+              ? 'bg-[#081B26] text-white hover:bg-[#0D2B3E]'
+              : 'border border-[#DCE2DE] text-[#081B26] hover:bg-[#F7F8F6]'
           }`}
         >
           {isActive ? 'Editing Draft' : 'Open Draft'}

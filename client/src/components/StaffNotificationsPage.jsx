@@ -63,7 +63,7 @@ const StaffNotificationsPage = () => {
           <button
             type="button"
             onClick={refreshNotifications}
-            className="inline-flex items-center gap-2 rounded-full border border-[#d8cdb7] bg-white px-4 py-2 text-sm font-semibold text-[#4f5763] transition hover:border-[#bca77a] hover:text-[#101c2d]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#DCE2DE] bg-white px-4 py-2 text-sm font-semibold text-[#4f5763] transition hover:border-[#bca77a] hover:text-[#081B26]"
           >
             <RefreshIcon />
             Refresh
@@ -72,7 +72,7 @@ const StaffNotificationsPage = () => {
             <button
               type="button"
               onClick={markAllNotificationsAsRead}
-              className="rounded-full bg-[#101c2d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1f3050]"
+              className="rounded-full bg-[#081B26] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1f3050]"
             >
               Mark all read
             </button>
@@ -95,7 +95,7 @@ const StaffNotificationsPage = () => {
 
         <div className="mt-5">
           {loading && unreadNotifications.length === 0 ? (
-            <div className="rounded-[1.5rem] border border-dashed border-[#d8cdb7] bg-[#fbfaf7] px-5 py-8 text-sm text-[#67707e]">
+            <div className="rounded-[1.5rem] border border-dashed border-[#DCE2DE] bg-[#F7F8F6] px-5 py-8 text-sm text-[#52626D]">
               Loading notifications...
             </div>
           ) : unreadNotifications.length === 0 ? (
@@ -108,20 +108,20 @@ const StaffNotificationsPage = () => {
               {unreadNotifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className="rounded-[1.4rem] border border-[#d8c79a] bg-[#fffaf0] px-4 py-4 transition"
+                  className="rounded-[1.4rem] border border-[#C49A3D] bg-[#fffaf0] px-4 py-4 transition"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-[#d4af37]" />
-                        <h3 className="text-sm font-black text-[#101c2d]">
+                        <h3 className="text-sm font-black text-[#081B26]">
                           {notification.title || 'Staff notification'}
                         </h3>
-                        <span className="rounded-full border border-[#e4ddcf] bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#7f6a3d]">
+                        <span className="rounded-full border border-[#e4ddcf] bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#9A7422]">
                           {formatNotificationType(notification.type)}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm leading-6 text-[#5b6472]">
+                      <p className="mt-2 text-sm leading-6 text-[#52626D]">
                         {notification.message}
                       </p>
                     </div>
@@ -130,13 +130,13 @@ const StaffNotificationsPage = () => {
                       <button
                         type="button"
                         onClick={() => markNotificationAsRead(notification.id)}
-                        className="rounded-full border border-[#d8cdb7] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#7f6a3d] transition hover:bg-white"
+                        className="rounded-full border border-[#DCE2DE] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#9A7422] transition hover:bg-white"
                       >
                         Mark read
                       </button>
                       <Link
                         to={resolveNotificationDestination(notification, role)}
-                        className="rounded-full bg-[#101c2d] px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#1f3050]"
+                        className="rounded-full bg-[#081B26] px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#1f3050]"
                         onClick={() => markNotificationAsRead(notification.id)}
                       >
                         Open queue

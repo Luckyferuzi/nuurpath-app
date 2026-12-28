@@ -89,27 +89,27 @@ const StaffLogin = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-81px)] bg-[radial-gradient(circle_at_top,_rgba(216,199,154,0.15),_transparent_45%),linear-gradient(180deg,_#f8f3e6_0%,_#f3efe3_100%)] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="min-h-[calc(100vh-81px)] bg-[#F7F8F6] px-4 py-10 sm:px-6 lg:px-8">
             <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-                <section className="rounded-[2rem] bg-[#101c2d] p-8 text-white shadow-[0_24px_80px_rgba(16,28,45,0.22)] sm:p-10">
-                    <p className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs font-black uppercase tracking-[0.35em] text-[#d8c79a]">
+                <section className="np-nuur-dark rounded-3xl p-8 text-white shadow-xl sm:p-10">
+                    <p className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-[#C49A3D]">
                         Staff Access
                     </p>
-                    <h2 className="max-w-xl text-4xl font-black uppercase tracking-[0.08em] text-white sm:text-5xl">
-                        Admin and manager sign-in lives here.
+                    <h2 className="font-display max-w-xl text-4xl font-semibold leading-tight text-white sm:text-5xl">
+                        NuurPath Operations Workspace
                     </h2>
                     <p className="mt-6 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">
                         This portal is separate from the customer account area. Customers continue to use the standard account login and registration pages, while operations staff use this private workflow.
                     </p>
                     <div className="mt-10 grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-                            <h3 className="text-sm font-black uppercase tracking-[0.24em] text-[#d8c79a]">Managers</h3>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C49A3D]">Managers</h3>
                             <p className="mt-3 text-sm leading-6 text-white/72">
                                 Managers do not self-register. They sign in here after an admin creates their account and shares credentials.
                             </p>
                         </div>
-                        <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-                            <h3 className="text-sm font-black uppercase tracking-[0.24em] text-[#d8c79a]">First Admin</h3>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C49A3D]">First Admin</h3>
                             <p className="mt-3 text-sm leading-6 text-white/72">
                                 The one-time setup route stays closed after the first admin account is created, so staff registration never becomes a public customer flow.
                             </p>
@@ -117,11 +117,11 @@ const StaffLogin = () => {
                     </div>
                 </section>
 
-                <section className="rounded-[2rem] border border-[#e4dcc7] bg-white p-8 shadow-[0_22px_70px_rgba(16,28,45,0.08)] sm:p-10">
+                <section className="rounded-3xl border border-[#E4E8E5] bg-white p-8 shadow-sm sm:p-10">
                     <div className="mb-8">
-                        <p className="text-xs font-black uppercase tracking-[0.28em] text-[#7f6a3d]">Portal Login</p>
-                        <h3 className="mt-3 text-3xl font-black text-[#101c2d]">Sign in to the staff workspace</h3>
-                        <p className="mt-3 text-sm leading-6 text-[#5d6471]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#9A7422]">Portal Login</p>
+                        <h3 className="font-display mt-2 text-3xl font-semibold text-[#081B26]">Sign in to the staff workspace</h3>
+                        <p className="mt-2 text-sm leading-6 text-[#4A5A53]">
                             Use the credentials assigned to your admin or manager account.
                         </p>
                     </div>
@@ -134,25 +134,25 @@ const StaffLogin = () => {
 
                     <form onSubmit={onSubmit} className="space-y-5">
                         <div>
-                            <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Email</label>
+                            <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Email</label>
                             <input
                                 type="email"
                                 name="email"
                                 value={formData.email}
                                 onChange={onChange}
                                 required
-                                className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                             />
                         </div>
                         <div>
-                            <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Password</label>
+                            <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Password</label>
                             <input
                                 type="password"
                                 name="password"
                                 value={formData.password}
                                 onChange={onChange}
                                 required
-                                className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                             />
                         </div>
                         <label className="flex items-center gap-3 text-sm text-[#495266]">
@@ -161,37 +161,37 @@ const StaffLogin = () => {
                                 name="rememberMe"
                                 checked={formData.rememberMe}
                                 onChange={onChange}
-                                className="h-4 w-4 rounded border-[#bba97a] text-[#7f6a3d] focus:ring-[#7f6a3d]"
+                                className="h-4 w-4 rounded border-[#bba97a] text-[#9A7422] focus:ring-[#9A7422]"
                             />
                             Keep this staff session signed in
                         </label>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="inline-flex w-full items-center justify-center rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex w-full items-center justify-center rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
                         >
                             {loading ? 'Signing In...' : 'Enter Staff Portal'}
                         </button>
                     </form>
 
                     <div className="mt-8 space-y-3 text-sm">
-                        <Link to="/forgot-password" className="font-semibold text-[#7f6a3d] transition hover:text-[#5c4b2b]">
+                        <Link to="/forgot-password" className="font-semibold text-[#9A7422] transition hover:text-[#5c4b2b]">
                             Forgot your password?
                         </Link>
                         <p className="text-[#5d6471]">
-                            Customer account? Use the normal <Link to="/login" className="font-semibold text-[#101c2d] underline decoration-[#d8c79a] underline-offset-4">account login</Link>.
+                            Customer account? Use the normal <Link to="/login" className="font-semibold text-[#081B26] underline decoration-[#C49A3D] underline-offset-4">account login</Link>.
                         </p>
                     </div>
 
                     {!setupStatus.loading && setupStatus.setupAvailable && (
-                        <div className="mt-8 rounded-3xl border border-[#d8c79a] bg-[#fbf6e5] p-5">
-                            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#7f6a3d]">First-Time Setup</p>
+                        <div className="mt-8 rounded-3xl border border-[#C49A3D] bg-[#fbf6e5] p-5">
+                            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#9A7422]">First-Time Setup</p>
                             <p className="mt-3 text-sm leading-6 text-[#5c4b2b]">
                                 No admin account exists yet. Use the one-time setup flow to create the first admin.
                             </p>
                             <Link
                                 to="/staff/setup"
-                                className="mt-4 inline-flex rounded-full bg-[#7f6a3d] px-5 py-2.5 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#69572f]"
+                                className="mt-4 inline-flex rounded-full bg-[#9A7422] px-5 py-2.5 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#69572f]"
                             >
                                 Create First Admin
                             </Link>

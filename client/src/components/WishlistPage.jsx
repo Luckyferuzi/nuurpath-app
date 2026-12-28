@@ -48,50 +48,52 @@ const WishlistPage = () => {
     if (error) return <div className="text-center p-10 text-red-500">{error}</div>;
 
     return (
-        <div className="container mx-auto p-6">
-            <div className="flex justify-between items-center mb-8 border-b border-gray-200 pb-4">
-                <h2 className="text-3xl font-bold text-[#0B1C3E]">Saved Packages</h2>
+        <div className="min-h-[calc(100vh-80px)] bg-[#F7F8F6] py-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap justify-between items-center mb-8 border-b border-[#E4E8E5] pb-5 gap-4">
+                <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7422] mb-1">Traveler Account</p>
+                    <h2 className="font-display text-3xl font-semibold text-[#081B26]">Saved Packages</h2>
+                </div>
                 {wishlistItems.length > 0 && (
-                    <button onClick={clearWishlist} className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                    <button onClick={clearWishlist} className="px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-red-600 bg-red-50 rounded-full hover:bg-red-100 transition-colors">
                         Clear Saved Packages
                     </button>
                 )}
             </div>
 
             {wishlistItems.length === 0 ? (
-                <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-                    <p className="text-gray-500 mb-4">You have not saved any packages yet.</p>
-                    <Link to="/packages" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#1a2f55] transition-colors">
+                <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-[#E4E8E5]">
+                    <p className="text-[#4A5A53] mb-4">You have not saved any packages yet.</p>
+                    <Link to="/packages" className="inline-block bg-[#081B26] text-white px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#0D2B3E] transition-colors">
                         Explore Packages
                     </Link>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {wishlistItems.map((item) => {
                         const pkg = item.package;
                         if (!pkg) return null;
 
                         return (
-                            <div key={item.id} className="border border-gray-200 rounded-xl shadow-lg overflow-hidden bg-white relative group">
+                            <div key={item.id} className="border border-[#E4E8E5] rounded-2xl shadow-sm overflow-hidden bg-white relative group">
                                 <div className="p-6 flex flex-col h-full">
                                     <button
                                         onClick={() => removeFromWishlist(pkg.id)}
-                                        className="absolute top-4 right-4 z-10 bg-white/80 p-2 rounded-full shadow-sm hover:bg-white transition-all text-red-500"
+                                        className="absolute top-4 right-4 z-10 bg-white/90 p-2 rounded-full border border-[#E4E8E5] hover:bg-white transition-all text-red-500"
                                         title="Remove saved package"
                                     >
-                                        <span className="text-xl">{'\u2665'}</span>
+                                        <span className="text-lg leading-none">{'\u2665'}</span>
                                     </button>
-                                    <h3 className="text-xl font-bold mb-3 text-[#0B1C3E]">{pkg.title}</h3>
-                                    <p className="text-gray-600 mb-6 grow line-clamp-3">{pkg.description}</p>
-                                    <div className="mt-auto">
-                                        <div className="flex justify-between items-center mb-4">
-                                            <span className="text-[#D4AF37] font-bold text-xl">
-                                                {typeof pkg.price === 'number' ? `$${pkg.price.toLocaleString()}` : pkg.price}
-                                            </span>
-                                            <Link to={`/packages/${pkg.id}`} className="bg-[#0B1C3E] text-white px-5 py-2 rounded-lg hover:bg-[#1a2f55]">
-                                                View Package
-                                            </Link>
-                                        </div>
+                                    <h3 className="font-display text-2xl font-semibold mb-3 text-[#081B26] pr-8">{pkg.title}</h3>
+                                    <p className="text-sm text-[#4A5A53] mb-6 grow line-clamp-3">{pkg.description}</p>
+                                    <div className="mt-auto pt-4 border-t border-[#E4E8E5] flex justify-between items-center">
+                                        <span className="text-[#0B5D3B] font-semibold text-xl">
+                                            {typeof pkg.price === 'number' ? `$${pkg.price.toLocaleString()}` : pkg.price}
+                                        </span>
+                                        <Link to={`/packages/${pkg.id}`} className="bg-[#081B26] text-white px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] hover:bg-[#0D2B3E]">
+                                            View Package
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -99,6 +101,7 @@ const WishlistPage = () => {
                     })}
                 </div>
             )}
+        </div>
         </div>
     );
 };

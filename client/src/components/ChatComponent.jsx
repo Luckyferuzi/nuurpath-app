@@ -1,240 +1,338 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import io from 'socket.io-client';
-import { BACKEND_ORIGIN, getStoredAuthToken } from '../lib/api';
+import axios, { BACKEND_ORIGIN, getStoredAuthToken } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import ChatAttachment from './ChatAttachment';
+import { StaffPageShell } from './staff/WorkspacePrimitives.jsx';
 
 const ChatComponent = () => {
-    const { user } = useAuth();
-    const [socket, setSocket] = useState(null);
-    const [activeUsers, setActiveUsers] = useState([]);
-    const [selectedUser, setSelectedUser] = useState(null);
-    const [messages, setMessages] = useState([]);
-    const [message, setMessage] = useState('');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [isTyping, setIsTyping] = useState(false);
-    const [socketError, setSocketError] = useState('');
-    const selectedUserRef = useRef(null);
-    const typingTimeoutRef = useRef(null);
-    const messagesEndRef = useRef(null);
+  const { user } = useAuth();
+  const [socket, setSocket] = useState(null);
+  const [persistedThreads, setPersistedThreads] = useState([]);
+  const [activeUsers, setActiveUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [message, setMessage] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [socketError, setSocketError] = useState('');
+  const selectedUserRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
+  const messagesEndRef = useRef(null);
 
-    useEffect(() => {
-        selectedUserRef.current = selectedUser;
-    }, [selectedUser]);
+  useEffect(() => {
+    selectedUserRef.current = selectedUser;
+  }, [selectedUser]);
 
-    useEffect(() => {
-        if (!user) {
-            return undefined;
+  const loadThreads = useCallback(async () => {
+    try {
+      const res = await axios.get('/chat/threads');
+      setPersistedThreads(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error('Error loading persisted chat threads:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadThreads();
+  }, [loadThreads]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+
+    const token = getStoredAuthToken();
+    if (!token) {
+      setSocketError('Admin chat is unavailable because your session token is missing. Please sign in again.');
+      return undefined;
+    }
+
+    const newSocket = io(BACKEND_ORIGIN, { auth: { token } });
+    setSocket(newSocket);
+
+    newSocket.on('connect', () => {
+      setSocketError('');
+      newSocket.emit('register_user');
+    });
+
+    newSocket.on('active_users', (users) => {
+      const uniqueMap = new Map();
+      (Array.isArray(users) ? users : []).forEach((u) => {
+        if (u?.userId && u.userId !== user?.id) {
+          uniqueMap.set(u.userId, u);
         }
+      });
+      setActiveUsers(Array.from(uniqueMap.values()));
+    });
 
-        const token = getStoredAuthToken();
-        if (!token) {
-            setSocketError('Admin chat is unavailable because your session is missing. Please sign in again.');
-            return undefined;
-        }
+    newSocket.on('receive_message', (data) => {
+      if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
+        setMessages((prev) => [...prev, data]);
+      }
+      loadThreads();
+    });
 
-        const newSocket = io(BACKEND_ORIGIN, {
-            auth: { token },
-        });
-        setSocket(newSocket);
+    newSocket.on('load_messages', (history) => {
+      setMessages(Array.isArray(history) ? history : []);
+    });
 
-        newSocket.on('connect', () => {
-            setSocketError('');
-            newSocket.emit('register_user');
-        });
+    newSocket.on('display_typing', (data) => {
+      if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
+        setIsTyping(true);
+      }
+    });
 
-        newSocket.on('active_users', (users) => {
-            const uniqueUsersMap = new Map();
-            (Array.isArray(users) ? users : []).forEach((connectedUser) => {
-                if (connectedUser?.userId !== user?.id) {
-                    uniqueUsersMap.set(connectedUser.userId, connectedUser);
-                }
-            });
-            setActiveUsers(Array.from(uniqueUsersMap.values()));
-        });
-
-        newSocket.on('receive_message', (data) => {
-            if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
-                setMessages((prev) => [...prev, data]);
-            }
-        });
-
-        newSocket.on('load_messages', (history) => {
-            setMessages(Array.isArray(history) ? history : []);
-        });
-
-        newSocket.on('display_typing', (data) => {
-            if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
-                setIsTyping(true);
-            }
-        });
-
-        newSocket.on('hide_typing', (data) => {
-            if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
-                setIsTyping(false);
-            }
-        });
-
-        newSocket.on('chat_error', (data) => {
-            setSocketError(data?.message || 'Admin chat is unavailable right now.');
-        });
-
-        newSocket.on('connect_error', (err) => {
-            console.error('Admin chat socket error:', err.message);
-            setSocketError('Admin chat is unavailable right now. Please refresh and try again.');
-        });
-
-        return () => newSocket.disconnect();
-    }, [user]);
-
-    useEffect(() => {
-        if (socket && selectedUser?.userId) {
-            socket.emit('join_room', { targetUserId: selectedUser.userId });
-        }
-    }, [selectedUser, socket]);
-
-    useEffect(() => {
+    newSocket.on('hide_typing', (data) => {
+      if (selectedUserRef.current && data.room === selectedUserRef.current.roomKey) {
         setIsTyping(false);
-    }, [selectedUser]);
+      }
+    });
 
-    useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
+    newSocket.on('chat_error', (data) => {
+      setSocketError(data?.message || 'Admin chat is unavailable right now.');
+    });
 
-    const handleSendMessage = (e) => {
-        e.preventDefault();
-        if (!message.trim() || !socket || !selectedUser) return;
+    newSocket.on('connect_error', (err) => {
+      console.error('Admin chat socket error:', err.message);
+      setSocketError('Admin chat connection unavailable right now. Showing persisted history where available.');
+    });
 
-        socket.emit('send_message', {
-            targetUserId: selectedUser.userId,
-            message,
-        });
-        setMessage('');
+    return () => newSocket.disconnect();
+  }, [user, loadThreads]);
 
-        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-        socket.emit('stop_typing', { targetUserId: selectedUser.userId });
-    };
+  useEffect(() => {
+    if (socket && selectedUser?.userId) {
+      socket.emit('join_room', { targetUserId: selectedUser.userId });
+    }
+  }, [selectedUser, socket]);
 
-    const handleInputChange = (e) => {
-        setMessage(e.target.value);
-        if (!socket || !selectedUser) return;
+  useEffect(() => {
+    setIsTyping(false);
+  }, [selectedUser]);
 
-        socket.emit('typing', { targetUserId: selectedUser.userId });
-        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-        typingTimeoutRef.current = setTimeout(() => {
-            socket.emit('stop_typing', { targetUserId: selectedUser.userId });
-        }, 2000);
-    };
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
-    const handleResolve = () => {
-        if (!socket || !selectedUser) return;
-        if (window.confirm('Are you sure you want to mark this chat as resolved?')) {
-            socket.emit('resolve_chat', { targetUserId: selectedUser.userId });
-        }
-    };
+  const mergedThreads = useMemo(() => {
+    const map = new Map();
 
-    const filteredUsers = activeUsers.filter((connectedUser) =>
-        (connectedUser.name?.toLowerCase() || '').includes(searchQuery.toLowerCase())
-        || (connectedUser.email?.toLowerCase() || '').includes(searchQuery.toLowerCase())
+    persistedThreads.forEach((t) => {
+      map.set(String(t.userId), {
+        userId: t.userId,
+        roomKey: t.roomKey || `support:user:${t.userId}`,
+        name: t.name || 'Customer',
+        email: t.email || '',
+        lastMessage: t.lastMessage || '',
+        lastMessageAt: t.lastMessageAt,
+        unreadCount: t.unreadCount || 0,
+        online: false,
+      });
+    });
+
+    activeUsers.forEach((u) => {
+      const existing = map.get(String(u.userId));
+      map.set(String(u.userId), {
+        ...(existing || {}),
+        userId: u.userId,
+        roomKey: u.roomKey || existing?.roomKey || `support:user:${u.userId}`,
+        name: u.name || existing?.name || 'Customer',
+        email: u.email || existing?.email || '',
+        lastMessage: existing?.lastMessage || 'Online now',
+        lastMessageAt: existing?.lastMessageAt || new Date().toISOString(),
+        unreadCount: existing?.unreadCount || 0,
+        online: true,
+      });
+    });
+
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.online !== b.online) return a.online ? -1 : 1;
+      return new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0);
+    });
+  }, [persistedThreads, activeUsers]);
+
+  const filteredThreads = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return mergedThreads;
+    return mergedThreads.filter(
+      (t) =>
+        (t.name || '').toLowerCase().includes(q) ||
+        (t.email || '').toLowerCase().includes(q) ||
+        (t.lastMessage || '').toLowerCase().includes(q),
     );
+  }, [mergedThreads, searchQuery]);
 
-    return (
-        <div className="flex h-[calc(100vh-80px)] bg-gray-100">
-            <div className="w-1/4 bg-white border-r border-gray-200 overflow-y-auto">
-                <div className="p-4 border-b border-gray-200 bg-[#0B1C3E] text-white">
-                    <h2 className="font-bold text-lg">Active Chats</h2>
-                </div>
-                <div className="p-2 border-b border-gray-200">
-                    <input
-                        type="text"
-                        placeholder="Search users..."
-                        className="w-full p-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#0B1C3E]"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                </div>
-                <ul>
-                    {filteredUsers.map((connectedUser) => (
-                        <li
-                            key={connectedUser.userId}
-                            onClick={() => setSelectedUser(connectedUser)}
-                            className={`p-4 cursor-pointer hover:bg-gray-50 border-b border-gray-100 ${selectedUser?.userId === connectedUser.userId ? 'bg-blue-50' : ''}`}
-                        >
-                            <div className="font-bold text-[#0B1C3E]">{connectedUser.name || 'Customer'}</div>
-                            <div className="text-xs text-gray-500">{connectedUser.email}</div>
-                        </li>
-                    ))}
-                    {filteredUsers.length === 0 && (
-                        <li className="p-4 text-gray-500 text-center text-sm">No active chat users found</li>
-                    )}
-                </ul>
-            </div>
+  const handleSendMessage = (e) => {
+    e.preventDefault();
+    if (!message.trim() || !socket || !selectedUser) return;
 
-            <div className="flex-1 flex flex-col">
-                {selectedUser ? (
-                    <>
-                        <div className="p-4 bg-white border-b border-gray-200 shadow-sm flex justify-between items-center">
-                            <div>
-                                <h3 className="font-bold text-xl text-[#0B1C3E]">{selectedUser.name}</h3>
-                                <span className="text-sm text-gray-500">{selectedUser.email}</span>
-                            </div>
-                            <button
-                                onClick={handleResolve}
-                                className="bg-green-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-green-700 transition-colors"
-                            >
-                                Mark Resolved
-                            </button>
-                        </div>
+    socket.emit('send_message', {
+      targetUserId: selectedUser.userId,
+      message,
+    });
+    setMessage('');
 
-                        {socketError && (
-                            <div className="px-4 py-3 bg-red-50 text-red-700 text-sm border-b border-red-100">
-                                {socketError}
-                            </div>
-                        )}
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    socket.emit('stop_typing', { targetUserId: selectedUser.userId });
+  };
 
-                        <div className="flex-1 p-6 overflow-y-auto bg-gray-50">
-                            {messages.map((msg, idx) => (
-                                msg.author === 'System' ? (
-                                    <div key={`${msg.time || 'system'}-${idx}`} className="flex justify-center my-4">
-                                        <span className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full font-bold">{msg.message}</span>
-                                    </div>
-                                ) : (
-                                    <div key={`${msg.time || 'message'}-${idx}`} className={`mb-4 flex ${msg.email === user.email ? 'justify-end' : 'justify-start'}`}>
-                                        <div className={`max-w-[70%] p-3 rounded-xl shadow-sm text-sm ${msg.email === user.email ? 'bg-[#0B1C3E] text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}`}>
-                                            <div className="text-xs opacity-70 mb-1 font-bold">{msg.author}</div>
-                                            {msg.message && msg.message.startsWith('/uploads/') ? (
-                                                <div className="mt-1">
-                                                    <ChatAttachment path={msg.message} />
-                                                </div>
-                                            ) : msg.message && msg.message.startsWith('/api/chat/files/') ? (
-                                                <div className="mt-1">
-                                                    <ChatAttachment path={msg.message} />
-                                                </div>
-                                            ) : (
-                                                <p>{msg.message}</p>
-                                            )}
-                                            <span className="text-[10px] block mt-1 text-right opacity-70">{new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                        </div>
-                                    </div>
-                                )
-                            ))}
-                            {isTyping && <div className="text-xs text-gray-500 italic ml-2 mb-2">User is typing...</div>}
-                            <div ref={messagesEndRef} />
-                        </div>
+  const handleInputChange = (e) => {
+    setMessage(e.target.value);
+    if (!socket || !selectedUser) return;
 
-                        <form onSubmit={handleSendMessage} className="p-4 bg-white border-t border-gray-200 flex gap-4">
-                            <input type="text" value={message} onChange={handleInputChange} placeholder="Type a reply..." className="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0B1C3E]" />
-                            <button type="submit" className="bg-[#D4AF37] text-[#0B1C3E] px-6 py-3 rounded-lg font-bold hover:bg-[#b5952f] transition-colors">Send</button>
-                        </form>
-                    </>
-                ) : (
-                    <div className="flex-1 flex items-center justify-center text-gray-400 text-xl">
-                        {socketError || 'Select a user to start chatting'}
+    socket.emit('typing', { targetUserId: selectedUser.userId });
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('stop_typing', { targetUserId: selectedUser.userId });
+    }, 2000);
+  };
+
+  const handleResolve = () => {
+    if (!socket || !selectedUser) return;
+    if (window.confirm('Mark this support conversation as resolved?')) {
+      socket.emit('resolve_chat', { targetUserId: selectedUser.userId });
+    }
+  };
+
+  return (
+    <StaffPageShell
+      eyebrow="Support Desk"
+      title="Customer Chat"
+      description="Respond to live travelers and browse saved support conversations."
+    >
+      <div className="flex flex-col md:flex-row h-[640px] rounded-2xl border border-[#E4E8E5] bg-white overflow-hidden shadow-xs">
+        <aside className="w-full md:w-80 border-b md:border-b-0 md:border-r border-[#E4E8E5] flex flex-col bg-white">
+          <div className="p-3 border-b border-[#E4E8E5] bg-[#F7F8F6]">
+            <input
+              type="search"
+              placeholder="Search conversations..."
+              className="w-full rounded-xl border border-[#E4E8E5] bg-white px-3 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:outline-none"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <ul className="flex-1 overflow-y-auto divide-y divide-[#E4E8E5]">
+            {filteredThreads.map((thread) => {
+              const active = String(selectedUser?.userId) === String(thread.userId);
+              return (
+                <li
+                  key={thread.userId}
+                  onClick={() => setSelectedUser(thread)}
+                  className={`p-3.5 cursor-pointer transition ${active ? 'bg-[#F7F8F6]' : 'hover:bg-[#F7F8F6]/60'}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`h-2 w-2 rounded-full shrink-0 ${thread.online ? 'bg-[#0B5D3B]' : 'bg-[#CBD4CE]'}`}
+                        title={thread.online ? 'Online' : 'Offline'}
+                      />
+                      <span className="font-semibold text-sm text-[#081B26] truncate">{thread.name}</span>
                     </div>
+                    {thread.unreadCount > 0 && (
+                      <span className="rounded-full bg-[#C49A3D] px-2 py-0.5 text-[10px] font-bold text-[#081B26]">
+                        {thread.unreadCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-[#6D7C75] truncate mt-0.5">{thread.email}</div>
+                  {thread.lastMessage && (
+                    <div className="text-xs text-[#4A5A53] truncate mt-1">{thread.lastMessage}</div>
+                  )}
+                </li>
+              );
+            })}
+            {filteredThreads.length === 0 && (
+              <li className="p-6 text-center text-sm text-[#6D7C75]">No customer conversations yet.</li>
+            )}
+          </ul>
+        </aside>
+
+        <section className="flex-1 flex flex-col bg-[#F7F8F6]">
+          {selectedUser ? (
+            <>
+              <div className="px-5 py-3.5 bg-white border-b border-[#E4E8E5] flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-base text-[#081B26]">{selectedUser.name}</h3>
+                  <p className="text-xs text-[#6D7C75]">{selectedUser.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResolve}
+                  className="rounded-full bg-[#0B5D3B] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+                >
+                  Mark Resolved
+                </button>
+              </div>
+
+              {socketError && (
+                <div className="px-4 py-2.5 bg-amber-50 text-[#9A7422] text-xs border-b border-amber-200">
+                  {socketError}
+                </div>
+              )}
+
+              <div className="flex-1 p-5 overflow-y-auto">
+                {messages.map((msg, idx) =>
+                  msg.author === 'System' ? (
+                    <div key={`${msg.time || 'system'}-${idx}`} className="flex justify-center my-3">
+                      <span className="bg-white border border-[#E4E8E5] text-[#4A5A53] text-xs px-3 py-1 rounded-full font-medium">
+                        {msg.message}
+                      </span>
+                    </div>
+                  ) : (
+                    <div
+                      key={`${msg.time || 'message'}-${idx}`}
+                      className={`mb-3 flex ${msg.email === user.email ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[72%] px-4 py-2.5 rounded-2xl text-sm shadow-xs ${
+                          msg.email === user.email
+                            ? 'bg-[#081B26] text-white rounded-br-none'
+                            : 'bg-white border border-[#E4E8E5] text-[#081B26] rounded-bl-none'
+                        }`}
+                      >
+                        <div className="text-[11px] opacity-70 mb-1 font-semibold">{msg.author}</div>
+                        {msg.message && (msg.message.startsWith('/uploads/') || msg.message.startsWith('/api/chat/files/')) ? (
+                          <div className="mt-1">
+                            <ChatAttachment path={msg.message} />
+                          </div>
+                        ) : (
+                          <p>{msg.message}</p>
+                        )}
+                        <span className="text-[10px] block mt-1 text-right opacity-70">
+                          {msg.time ? new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                        </span>
+                      </div>
+                    </div>
+                  ),
                 )}
+                {isTyping && <div className="text-xs text-[#6D7C75] italic ml-2">Customer is typing...</div>}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <form onSubmit={handleSendMessage} className="p-3.5 bg-white border-t border-[#E4E8E5] flex gap-3">
+                <input
+                  type="text"
+                  value={message}
+                  onChange={handleInputChange}
+                  placeholder="Write a reply..."
+                  className="flex-1 rounded-xl border border-[#E4E8E5] px-4 py-2.5 text-sm focus:border-[#081B26] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#C49A3D] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] hover:bg-[#d6ad50]"
+                >
+                  Send
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-sm text-[#6D7C75] px-6 text-center">
+              {socketError || 'Select a customer conversation on the left to view messages and reply.'}
             </div>
-        </div>
-    );
+          )}
+        </section>
+      </div>
+    </StaffPageShell>
+  );
 };
 
 export default ChatComponent;

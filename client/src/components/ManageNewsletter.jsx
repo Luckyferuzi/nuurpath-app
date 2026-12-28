@@ -637,7 +637,7 @@ const ManageNewsletter = () => {
           <button
             type="button"
             onClick={resetComposer}
-            className="rounded-full border border-[#d6ccb8] bg-white px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#faf8f3]"
+            className="rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6]"
           >
             New Draft
           </button>
@@ -645,7 +645,7 @@ const ManageNewsletter = () => {
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+            className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {exporting ? 'Exporting...' : 'Export CSV'}
           </button>
@@ -678,9 +678,9 @@ const ManageNewsletter = () => {
               actions={selectedCampaignId ? <StaffInfoPill tone="info">Draft #{selectedCampaignId}</StaffInfoPill> : <StaffInfoPill tone="neutral">New message</StaffInfoPill>}
             >
               <div className="space-y-5">
-                <div className="rounded-[1.35rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-4">
-                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Simple flow</div>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                <div className="rounded-[1.35rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-4">
+                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Simple flow</div>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     1. Choose audience. 2. Write subject and message. 3. Send test. 4. Send message.
                   </p>
                 </div>
@@ -699,8 +699,8 @@ const ManageNewsletter = () => {
                           onClick={() => handleFieldChange('audienceType', option.value)}
                           className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                             isSelected
-                              ? 'border-[#bca77a] bg-[#fff7e7] text-[#101c2d]'
-                              : 'border-[#ddd3bf] bg-white text-[#4f5763] hover:border-[#bca77a] hover:text-[#101c2d]'
+                              ? 'border-[#bca77a] bg-[#fff7e7] text-[#081B26]'
+                              : 'border-[#ddd3bf] bg-white text-[#4f5763] hover:border-[#bca77a] hover:text-[#081B26]'
                           }`}
                         >
                           {option.label} ({optionCount})
@@ -708,8 +708,8 @@ const ManageNewsletter = () => {
                       );
                     })}
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-[#67707e]">
-                    Sending to <span className="font-bold text-[#101c2d]">{selectedAudienceOption.label}</span> with <span className="font-bold text-[#101c2d]">{selectedAudienceCount}</span> reachable contact{selectedAudienceCount === 1 ? '' : 's'}.
+                  <p className="mt-3 text-sm leading-6 text-[#52626D]">
+                    Sending to <span className="font-bold text-[#081B26]">{selectedAudienceOption.label}</span> with <span className="font-bold text-[#081B26]">{selectedAudienceCount}</span> reachable contact{selectedAudienceCount === 1 ? '' : 's'}.
                   </p>
                 </div>
 
@@ -720,7 +720,7 @@ const ManageNewsletter = () => {
                     value={campaignForm.subject}
                     onChange={(event) => handleFieldChange('subject', event.target.value)}
                     placeholder="Example: Welcome to NuurPath"
-                    className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                    className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   />
                 </label>
 
@@ -731,13 +731,13 @@ const ManageNewsletter = () => {
                     onChange={(event) => handleFieldChange('body', event.target.value)}
                     placeholder="Example: Dear {firstName}, welcome to NuurPath..."
                     rows={10}
-                    className="w-full rounded-[1.5rem] border border-gray-300 bg-[#fcfbf8] px-4 py-4 text-sm leading-7 text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                    className="w-full rounded-[1.5rem] border border-gray-300 bg-[#F7F8F6] px-4 py-4 text-sm leading-7 text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   />
                 </label>
 
-                <div className="rounded-[1.35rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-4">
-                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Personalization</div>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                <div className="rounded-[1.35rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-4">
+                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Personalization</div>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     If you want the email to show the person&apos;s first name, full name, or email, use these inside the message.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -746,7 +746,7 @@ const ManageNewsletter = () => {
                         key={token.value}
                         type="button"
                         onClick={() => handleCopyToken(token.value)}
-                        className="rounded-full border border-[#d6ccb8] bg-white px-4 py-2 text-sm font-semibold text-[#101c2d] transition hover:bg-[#faf8f3]"
+                        className="rounded-full border border-[#DCE2DE] bg-white px-4 py-2 text-sm font-semibold text-[#081B26] transition hover:bg-[#F7F8F6]"
                       >
                         {token.label}: {token.value}
                       </button>
@@ -763,48 +763,48 @@ const ManageNewsletter = () => {
             >
               <div className="grid gap-4 md:grid-cols-3">
                 <article className="rounded-[1.4rem] border border-[#ece4d2] bg-white px-5 py-5 shadow-sm">
-                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Save</div>
-                  <h3 className="mt-2 text-lg font-black text-[#101c2d]">Keep this draft</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Save</div>
+                  <h3 className="mt-2 text-lg font-black text-[#081B26]">Keep this draft</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     Save the message now if you want to continue later.
                   </p>
                   <button
                     type="button"
                     onClick={handleSaveCampaign}
                     disabled={savingCampaign}
-                    className="mt-4 rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="mt-4 rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {savingCampaign ? 'Saving...' : selectedCampaignId ? 'Update Draft' : 'Save Draft'}
                   </button>
                 </article>
 
                 <article className="rounded-[1.4rem] border border-[#ece4d2] bg-white px-5 py-5 shadow-sm">
-                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Test</div>
-                  <h3 className="mt-2 text-lg font-black text-[#101c2d]">Send test email</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Test</div>
+                  <h3 className="mt-2 text-lg font-black text-[#081B26]">Send test email</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     Sends one test email to the current admin inbox.
                   </p>
                   <button
                     type="button"
                     onClick={handleSendTest}
                     disabled={!campaignReadyForPreview || savingCampaign || Boolean(testingCampaignId) || Boolean(sendingCampaignId)}
-                    className="mt-4 rounded-full border border-[#d6ccb8] bg-white px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#faf8f3] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-4 rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {testingCampaignId ? 'Sending Test...' : 'Send Test'}
                   </button>
                 </article>
 
                 <article className="rounded-[1.4rem] border border-[#ece4d2] bg-white px-5 py-5 shadow-sm">
-                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Send</div>
-                  <h3 className="mt-2 text-lg font-black text-[#101c2d]">Send message</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#67707e]">
+                  <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Send</div>
+                  <h3 className="mt-2 text-lg font-black text-[#081B26]">Send message</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
                     Sends to the selected audience after the final automatic save.
                   </p>
                   <button
                     type="button"
                     onClick={handleSendCampaign}
                     disabled={!canDeliverToAudience || savingCampaign || Boolean(sendingCampaignId) || Boolean(testingCampaignId)}
-                    className="mt-4 rounded-full bg-[#8a7443] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#735f37] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-4 rounded-full bg-[#9A7422] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#735f37] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {sendingCampaignId ? 'Sending Message...' : 'Send Message'}
                   </button>
@@ -812,7 +812,7 @@ const ManageNewsletter = () => {
               </div>
 
               {selectedDraftCampaign?.lastTestSentAt ? (
-                <p className="mt-4 text-sm leading-6 text-[#67707e]">
+                <p className="mt-4 text-sm leading-6 text-[#52626D]">
                   Last test sent {formatAdminDate(selectedDraftCampaign.lastTestSentAt, 'recently')}.
                 </p>
               ) : null}
@@ -827,7 +827,7 @@ const ManageNewsletter = () => {
                 <button
                   type="button"
                   onClick={resetComposer}
-                  className="mt-4 rounded-full border border-[#d6ccb8] bg-white px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#faf8f3]"
+                  className="mt-4 rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6]"
                 >
                   Leave Current Draft
                 </button>
@@ -846,7 +846,7 @@ const ManageNewsletter = () => {
                 <select
                   value={selectedPreviewRecipientId}
                   onChange={(event) => setSelectedPreviewRecipientId(event.target.value)}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 >
                   {previewRecipients.map((recipient) => (
                     <option key={recipient.id} value={recipient.id}>
@@ -882,7 +882,7 @@ const ManageNewsletter = () => {
                 <button
                   type="button"
                   onClick={() => setActivePanel('compose')}
-                  className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                  className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                 >
                   Open Composer
                 </button>
@@ -939,9 +939,9 @@ const ManageNewsletter = () => {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {audienceCards.map((card) => (
                 <article key={card.label} className="rounded-[1.5rem] border border-[#ece4d2] bg-white px-5 py-5 shadow-sm">
-                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#8a7443]">{card.label}</div>
-                  <div className="mt-3 text-3xl font-black text-[#101c2d]">{card.value}</div>
-                  <p className="mt-3 text-sm leading-6 text-[#67707e]">{card.description}</p>
+                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#9A7422]">{card.label}</div>
+                  <div className="mt-3 text-3xl font-black text-[#081B26]">{card.value}</div>
+                  <p className="mt-3 text-sm leading-6 text-[#52626D]">{card.description}</p>
                 </article>
               ))}
             </div>
@@ -964,7 +964,7 @@ const ManageNewsletter = () => {
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Search subscribers..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
             </div>
@@ -982,14 +982,14 @@ const ManageNewsletter = () => {
             ) : (
               <div className="grid gap-4 xl:grid-cols-2">
                 {subscribers.map((subscriber) => (
-                  <article key={subscriber.id} className="rounded-[1.5rem] border border-[#ebe4d3] bg-[#fcfbf8] p-5 shadow-sm">
+                  <article key={subscriber.id} className="rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5 shadow-sm">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">
+                        <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">
                           Joined {formatAdminDate(subscriber.createdAt, 'Recently')}
                         </div>
-                        <h3 className="mt-2 text-xl font-black text-[#101c2d]">{subscriber.name || subscriber.email}</h3>
-                        <p className={`mt-1 text-sm ${subscriber.name ? 'text-[#67707e]' : 'text-[#8a7443]'}`}>
+                        <h3 className="mt-2 text-xl font-black text-[#081B26]">{subscriber.name || subscriber.email}</h3>
+                        <p className={`mt-1 text-sm ${subscriber.name ? 'text-[#52626D]' : 'text-[#9A7422]'}`}>
                           {subscriber.name ? subscriber.email : 'Name not saved yet'}
                         </p>
                       </div>
@@ -1001,22 +1001,22 @@ const ManageNewsletter = () => {
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       <div className="rounded-2xl border border-[#ece4d2] bg-white px-4 py-3">
                         <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Email</div>
-                        <div className="mt-2 break-all text-sm text-[#101c2d]">{subscriber.email}</div>
+                        <div className="mt-2 break-all text-sm text-[#081B26]">{subscriber.email}</div>
                       </div>
                       <div className="rounded-2xl border border-[#ece4d2] bg-white px-4 py-3">
                         <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Subscribed</div>
-                        <div className="mt-2 text-sm text-[#101c2d]">{formatAdminDate(subscriber.createdAt)}</div>
+                        <div className="mt-2 text-sm text-[#081B26]">{formatAdminDate(subscriber.createdAt)}</div>
                       </div>
                     </div>
 
                     <div className="mt-3 grid gap-3 md:grid-cols-2">
                       <div className="rounded-2xl border border-[#ece4d2] bg-white px-4 py-3">
                         <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Stored Name</div>
-                        <div className="mt-2 text-sm text-[#101c2d]">{subscriber.name || 'No name saved yet'}</div>
+                        <div className="mt-2 text-sm text-[#081B26]">{subscriber.name || 'No name saved yet'}</div>
                       </div>
                       <div className="rounded-2xl border border-[#ece4d2] bg-white px-4 py-3">
                         <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Unsubscribed</div>
-                        <div className="mt-2 text-sm text-[#101c2d]">
+                        <div className="mt-2 text-sm text-[#081B26]">
                           {subscriber.unsubscribedAt ? formatAdminDate(subscriber.unsubscribedAt) : 'Still active'}
                         </div>
                       </div>
@@ -1037,7 +1037,7 @@ const ManageNewsletter = () => {
                           type="button"
                           onClick={() => handleStatusChange(subscriber, true)}
                           disabled={actionSubscriberId === subscriber.id}
-                          className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Reactivate
                         </button>
@@ -1052,8 +1052,8 @@ const ManageNewsletter = () => {
           {totalPages > 1 && (
             <StaffCardSection title="Browse More Subscribers" description="Move between pages when the list grows so the workspace stays simple to scan.">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="text-sm text-[#67707e]">
-                  Page <span className="font-bold text-[#101c2d]">{currentPage}</span> of <span className="font-bold text-[#101c2d]">{totalPages}</span>
+                <div className="text-sm text-[#52626D]">
+                  Page <span className="font-bold text-[#081B26]">{currentPage}</span> of <span className="font-bold text-[#081B26]">{totalPages}</span>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <button
@@ -1068,7 +1068,7 @@ const ManageNewsletter = () => {
                     type="button"
                     onClick={() => setCurrentPage((page) => Math.min(page + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    className="rounded-full bg-[#101c2d] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-full bg-[#081B26] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Next
                   </button>

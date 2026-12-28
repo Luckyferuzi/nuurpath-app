@@ -67,7 +67,7 @@ const MediaPostImageCarousel = ({
           <button
             type="button"
             onClick={() => goToSlide((activeIndex - 1 + safeImages.length) % safeImages.length)}
-            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3dac7] bg-white/92 text-xl text-[#101c2d] shadow-sm transition hover:bg-white"
+            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3dac7] bg-white/92 text-xl text-[#081B26] shadow-sm transition hover:bg-white"
             aria-label="Previous image"
           >
             ‹
@@ -75,7 +75,7 @@ const MediaPostImageCarousel = ({
           <button
             type="button"
             onClick={() => goToSlide((activeIndex + 1) % safeImages.length)}
-            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3dac7] bg-white/92 text-xl text-[#101c2d] shadow-sm transition hover:bg-white"
+            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3dac7] bg-white/92 text-xl text-[#081B26] shadow-sm transition hover:bg-white"
             aria-label="Next image"
           >
             ›
@@ -92,7 +92,7 @@ const MediaPostImageCarousel = ({
               onClick={() => goToSlide(index)}
               aria-label={`Show image ${index + 1}`}
               className={`h-2.5 w-2.5 rounded-full transition ${
-                index === activeIndex ? 'bg-[#D4AF37]' : 'bg-[#d8cfbf]'
+                index === activeIndex ? 'bg-[#C49A3D]' : 'bg-[#DCE2DE]'
               }`}
             />
           ))}

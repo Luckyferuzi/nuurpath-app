@@ -1,123 +1,83 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from '../lib/api';
+import { usePublicContent } from '../contexts/PublicContentContext.jsx';
+import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
+
+const DEFAULT_SECTIONS = [
+  {
+    title: '1. Information We Collect',
+    body: 'We collect the details you provide when creating an account or submitting a package, flight, consultation, visa, or passport inquiry—including your name, email, phone/WhatsApp number, travel dates, and any passport documents you choose to upload.',
+  },
+  {
+    title: '2. How We Use Your Information',
+    body: 'Your details are used solely to review your inquiry, coordinate travel and visa arrangements, communicate with you on phone, email, or WhatsApp, and share relevant updates when you subscribe.',
+  },
+  {
+    title: '3. Document Protection & Confidentiality',
+    body: 'Passport copies and private consultation notes (including Sisters in Nuur confidential inquiries) are restricted to authorized NuurPath staff and are never publicly exposed or sold.',
+  },
+  {
+    title: '4. Sharing With Travel Partners',
+    body: 'Relevant traveler details are shared with airlines, hotels, or official visa processors only when required to fulfill your confirmed arrangement.',
+  },
+  {
+    title: '5. Your Rights & Preferences',
+    body: 'You may update your profile details, unsubscribe from promotional emails at any time, or contact our team to request corrections to your stored records.',
+  },
+];
 
 const PrivacyPolicy = () => {
-    useEffect(() => {
-        window.scrollTo(0, 0);
-        document.title = 'Privacy Policy | NuurPath International Limited';
-    }, []);
+  const { siteConfig } = usePublicContent();
+  const [customContent, setCustomContent] = useState('');
 
-    const containerStyle = {
-        padding: '60px 20px',
-        backgroundColor: '#f9fafb',
-        minHeight: '100vh',
-        fontFamily: "'Plus Jakarta Sans', sans-serif"
-    };
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = 'Privacy Policy | NuurPath International Ltd';
 
-    const contentWrapperStyle = {
-        maxWidth: '900px',
-        margin: '0 auto'
-    };
+    axios.get('/content/privacy')
+      .then((res) => {
+        if (res.data?.content) setCustomContent(res.data.content);
+      })
+      .catch(() => {});
+  }, []);
 
-    const headerStyle = {
-        fontSize: '2.25rem',
-        fontWeight: '900',
-        textTransform: 'uppercase',
-        letterSpacing: '-0.05em',
-        color: '#0B1C3E',
-        marginBottom: '2rem',
-        lineHeight: '1'
-    };
+  const legalEmail = siteConfig?.brand?.legalEmail || siteConfig?.brand?.email || 'info@nuurpath.com';
 
-    const dividerStyle = {
-        height: '4px',
-        width: '64px',
-        backgroundColor: '#D4AF37',
-        marginBottom: '3rem'
-    };
+  return (
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
+      <PublicPageHeader
+        eyebrow="Legal & Confidentiality"
+        title="Privacy Policy"
+        description="How NuurPath International Ltd handles traveler inquiries, passport records, and personal communications."
+      />
 
-    const cardStyle = {
-        backgroundColor: 'white',
-        padding: '3rem',
-        borderRadius: '2.5rem',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        border: '1px solid #f3f4f6',
-        color: '#4b5563',
-        lineHeight: '1.625'
-    };
-
-    const sectionTitleStyle = {
-        fontSize: '1.25rem',
-        fontWeight: '900',
-        color: '#0B1C3E',
-        textTransform: 'uppercase',
-        marginBottom: '1rem',
-        letterSpacing: '-0.025em'
-    };
-
-    const sectionStyle = {
-        marginBottom: '2rem'
-    };
-
-    return (
-        <div style={containerStyle}>
-            <div style={contentWrapperStyle}>
-                <h1 style={headerStyle}>Privacy Policy</h1>
-                <div style={dividerStyle}></div>
-
-                <div style={cardStyle}>
-                    <p style={{ fontWeight: 'bold', color: '#1f2937', marginBottom: '2rem' }}>Effective Date: January 2024</p>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>1. Information We Collect</h3>
-                        <p>
-                            We may collect the personal information you provide when you browse our services, create an account, contact us, or submit a package, flight, consultation, visa, passport, or other travel-related request. This may include your name, email, phone or WhatsApp number, travel preferences, uploaded documents, and any details you choose to share with us.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>2. How We Use Your Information</h3>
-                        <p>
-                            We use your information to respond to inquiries, review and manage requests, continue conversations on phone, email, or WhatsApp, coordinate with travel or service partners when needed, improve our website experience, and meet legal or operational obligations.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>3. Request Processing and Communications</h3>
-                        <p>
-                            When you submit a request on the website, our team may follow up outside the website to confirm details, ask for documents, or guide the next steps. NuurPath does not process online payment on the website unless clearly stated otherwise.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>4. Sharing Your Information</h3>
-                        <p>
-                            We may share relevant information with trusted third-party suppliers, advisors, or processors only when reasonably necessary to support your request, provide a service you asked for, comply with the law, or protect our business and users.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>5. Security and Retention</h3>
-                        <p>
-                            We take reasonable steps to protect your information and keep it only for as long as necessary for service delivery, record keeping, legal obligations, or legitimate business purposes.
-                        </p>
-                    </div>
-
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>6. Your Choices</h3>
-                        <p>
-                            You may contact us to request updates to your information, ask questions about how your data is used, or raise privacy concerns. We will review requests in line with applicable law and our operational responsibilities.
-                        </p>
-                    </div>
-
-                    <div style={{ paddingTop: '2rem', borderTop: '1px solid #f3f4f6' }}>
-                        <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>
-                            For privacy inquiries, please contact <a href="mailto:legal@nuurpathtravels.com" style={{ color: '#0B1C3E', fontWeight: 'bold', textDecoration: 'none' }}>legal@nuurpathtravels.com</a>.
-                        </p>
-                    </div>
-                </div>
+      <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="mx-auto max-w-4xl rounded-2xl bg-white p-7 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-10">
+          {customContent ? (
+            <div className="whitespace-pre-line text-sm leading-7 text-[#52626D]">
+              {customContent}
             </div>
+          ) : (
+            <div className="space-y-7">
+              {DEFAULT_SECTIONS.map((section) => (
+                <section key={section.title}>
+                  <h2 className="font-display text-2xl font-semibold text-[#081B26]">{section.title}</h2>
+                  <p className="mt-2 text-sm leading-7 text-[#52626D]">{section.body}</p>
+                </section>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-8 border-t border-[#E4E8E5] pt-5 text-sm text-[#52626D]">
+            For privacy questions, contact{' '}
+            <a href={`mailto:${legalEmail}`} className="font-semibold text-[#0B5694] hover:underline">
+              {legalEmail}
+            </a>.
+          </div>
         </div>
-    );
+      </PublicPageShell>
+    </div>
+  );
 };
 
 export default PrivacyPolicy;

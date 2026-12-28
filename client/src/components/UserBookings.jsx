@@ -48,12 +48,12 @@ const UserBookings = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h2 className="text-3xl font-bold text-[#0B1C3E] mb-6">My Package Requests</h2>
+      <h2 className="text-3xl font-bold text-[#081B26] mb-6">My Package Requests</h2>
       
       {bookings.length === 0 ? (
         <div className="text-center py-10 bg-gray-50 rounded-lg border border-gray-200">
           <p className="text-gray-600 mb-4">You haven't sent any package requests yet.</p>
-          <Link to="/packages" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded hover:bg-[#1a2f55] transition-colors">
+          <Link to="/packages" className="inline-block bg-[#081B26] text-white px-6 py-2 rounded hover:bg-[#0B5694] transition-colors">
             Browse Packages
           </Link>
         </div>
@@ -70,7 +70,7 @@ const UserBookings = () => {
                   </span>
                   <span className="text-gray-500 text-sm">#{booking.id}</span>
                 </div>
-                <h3 className="text-xl font-bold text-[#0B1C3E] mb-1">
+                <h3 className="text-xl font-bold text-[#081B26] mb-1">
                   {booking.packageTitle || booking.package?.title || 'Unknown Package'}
                 </h3>
                 <p className="text-gray-600">

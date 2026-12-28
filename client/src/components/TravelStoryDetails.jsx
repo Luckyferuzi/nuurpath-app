@@ -205,46 +205,48 @@ const TravelStoryDetails = () => {
   }
 
   return (
-    <PublicPageShell>
-      <div className="space-y-8">
-        <PublicPageHeader
-          eyebrow="Travel Story"
-          title={story.title}
-          description="Read the full update, react to the post, and continue only when you are ready for the next step."
-        />
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
+      <PublicPageHeader
+        eyebrow="Travel Story"
+        title={story.title}
+        description="Read the full update, react to the post, and continue only when you are ready for the next step."
+        coverImage={getMediaPostImageUrls(story)[0] || '/hero-travel.jpg'}
+      />
 
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.08fr)_380px]">
-          <section className="overflow-hidden rounded-[1.85rem] border border-[#e6decc] bg-white shadow-[0_14px_40px_rgba(16,28,45,0.05)]">
+      <PublicPageShell background="stone" contentClassName="py-12">
+      <div className="space-y-8">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1.08fr)_380px]">
+          <section className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)]">
             <MediaPostImageCarousel
               images={getMediaPostImageUrls(story)}
               title={story.title}
-              className="h-[21rem] border-b border-[#eee6d8] bg-[#f7f3ea] sm:h-[24rem] lg:h-[28rem]"
+              className="h-[21rem] bg-[#081B26] sm:h-[24rem] lg:h-[28rem]"
               imageClassName="h-full w-full object-contain p-3 sm:p-4"
             />
 
             <div className="space-y-5 p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#faf7ef] px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#8a7240]">
+                <span className="rounded-full bg-[#F7F8F6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">
                   {formatMediaPostDate(story.eventDate || story.createdAt)}
                 </span>
                 {story.destination ? (
-                  <span className="rounded-full border border-[#e8dfcf] px-3 py-1 text-[11px] font-bold text-[#4e5764]">
+                  <span className="rounded-full bg-[#F7F8F6] px-3 py-1 text-[11px] font-semibold text-[#52626D]">
                     {story.destination}
                   </span>
                 ) : null}
                 {story.relatedPackage?.title ? (
-                  <span className="rounded-full border border-[#e8dfcf] px-3 py-1 text-[11px] font-bold text-[#4e5764]">
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-[#0B5D3B]">
                     Related to {story.relatedPackage.title}
                   </span>
                 ) : null}
               </div>
 
-              <div className="rounded-[1.4rem] border border-[#ede5d5] bg-[#fbfaf7] p-5">
-                <h2 className="text-lg font-black text-[#101c2d]">Story update</h2>
-                <p className="mt-3 text-sm leading-7 text-[#5f6774]">{story.caption}</p>
+              <div className="rounded-2xl bg-[#F7F8F6] p-5">
+                <h2 className="font-display text-2xl font-semibold text-[#081B26]">Story update</h2>
+                <p className="mt-2.5 text-sm leading-7 text-[#52626D]">{story.caption}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-[#67707e]">
+              <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-[#52626D]">
                 <button
                   type="button"
                   onClick={handleLike}
@@ -252,10 +254,10 @@ const TravelStoryDetails = () => {
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 transition ${
                     hasLiked
                       ? 'bg-[#fff3f5] text-[#b42318]'
-                      : 'border border-[#d7cdbb] bg-white text-[#101c2d] hover:bg-[#faf8f3]'
+                      : 'border border-[#DCE2DE] bg-white text-[#081B26] hover:bg-[#F7F8F6]'
                   } disabled:cursor-not-allowed disabled:opacity-80`}
                 >
-                  <span className={`text-lg leading-none ${hasLiked ? 'text-[#b42318]' : 'text-[#101c2d]'}`}>
+                  <span className={`text-lg leading-none ${hasLiked ? 'text-[#b42318]' : 'text-[#081B26]'}`}>
                     {hasLiked ? ICONS.heartFilled : ICONS.heartOutline}
                   </span>
                   <span>{likeSubmitting ? '...' : story.engagement?.likes || 0}</span>
@@ -269,7 +271,7 @@ const TravelStoryDetails = () => {
                     type="button"
                     onClick={handleWatchVideo}
                     disabled={videoSubmitting}
-                    className="rounded-full bg-[#0B1C3E] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#1a2f55] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5694] disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {videoSubmitting ? 'Opening...' : 'Watch video'}
                   </button>
@@ -277,14 +279,14 @@ const TravelStoryDetails = () => {
                 {story.relatedPackage?.id ? (
                   <Link
                     to={`/packages/${story.relatedPackage.id}`}
-                    className="rounded-full border border-[#d7cdbb] bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition hover:bg-[#faf8f3]"
+                    className="rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#081B26] transition hover:bg-[#F7F8F6]"
                   >
                     View related package
                   </Link>
                 ) : (
                   <Link
                     to="/stories"
-                    className="rounded-full border border-[#d7cdbb] bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition hover:bg-[#faf8f3]"
+                    className="rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#081B26] transition hover:bg-[#F7F8F6]"
                   >
                     Back to stories
                   </Link>
@@ -300,51 +302,51 @@ const TravelStoryDetails = () => {
           </section>
 
           <aside className="space-y-6">
-            <section className="rounded-[1.75rem] border border-[#e6decc] bg-white p-5 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:p-6">
-              <h2 className="text-xl font-black text-[#101c2d]">Join the conversation</h2>
-              <p className="mt-2 text-sm leading-6 text-[#67707e]">
+            <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)]">
+              <h2 className="font-display text-2xl font-semibold text-[#081B26]">Join the conversation</h2>
+              <p className="mt-2 text-sm leading-6 text-[#52626D]">
                 Reply to this story, leave a note, or share what stood out before you continue anywhere else.
               </p>
 
               <form onSubmit={handleCommentSubmit} className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {isSignedIn ? (
-                    <div className="rounded-[1.2rem] border border-[#e7dfcf] bg-[#fbfaf7] px-4 py-3 sm:col-span-2">
-                      <span className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7240]">Replying as</span>
-                      <div className="mt-2 text-sm font-bold text-[#101c2d]">{signedInDisplayName}</div>
+                    <div className="rounded-xl bg-[#F7F8F6] px-4 py-3 sm:col-span-2">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Replying as</span>
+                      <div className="mt-1.5 text-sm font-semibold text-[#081B26]">{signedInDisplayName}</div>
                     </div>
                   ) : (
                     <label className="block">
-                      <span className="mb-2 block text-sm font-semibold text-[#5b6472]">Name</span>
+                      <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Name</span>
                       <input
                         type="text"
                         value={commentForm.authorName}
                         onChange={(event) => setCommentForm((currentForm) => ({ ...currentForm, authorName: event.target.value }))}
-                        className="w-full rounded-2xl border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#8a7240] focus:bg-white"
+                        className="w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
                         required
                       />
                     </label>
                   )}
                   <label className="block">
-                    <span className="mb-2 block text-sm font-semibold text-[#5b6472]">Location</span>
+                    <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Location</span>
                     <input
                       type="text"
                       value={commentForm.authorLocation}
                       onChange={(event) => setCommentForm((currentForm) => ({ ...currentForm, authorLocation: event.target.value }))}
                       placeholder="Optional"
-                      className="w-full rounded-2xl border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#8a7240] focus:bg-white"
+                      className="w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
                     />
                   </label>
                 </div>
 
                 <label className="block">
-                  <span className="mb-2 block text-sm font-semibold text-[#5b6472]">Reply</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Reply</span>
                   <textarea
                     value={commentForm.message}
                     onChange={(event) => setCommentForm((currentForm) => ({ ...currentForm, message: event.target.value }))}
-                    rows={5}
+                    rows={4}
                     placeholder="Write your comment or reaction here..."
-                    className="w-full rounded-[1.35rem] border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#8a7240] focus:bg-white"
+                    className="w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
                     required
                   />
                 </label>
@@ -352,9 +354,9 @@ const TravelStoryDetails = () => {
                 <button
                   type="submit"
                   disabled={commentSubmitting}
-                  className="w-full rounded-full bg-[#0B1C3E] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#1a2f55] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="w-full rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5694] disabled:opacity-70"
                 >
-                  {commentSubmitting ? 'Sending...' : 'Post reply'}
+                  {commentSubmitting ? 'Sending...' : 'Post Reply'}
                 </button>
 
                 {commentMessage ? (
@@ -365,29 +367,29 @@ const TravelStoryDetails = () => {
               </form>
             </section>
 
-            <section className="rounded-[1.75rem] border border-[#e6decc] bg-white p-5 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:p-6">
+            <section className="rounded-[1.75rem] border border-[#E4E8E5] bg-white p-5 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:p-6">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-xl font-black text-[#101c2d]">Recent replies</h2>
-                <span className="text-sm font-semibold text-[#67707e]">
+                <h2 className="text-xl font-black text-[#081B26]">Recent replies</h2>
+                <span className="text-sm font-semibold text-[#52626D]">
                   {story.comments?.length || 0} shown
                 </span>
               </div>
 
               <div className="mt-5 space-y-4">
                 {story.comments?.length ? story.comments.map((comment) => (
-                  <article key={comment.id} className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fbfaf7] p-4">
+                  <article key={comment.id} className="rounded-[1.35rem] border border-[#E4E8E5] bg-[#F7F8F6] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h3 className="text-sm font-black text-[#101c2d]">{comment.authorDisplayName || comment.authorName}</h3>
+                        <h3 className="text-sm font-black text-[#081B26]">{comment.authorDisplayName || comment.authorName}</h3>
                         <p className="mt-1 text-xs text-[#7a828f]">
                           {[comment.authorLocation, formatMediaPostRelativeTime(comment.createdAt)].filter(Boolean).join(' - ')}
                         </p>
                       </div>
                     </div>
-                    <p className="mt-3 text-sm leading-7 text-[#5f6774]">{comment.message}</p>
+                    <p className="mt-3 text-sm leading-7 text-[#52626D]">{comment.message}</p>
                   </article>
                 )) : (
-                  <div className="rounded-[1.35rem] border border-dashed border-[#d8cdb7] bg-[#fbfaf7] px-4 py-5 text-sm leading-6 text-[#67707e]">
+                  <div className="rounded-[1.35rem] border border-dashed border-[#DCE2DE] bg-[#F7F8F6] px-4 py-5 text-sm leading-6 text-[#52626D]">
                     No replies yet. Be the first to leave a note on this story.
                   </div>
                 )}
@@ -397,38 +399,38 @@ const TravelStoryDetails = () => {
         </div>
 
         {story.relatedStories?.length ? (
-          <section className="rounded-[1.85rem] border border-[#e6decc] bg-white p-5 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:p-6">
+          <section className="rounded-[1.85rem] border border-[#E4E8E5] bg-white p-5 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8a7240]">More Stories</p>
-                <h2 className="mt-2 text-2xl font-black text-[#101c2d]">Keep browsing the travel feed</h2>
+                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#9A7422]">More Stories</p>
+                <h2 className="mt-2 text-2xl font-black text-[#081B26]">Keep browsing the travel feed</h2>
               </div>
-              <Link to="/stories" className="text-sm font-black uppercase tracking-[0.16em] text-[#101c2d] transition hover:text-[#8a7240]">
+              <Link to="/stories" className="text-sm font-black uppercase tracking-[0.16em] text-[#081B26] transition hover:text-[#9A7422]">
                 View all stories
               </Link>
             </div>
 
             <div className="mt-6 grid gap-5 lg:grid-cols-3">
               {story.relatedStories.map((relatedStory) => (
-                <article key={relatedStory.id} className="overflow-hidden rounded-[1.5rem] border border-[#ebe4d3] bg-[#fcfbf8]">
+                <article key={relatedStory.id} className="overflow-hidden rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6]">
                   <Link to={`/stories/${relatedStory.id}`} className="block">
                     <MediaPostImageCarousel
                       images={getMediaPostImageUrls(relatedStory)}
                       title={relatedStory.title}
-                      className="h-56 border-b border-[#eee6d8] bg-[#f7f3ea] sm:h-60"
+                      className="h-56 border-b border-[#E4E8E5] bg-[#F7F8F6] sm:h-60"
                       imageClassName="h-full w-full object-contain p-3"
                     />
                   </Link>
                   <div className="space-y-3 p-4">
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#8a7240]">
+                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#9A7422]">
                       {formatMediaPostDate(relatedStory.eventDate || relatedStory.createdAt)}
                     </div>
-                    <h3 className="text-xl font-black text-[#101c2d]">
-                      <Link to={`/stories/${relatedStory.id}`} className="transition hover:text-[#0B1C3E]">
+                    <h3 className="text-xl font-black text-[#081B26]">
+                      <Link to={`/stories/${relatedStory.id}`} className="transition hover:text-[#081B26]">
                         {relatedStory.title}
                       </Link>
                     </h3>
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#67707e]">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#52626D]">
                       <span>{relatedStory.engagement?.likes || 0} likes</span>
                       <span>{relatedStory.engagement?.comments || 0} comments</span>
                     </div>
@@ -439,7 +441,8 @@ const TravelStoryDetails = () => {
           </section>
         ) : null}
       </div>
-    </PublicPageShell>
+      </PublicPageShell>
+    </div>
   );
 };
 

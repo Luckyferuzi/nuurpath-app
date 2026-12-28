@@ -6,7 +6,7 @@ const DestinationMap = ({ destination }) => {
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8 border border-gray-100">
       <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-        <h3 className="text-sm font-bold text-[#0B1C3E] uppercase tracking-wider">
+        <h3 className="text-sm font-bold text-[#081B26] uppercase tracking-wider">
           Trip Destination
         </h3>
         <span className="text-xs font-medium text-gray-500">{destination}</span>

@@ -67,13 +67,13 @@ const StaffNotificationInbox = () => {
         <div className="flex items-center justify-between gap-2">
           <Link
             to="/admin/notifications"
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#d8c79a]/10 text-[#f4df9c] transition hover:bg-[#d8c79a]/18 hover:text-white"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#C49A3D]/15 text-[#F4DF9C] transition hover:bg-[#C49A3D]/25 hover:text-white"
             aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Open notifications'}
             title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Open notifications'}
           >
             <BellIcon />
             {unreadCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.35rem] items-center justify-center rounded-full bg-[#d8c79a] px-1.5 py-0.5 text-[10px] font-black text-[#101c2d]">
+              <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[#C49A3D] px-1.5 py-0.5 text-[10px] font-bold text-[#081B26]">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -82,9 +82,9 @@ const StaffNotificationInbox = () => {
           <button
             type="button"
             onClick={pushEnabled ? disableBackgroundAlerts : requestDeviceAlerts}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
               pushEnabled
-                ? 'border-[#d8c79a]/45 bg-[#d8c79a]/18 text-[#f4df9c] hover:bg-[#d8c79a]/26'
+                ? 'border-[#C49A3D]/50 bg-[#C49A3D]/20 text-[#F4DF9C] hover:bg-[#C49A3D]/30'
                 : deviceAlertsBlocked
                   ? 'border-red-400/35 bg-red-500/10 text-red-200 hover:bg-red-500/15'
                   : deviceAlertsEnabled
@@ -100,7 +100,7 @@ const StaffNotificationInbox = () => {
           <button
             type="button"
             onClick={toggleSound}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
               soundEnabled
                 ? 'border-white/10 bg-white/6 text-white/85 hover:bg-white/10 hover:text-white'
                 : 'border-white/10 bg-transparent text-white/45 hover:bg-white/6 hover:text-white/75'

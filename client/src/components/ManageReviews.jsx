@@ -250,7 +250,7 @@ const ManageReviews = () => {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search by reviewer, package, or comment..."
-              className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+              className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
             />
           </label>
         </div>
@@ -273,17 +273,17 @@ const ManageReviews = () => {
                   key={review.id}
                   type="button"
                   onClick={() => setSelectedReviewId(review.id)}
-                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#101c2d] bg-[#101c2d] text-white shadow-lg' : 'border-[#ebe4d3] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
+                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#081B26] bg-[#081B26] text-white shadow-lg' : 'border-[#E4E8E5] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className={`text-xs font-black uppercase tracking-[0.22em] ${isSelected ? 'text-white/70' : 'text-[#7a828f]'}`}>
                         Review #{review.id}
                       </div>
-                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#101c2d]'}`}>
+                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#081B26]'}`}>
                         {review.name || 'Customer review'}
                       </h3>
-                      <div className={`mt-2 text-sm ${isSelected ? 'text-white/80' : 'text-[#67707e]'}`}>
+                      <div className={`mt-2 text-sm ${isSelected ? 'text-white/80' : 'text-[#52626D]'}`}>
                         {review.package?.title || 'General NuurPath experience'}
                       </div>
                     </div>
@@ -303,7 +303,7 @@ const ManageReviews = () => {
                     <span>{review.user ? 'Signed-in customer' : 'Guest name only'}</span>
                   </div>
 
-                  <p className={`mt-4 text-sm leading-6 ${isSelected ? 'text-white/85' : 'text-[#5b6472]'}`}>
+                  <p className={`mt-4 text-sm leading-6 ${isSelected ? 'text-white/85' : 'text-[#52626D]'}`}>
                     {truncateText(review.comment)}
                   </p>
                 </button>
@@ -334,7 +334,7 @@ const ManageReviews = () => {
                     type="button"
                     onClick={() => handleToggleVisibility(selectedReview)}
                     disabled={actionReviewId === selectedReview.id}
-                    className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {actionReviewId === selectedReview.id ? 'Saving...' : selectedReview.isVisible ? 'Hide Review' : 'Approve Review'}
                   </button>
@@ -381,7 +381,7 @@ const ManageReviews = () => {
                               href={imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="overflow-hidden rounded-[1.25rem] border border-[#ece4d2] bg-[#fbfaf7]"
+                              className="overflow-hidden rounded-[1.25rem] border border-[#ece4d2] bg-[#F7F8F6]"
                             >
                               <img
                                 src={imageUrl}

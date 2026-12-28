@@ -146,9 +146,9 @@ const WeatherWidget = ({ destination }) => {
 
   return (
     <div className="mb-6 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-      <h3 className="mb-2 text-lg font-bold text-[#0B1C3E]">Weather in {weather.location.name}</h3>
+      <h3 className="mb-2 text-lg font-bold text-[#081B26]">Weather in {weather.location.name}</h3>
       <div className="flex items-center gap-4">
-        <span className="text-4xl font-bold text-[#D4AF37]">
+        <span className="text-4xl font-bold text-[#C49A3D]">
           {Math.round(weather.current.temperature)}
           {'\u00B0'}C
         </span>

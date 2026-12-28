@@ -4,68 +4,55 @@ import axios from '../lib/api';
 import { buildServiceInquiryWhatsAppUrl } from '../lib/whatsapp';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
-import {
-  getServiceId,
-  getServiceRequestMeta,
-} from '../lib/servicePresentation.js';
+import { getServiceId, getServiceRequestMeta } from '../lib/servicePresentation.js';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
 
-const initialFormData = {
-  contactName: '',
-  contactEmail: '',
-  contactPhone: '',
-  country: '',
-  preferredDate: '',
-  applicants: '',
-  urgency: '',
-  documentStatus: '',
-  message: '',
-};
-
-const urgencyOptions = ['Normal', 'Soon', 'Urgent'];
-const documentStatusOptions = [
-  'Just starting',
-  'Need help understanding requirements',
-  'Documents partly ready',
-  'Documents ready',
+const STANDALONE_CATEGORIES = [
+  { value: 'Visa Assistance', label: 'Visa Assistance (Umrah, Tourist, Business, Study, Work)' },
+  { value: 'Passport Support', label: 'Passport Application & Renewal Support' },
+  { value: 'Document Guidance', label: 'Travel Document & Eligibility Check' },
+  { value: 'Hotel & Ground Support', label: 'Hotel Reservations & Airport Transfers' },
 ];
 
-function formatDisplayDate(value) {
-  if (!value) {
-    return 'Not provided yet';
-  }
+const urgencyOptions = ['Normal', 'Soon (Within 2–4 weeks)', 'Urgent'];
+const documentStatusOptions = [
+  'Just starting',
+  'Need checklist guidance',
+  'Documents partly ready',
+  'Documents ready for review',
+];
 
-  const parsedDate = new Date(value);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return 'Not provided yet';
-  }
-
-  return parsedDate.toLocaleDateString();
-}
-
-function getFieldClassName() {
-  return 'w-full rounded-2xl border border-[#d8cfbf] bg-white px-4 py-3 text-sm text-[#101c2d] placeholder:text-[#8d94a0] transition-colors focus:border-[#0B1C3E] focus:outline-none focus:ring-4 focus:ring-[#0B1C3E]/10';
-}
+const fieldClassName =
+  'w-full rounded-md border border-[#D3D9D5] bg-white px-3.5 py-2.5 text-sm text-[#0D1B24] placeholder:text-[#7A8791] focus:border-[#0B5694] focus:outline-none focus:ring-2 focus:ring-[#0B5694]/15';
 
 export default function ServiceInquiryForm() {
   const { serviceId } = useParams();
   const { user } = useAuth();
   const { services, servicesLoading } = usePublicContent();
-  const service = useMemo(
-    () => services.find((item) => String(getServiceId(item)) === String(serviceId)) || null,
+
+  const matchedService = useMemo(
+    () => (serviceId ? services.find((item) => String(getServiceId(item)) === String(serviceId)) || null : null),
     [services, serviceId]
   );
-  const [formData, setFormData] = useState(initialFormData);
+
+  const [selectedServiceType, setSelectedServiceType] = useState(STANDALONE_CATEGORIES[0].value);
+  const [formData, setFormData] = useState({
+    contactName: '',
+    contactEmail: '',
+    contactPhone: '',
+    country: '',
+    preferredDate: '',
+    applicants: '',
+    urgency: '',
+    documentStatus: '',
+    message: '',
+  });
   const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [successDetails, setSuccessDetails] = useState(null);
 
   useEffect(() => {
-    if (!user) {
-      return;
-    }
-
+    if (!user) return;
     setFormData((prev) => ({
       ...prev,
       contactName: user.name || prev.contactName,
@@ -74,6 +61,14 @@ export default function ServiceInquiryForm() {
     }));
   }, [user]);
 
+  const activeService = matchedService || {
+    id: null,
+    title: selectedServiceType,
+    description: 'Share your destination, travel purpose, and document readiness for direct guidance.',
+  };
+
+  const meta = getServiceRequestMeta(activeService);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -81,12 +76,6 @@ export default function ServiceInquiryForm() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
-    if (!service?.id) {
-      setStatus('error');
-      setErrorMessage('No service was selected for this request.');
-      return;
-    }
 
     if (formData.contactPhone.trim().length < 7) {
       setStatus('error');
@@ -99,8 +88,8 @@ export default function ServiceInquiryForm() {
 
     try {
       const payload = {
-        serviceId: service.id,
-        serviceType: service.title,
+        serviceId: matchedService?.id || undefined,
+        serviceType: matchedService?.title || selectedServiceType,
         contactName: formData.contactName.trim(),
         contactEmail: formData.contactEmail.trim(),
         contactPhone: formData.contactPhone.trim(),
@@ -115,7 +104,7 @@ export default function ServiceInquiryForm() {
       const response = await axios.post('/services/inquiries', payload);
       const inquiry = response.data || {};
       const inquiryId = inquiry.inquiryId || inquiry.id;
-      const serviceTitle = inquiry.serviceTitle || inquiry.serviceType || service.title || 'Service Request';
+      const serviceTitle = inquiry.serviceTitle || inquiry.serviceType || payload.serviceType;
       const whatsappUrl = buildServiceInquiryWhatsAppUrl({
         inquiryId,
         contactName: payload.contactName,
@@ -130,383 +119,247 @@ export default function ServiceInquiryForm() {
         serviceTitle,
         country: payload.country,
         preferredDate: payload.preferredDate,
-        applicants: payload.applicants,
         whatsappUrl,
       });
       setStatus('success');
     } catch (error) {
       setStatus('error');
       setErrorMessage(
-        error.response?.data?.msg
-          || error.message
-          || 'Something went wrong. Please try again or contact us on WhatsApp.'
+        error.response?.data?.msg || error.message || 'Unable to submit your request right now.'
       );
     }
   };
 
-  if (servicesLoading && !service) {
+  if (serviceId && servicesLoading && !matchedService) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
-        <div className="rounded-[1.8rem] border border-[#e5dece] bg-white p-10 text-center text-[#5f6774] shadow-sm">
-          Loading the selected service...
+      <PublicPageShell background="stone">
+        <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#52626D] shadow-xs">
+          Loading service details...
         </div>
       </PublicPageShell>
     );
   }
-
-  if (!service) {
-    return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
-        <div className="rounded-[1.8rem] border border-[#f0d7d7] bg-white p-10 text-center shadow-sm">
-          <h1 className="text-2xl font-black text-[#101c2d]">Service not available</h1>
-          <p className="mt-4 text-sm leading-7 text-[#5f6774]">
-            This service could not be found right now. You can return to the homepage and choose another support path.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/"
-              className="rounded-full bg-[#0B1C3E] px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
-            >
-              Back to Home
-            </Link>
-            <Link
-              to="/contact"
-              className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
-            >
-              Contact NuurPath
-            </Link>
-          </div>
-        </div>
-      </PublicPageShell>
-    );
-  }
-
-  const meta = getServiceRequestMeta(service);
-  const fieldClassName = getFieldClassName();
-  const secondarySuccessPath = meta.intent === 'package' ? '/packages' : '/';
-  const secondarySuccessLabel = meta.intent === 'package' ? 'Explore Packages' : 'Back to Home';
 
   if (status === 'success' && successDetails) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+      <div className="bg-[#F7F8F6] text-[#0D1B24]">
         <PublicPageHeader
-          eyebrow={meta.eyebrow}
-          title="Your service request has been received"
-          description="The important first step has already been captured on the website. The NuurPath team will review your request and continue with you on WhatsApp using the number you submitted."
-          aside={(
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">Reference</p>
-              <p className="mt-3 text-3xl font-black">#{successDetails.inquiryId}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">
-                Keep this number if you want to reference the request during follow-up.
-              </p>
-            </div>
-          )}
-        />
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="rounded-[1.7rem] border border-[#d7eadb] bg-white p-6 shadow-sm sm:p-8">
-            <div className="rounded-[1.35rem] border border-[#d7eadb] bg-[#f5fbf6] p-5">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#2d5f50]">Request snapshot</p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[1.1rem] bg-white p-4 sm:col-span-2">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Service</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.serviceTitle}</p>
-                </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.countryLabel}</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.country || 'Not provided yet'}</p>
-                </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.preferredDateLabel}</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(successDetails.preferredDate)}</p>
-                </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.applicantsLabel}</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.applicants || 'Not provided yet'}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <h2 className="text-xl font-black tracking-tight text-[#101c2d]">What happens next</h2>
-              <ul className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
-                {meta.whatWeReview.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <p className="mt-5 text-sm leading-7 text-[#5f6774]">{meta.paymentNote}</p>
-            </div>
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          eyebrow="Request Received"
+          title={`Reference #${successDetails.inquiryId}`}
+          description={`Your ${successDetails.serviceTitle} inquiry is now with our team. We will review your document readiness and continue with you directly on WhatsApp.`}
+          coverImage="/hero-travel.jpg"
+          actions={(
+            <>
               <a
                 href={successDetails.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 rounded-full bg-[#25D366] px-6 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-95"
+                className="rounded-full bg-[#0B5D3B] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#094a2f]"
               >
-                Continue on WhatsApp
+                Continue on WhatsApp ↗
               </a>
               <Link
-                to={secondarySuccessPath}
-                className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
+                to="/packages"
+                className="rounded-full bg-white/12 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-xs hover:bg-white/20"
               >
-                {secondarySuccessLabel}
+                Browse Packages
               </Link>
-            </div>
-          </section>
-
-          <aside className="space-y-6">
-            <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">Selected service</p>
-              <h2 className="mt-3 text-xl font-black tracking-tight text-[#101c2d]">{service.title}</h2>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">
-                {service.description || meta.cardDescription}
-              </p>
-            </section>
-
-            <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Response note</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">{meta.responseNote}</p>
-            </section>
-          </aside>
-        </div>
-      </PublicPageShell>
+            </>
+          )}
+        />
+      </div>
     );
   }
 
   return (
-    <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
       <PublicPageHeader
-        eyebrow={meta.eyebrow}
-        title={meta.heading}
-        description={meta.intro}
+        eyebrow="Visas, Passports & Travel Support"
+        title={matchedService ? meta.heading : 'Visas, Passports & Document Assistance'}
+        description={
+          matchedService
+            ? meta.intro
+            : 'Request support for Umrah, tourist, business, study, or work visas, passport readiness, or hotel and ground coordination.'
+        }
+        coverImage="/hero-travel.jpg"
         aside={(
-          <>
-            <div className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Selected service</p>
-              <p className="mt-3 text-lg font-black text-[#101c2d]">{service.title}</p>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">
-                {service.description || meta.cardDescription}
-              </p>
-            </div>
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">No online payment</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">{meta.paymentNote}</p>
-            </div>
-          </>
+          <div className="rounded-2xl bg-white/10 p-5 text-sm leading-6 text-slate-200 backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">
+              No Online Payment
+            </p>
+            <p className="mt-2">{meta.paymentNote}</p>
+          </div>
         )}
       />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_360px]">
-        <section className="rounded-[1.75rem] border border-[#e5dece] bg-white p-6 shadow-sm sm:p-8">
-          <div className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5 text-sm leading-7 text-[#5f6774]">
-            {meta.helper}
+      <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
+            {errorMessage && (
+              <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                {errorMessage}
+              </div>
+            )}
+
+          {!matchedService && (
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-[#0D1B24]">
+                What support do you need?
+              </label>
+              <select
+                value={selectedServiceType}
+                onChange={(e) => setSelectedServiceType(e.target.value)}
+                className={fieldClassName}
+              >
+                {services.map((svc) => (
+                  <option key={svc.id} value={svc.title}>{svc.title}</option>
+                ))}
+                {STANDALONE_CATEGORIES.map((cat) => (
+                  <option key={cat.value} value={cat.value}>{cat.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">Full Name</span>
+              <input
+                type="text"
+                name="contactName"
+                required
+                className={fieldClassName}
+                value={formData.contactName}
+                onChange={handleChange}
+                placeholder="Your full name"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">Email Address</span>
+              <input
+                type="email"
+                name="contactEmail"
+                required
+                className={fieldClassName}
+                value={formData.contactEmail}
+                onChange={handleChange}
+                placeholder="you@example.com"
+              />
+            </label>
+            <label className="block sm:col-span-2">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">Phone / WhatsApp Number</span>
+              <input
+                type="tel"
+                name="contactPhone"
+                required
+                className={fieldClassName}
+                value={formData.contactPhone}
+                onChange={handleChange}
+                placeholder="+255 7..."
+              />
+            </label>
           </div>
 
-          {status === 'error' && errorMessage ? (
-            <div className="mt-6 rounded-[1.2rem] border border-[#f0d7d7] bg-[#fff6f6] px-4 py-3 text-sm text-[#b84f4f]">
-              {errorMessage}
-            </div>
-          ) : null}
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-8">
-            <section>
-              <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Contact details</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
-                  These details are used for the human follow-up after the team reviews your request.
-                </p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Contact name</span>
-                  <input
-                    type="text"
-                    name="contactName"
-                    required
-                    className={fieldClassName}
-                    value={formData.contactName}
-                    onChange={handleChange}
-                    placeholder="Your full name"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Contact email</span>
-                  <input
-                    type="email"
-                    name="contactEmail"
-                    required
-                    className={fieldClassName}
-                    value={formData.contactEmail}
-                    onChange={handleChange}
-                    placeholder="you@example.com"
-                  />
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Phone or WhatsApp number</span>
-                  <input
-                    type="tel"
-                    name="contactPhone"
-                    required
-                    className={fieldClassName}
-                    value={formData.contactPhone}
-                    onChange={handleChange}
-                    placeholder="The number NuurPath should use for follow-up"
-                  />
-                </label>
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Request details</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
-                  Share the destination, timeline, and how ready you already are so the team can guide the next step properly.
-                </p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">{meta.countryLabel}</span>
-                  <input
-                    type="text"
-                    name="country"
-                    className={fieldClassName}
-                    value={formData.country}
-                    onChange={handleChange}
-                    placeholder={meta.countryPlaceholder}
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">{meta.preferredDateLabel}</span>
-                  <input
-                    type="date"
-                    name="preferredDate"
-                    className={fieldClassName}
-                    value={formData.preferredDate}
-                    onChange={handleChange}
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">{meta.applicantsLabel}</span>
-                  <input
-                    type="number"
-                    name="applicants"
-                    min="1"
-                    className={fieldClassName}
-                    value={formData.applicants}
-                    onChange={handleChange}
-                    placeholder="Optional"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Urgency</span>
-                  <select
-                    name="urgency"
-                    className={fieldClassName}
-                    value={formData.urgency}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select urgency</option>
-                    {urgencyOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Document status</span>
-                  <select
-                    name="documentStatus"
-                    className={fieldClassName}
-                    value={formData.documentStatus}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select document status</option>
-                    {documentStatusOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-4">
-                <h2 className="text-xl font-black tracking-tight text-[#101c2d]">Your request</h2>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
-                  Give the team enough context to understand what you need before the conversation continues on WhatsApp.
-                </p>
-              </div>
-              <label className="block">
-                <span className="mb-2 block text-sm font-bold text-[#101c2d]">{meta.messageLabel}</span>
-                <textarea
-                  name="message"
-                  required
-                  className={`${fieldClassName} min-h-[140px]`}
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder={meta.messagePlaceholder}
-                />
-              </label>
-            </section>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-2xl text-sm leading-7 text-[#5f6774]">
-                The website captures the first serious request step. Any payment instruction or final confirmation is handled by the team only after review.
-              </p>
-              <button
-                type="submit"
-                disabled={status === 'submitting'}
-                className="rounded-full bg-[#0B1C3E] px-7 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55] disabled:cursor-not-allowed disabled:opacity-50"
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">{meta.countryLabel}</span>
+              <input
+                type="text"
+                name="country"
+                className={fieldClassName}
+                value={formData.country}
+                onChange={handleChange}
+                placeholder={meta.countryPlaceholder}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">{meta.preferredDateLabel}</span>
+              <input
+                type="date"
+                name="preferredDate"
+                className={fieldClassName}
+                value={formData.preferredDate}
+                onChange={handleChange}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">{meta.applicantsLabel}</span>
+              <input
+                type="number"
+                name="applicants"
+                min="1"
+                className={fieldClassName}
+                value={formData.applicants}
+                onChange={handleChange}
+                placeholder="1"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">Timeline Urgency</span>
+              <select name="urgency" className={fieldClassName} value={formData.urgency} onChange={handleChange}>
+                <option value="">Select urgency</option>
+                {urgencyOptions.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">Document Readiness</span>
+              <select
+                name="documentStatus"
+                className={fieldClassName}
+                value={formData.documentStatus}
+                onChange={handleChange}
               >
-                {status === 'submitting' ? 'Sending Request...' : meta.submitLabel}
-              </button>
-            </div>
-          </form>
-        </section>
+                <option value="">Select document status</option>
+                {documentStatusOptions.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-        <aside className="space-y-6">
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.summaryTitle}</p>
-            <div className="mt-5 space-y-4">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.countryLabel}</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.country || 'Not provided yet'}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.preferredDateLabel}</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(formData.preferredDate)}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.applicantsLabel}</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.applicants || 'Not provided yet'}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Document status</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.documentStatus || 'Not provided yet'}</p>
-              </div>
-            </div>
-          </section>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-[#0D1B24]">{meta.messageLabel}</span>
+            <textarea
+              name="message"
+              required
+              rows={4}
+              className={fieldClassName}
+              value={formData.message}
+              onChange={handleChange}
+              placeholder={meta.messagePlaceholder}
+            />
+          </label>
 
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">{meta.checklistTitle}</p>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
+          <button
+            type="submit"
+            disabled={status === 'submitting'}
+            className="w-full rounded-full bg-[#081B26] px-7 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#0B5D3B] disabled:opacity-50 sm:w-auto"
+          >
+            {status === 'submitting' ? 'Submitting...' : meta.submitLabel}
+          </button>
+        </form>
+
+        <aside className="space-y-5">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7422]">Helpful Checklist</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-[#52626D]">
               {meta.checklist.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex items-start gap-2">
+                  <span className="font-bold text-[#0B5D3B]">✓</span>
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
-          </section>
-
-          <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Response note</p>
-            <p className="mt-3 text-sm leading-7 text-slate-200">{meta.responseNote}</p>
-          </section>
+          </div>
+          <div className="rounded-2xl np-nuur-dark p-6 text-sm leading-6 text-slate-200">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">Direct Follow-Up</p>
+            <p className="mt-2">{meta.responseNote}</p>
+          </div>
         </aside>
       </div>
-    </PublicPageShell>
+      </PublicPageShell>
+    </div>
   );
 }

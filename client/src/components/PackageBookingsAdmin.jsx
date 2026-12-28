@@ -545,14 +545,14 @@ const PackageBookingsAdmin = () => {
               setMessage(null);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="rounded-full bg-[#006837] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#00512b]"
+            className="rounded-full bg-[#0B5D3B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#00512b]"
           >
             {showForm && !editingId ? 'Close Form' : 'Add Manual Request'}
           </button>
           <button
             type="button"
             onClick={exportCSV}
-            className="rounded-full border border-[#101c2d] px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white"
+            className="rounded-full border border-[#081B26] px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
           >
             Export Requests
           </button>
@@ -589,7 +589,7 @@ const PackageBookingsAdmin = () => {
                   type="text"
                   value={formData.contactName}
                   onChange={(event) => setFormData({ ...formData, contactName: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   required
                 />
               </label>
@@ -599,7 +599,7 @@ const PackageBookingsAdmin = () => {
                   type="email"
                   value={formData.contactEmail}
                   onChange={(event) => setFormData({ ...formData, contactEmail: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   required
                 />
               </label>
@@ -609,7 +609,7 @@ const PackageBookingsAdmin = () => {
                   type="tel"
                   value={formData.contactPhone}
                   onChange={(event) => setFormData({ ...formData, contactPhone: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   required
                 />
               </label>
@@ -618,7 +618,7 @@ const PackageBookingsAdmin = () => {
                 <select
                   value={formData.packageId}
                   onChange={(event) => setFormData({ ...formData, packageId: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   required
                 >
                   <option value="">Select package</option>
@@ -633,7 +633,7 @@ const PackageBookingsAdmin = () => {
                   type="date"
                   value={formData.travelDate}
                   onChange={(event) => setFormData({ ...formData, travelDate: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
               <label className="block">
@@ -643,7 +643,7 @@ const PackageBookingsAdmin = () => {
                   min="1"
                   value={formData.passengers}
                   onChange={(event) => setFormData({ ...formData, passengers: Number(event.target.value) || 1 })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   required
                 />
               </label>
@@ -655,7 +655,7 @@ const PackageBookingsAdmin = () => {
                 <select
                   value={formData.status}
                   onChange={(event) => setFormData({ ...formData, status: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 >
                   {getOperationalStatusOptions(formData.status).map((statusOption) => (
                     <option key={statusOption} value={statusOption}>{statusOption}</option>
@@ -668,7 +668,7 @@ const PackageBookingsAdmin = () => {
                   <select
                     value={formData.assignedStaffId}
                     onChange={(event) => setFormData({ ...formData, assignedStaffId: event.target.value })}
-                    className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                    className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   >
                     <option value="">Keep unassigned</option>
                     {staffDirectory.map((staffMember) => (
@@ -685,7 +685,7 @@ const PackageBookingsAdmin = () => {
                   value={formData.adminNotes}
                   onChange={(event) => setFormData({ ...formData, adminNotes: event.target.value })}
                   placeholder="Record what was discussed, what is missing, or the next promise to the customer."
-                  className="h-28 w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="h-28 w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
             </div>
@@ -694,7 +694,7 @@ const PackageBookingsAdmin = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-full bg-[#081B26] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {submitting ? 'Saving...' : editingId ? 'Save Request Update' : 'Create Request'}
               </button>
@@ -723,7 +723,7 @@ const PackageBookingsAdmin = () => {
               <select
                 value={timeWindow}
                 onChange={(event) => setTimeWindow(event.target.value)}
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               >
                 {STAFF_TIME_WINDOW_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -737,7 +737,7 @@ const PackageBookingsAdmin = () => {
                 placeholder="Search by customer, email, package, departure city, or request ID..."
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               />
             </label>
           </div>
@@ -761,14 +761,14 @@ const PackageBookingsAdmin = () => {
                   key={booking.id}
                   type="button"
                   onClick={() => setSelectedBookingId(booking.id)}
-                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#101c2d] bg-[#101c2d] text-white shadow-lg' : 'border-[#ebe4d3] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
+                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#081B26] bg-[#081B26] text-white shadow-lg' : 'border-[#E4E8E5] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className={`text-xs font-black uppercase tracking-[0.22em] ${isSelected ? 'text-white/70' : 'text-[#7a828f]'}`}>
                         Request #{booking.requestId || booking.id}
                       </div>
-                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#101c2d]'}`}>
+                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#081B26]'}`}>
                         {booking.packageTitle || booking.package?.title || 'Unknown package'}
                       </h3>
                     </div>
@@ -820,7 +820,7 @@ const PackageBookingsAdmin = () => {
                   </div>
 
                   {booking.customerNotes && (
-                    <p className={`mt-4 text-sm ${isSelected ? 'text-white/85' : 'text-[#67707e]'}`}>
+                    <p className={`mt-4 text-sm ${isSelected ? 'text-white/85' : 'text-[#52626D]'}`}>
                       {truncateText(booking.customerNotes)}
                     </p>
                   )}
@@ -866,7 +866,7 @@ const PackageBookingsAdmin = () => {
                   <button
                     type="button"
                     onClick={() => handleEdit(selectedBooking)}
-                    className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                    className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                   >
                     Update Request
                   </button>
@@ -882,7 +882,7 @@ const PackageBookingsAdmin = () => {
                       type="button"
                       onClick={() => handleAssignToMe(selectedBooking)}
                       disabled={assigningId === selectedBooking.id}
-                      className="rounded-full border border-[#006837] px-4 py-2 text-sm font-bold text-[#006837] transition hover:bg-[#006837] hover:text-white disabled:opacity-60"
+                      className="rounded-full border border-[#0B5D3B] px-4 py-2 text-sm font-bold text-[#0B5D3B] transition hover:bg-[#0B5D3B] hover:text-white disabled:opacity-60"
                     >
                       {assigningId === selectedBooking.id ? 'Assigning...' : 'Take Ownership'}
                     </button>
@@ -891,7 +891,7 @@ const PackageBookingsAdmin = () => {
                     type="button"
                     onClick={() => handlePassportDocument(selectedBooking, 'preview')}
                     disabled={documentActionId === `${selectedBooking.id}-preview`}
-                    className="rounded-full border border-[#101c2d] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white disabled:opacity-60"
+                    className="rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white disabled:opacity-60"
                   >
                     {documentActionId === `${selectedBooking.id}-preview` ? 'Opening...' : 'View Passport Copy'}
                   </button>

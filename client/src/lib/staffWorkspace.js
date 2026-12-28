@@ -1,54 +1,37 @@
 export const STAFF_WORKSPACE_SECTIONS = [
   {
-    id: 'overview',
-    label: 'Overview',
+    id: 'operations',
+    label: 'Operations',
     items: [
       {
         to: '/admin',
         label: 'Dashboard',
-        description: 'Requests, workload, and daily focus.',
+        description: 'Live overview across all NuurPath desks.',
+        roles: ['admin', 'manager'],
+      },
+      {
+        to: '/admin/requests',
+        label: 'All Requests',
+        description: 'Packages, flights, visas, passports & consultations.',
+        roles: ['admin', 'manager'],
+        matchPaths: [
+          '/admin/requests',
+          '/admin/package-bookings',
+          '/admin/flight-bookings',
+          '/admin/service-inquiries',
+          '/admin/consultations',
+        ],
+      },
+      {
+        to: '/admin/chat',
+        label: 'Customer Chat',
+        description: 'Live conversations and support history.',
         roles: ['admin', 'manager'],
       },
       {
         to: '/admin/notifications',
         label: 'Notifications',
-        description: 'Unread alerts and recent inbox activity.',
-        roles: ['admin', 'manager'],
-      },
-    ],
-  },
-  {
-    id: 'follow-up',
-    label: 'Requests',
-    items: [
-      {
-        to: '/admin/package-bookings',
-        label: 'Package Requests',
-        description: 'Package leads and passport details.',
-        roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/flight-bookings',
-        label: 'Flight Requests',
-        description: 'Routes, dates, and quote follow-up.',
-        roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/service-inquiries',
-        label: 'Service Requests',
-        description: 'Visa, passport, and document help.',
-        roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/consultations',
-        label: 'Consultations',
-        description: 'Booked sessions and notes.',
-        roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/chat',
-        label: 'Customer Chat',
-        description: 'Live customer conversations.',
+        description: 'Unread alerts and activity updates.',
         roles: ['admin', 'manager'],
       },
     ],
@@ -60,43 +43,49 @@ export const STAFF_WORKSPACE_SECTIONS = [
       {
         to: '/admin/packages',
         label: 'Packages',
-        description: 'Offers, routes, and public order.',
+        description: 'Hajj, Umrah & Halal Travel offerings.',
         roles: ['admin'],
       },
       {
         to: '/admin/services',
         label: 'Services',
-        description: 'Public service cards and wording.',
+        description: 'Visas, passports & support services.',
+        roles: ['admin'],
+      },
+      {
+        to: '/admin/media-posts',
+        label: 'Travel Stories',
+        description: 'Journey proof and destination stories.',
         roles: ['admin'],
       },
       {
         to: '/admin/reviews',
         label: 'Reviews',
-        description: 'Testimonials waiting for approval.',
+        description: 'Moderate public traveler testimonials.',
         roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/media-posts',
-        label: 'Travel Stories',
-        description: 'Journey proof and story posts.',
-        roles: ['admin'],
       },
       {
         to: '/admin/newsletter',
         label: 'Newsletter',
-        description: 'Draft campaigns and subscribers.',
+        description: 'Campaigns and subscriber list.',
         roles: ['admin'],
       },
     ],
   },
   {
     id: 'team',
-    label: 'Access',
+    label: 'Workspace',
     items: [
       {
         to: '/admin/users',
         label: 'Accounts',
-        description: 'Customers, managers, and admin access.',
+        description: 'Customers, managers, and admins.',
+        roles: ['admin'],
+      },
+      {
+        to: '/admin/settings',
+        label: 'Site Settings',
+        description: 'Brand contacts, hero, about & policies.',
         roles: ['admin'],
       },
     ],
@@ -106,55 +95,63 @@ export const STAFF_WORKSPACE_SECTIONS = [
 export const STAFF_PAGE_META = {
   '/admin': {
     title: 'Operations Dashboard',
-    description: 'Track queue pressure, workload, and where the team should focus next.',
+    description: 'Overview of customer requests across packages, flights, visas, and consultations.',
+  },
+  '/admin/requests': {
+    title: 'All Requests',
+    description: 'Manage packages, flights, visas, passports, and consultations in one unified queue.',
   },
   '/admin/package-bookings': {
     title: 'Package Requests',
-    description: 'Review package requests, passport details, and next-step follow-up in one place.',
+    description: 'Review package bookings, passport documents, and staff follow-up.',
   },
   '/admin/notifications': {
     title: 'Notifications',
-    description: 'Review every staff alert in one clean inbox and open the right queue quickly.',
+    description: 'Review recent staff alerts and jump directly to the matching queue.',
   },
   '/admin/flight-bookings': {
     title: 'Flight Requests',
-    description: 'Keep flight inquiries organized with clear status, route details, and follow-up.',
+    description: 'Track air ticketing inquiries, routes, and quote follow-up.',
   },
   '/admin/service-inquiries': {
-    title: 'Service Requests',
-    description: 'Handle visa, passport, and document support requests with clearer urgency.',
+    title: 'Visas & Services',
+    description: 'Handle visa, passport, and consultancy inquiries.',
   },
   '/admin/consultations': {
     title: 'Consultations',
-    description: 'See consultation bookings, customer details, and follow-up notes quickly.',
+    description: 'Manage scheduled private consultation sessions and notes.',
   },
   '/admin/chat': {
     title: 'Customer Chat',
-    description: 'Respond to live customer conversations without losing request context.',
+    description: 'Respond to live and recent customer conversations.',
   },
   '/admin/packages': {
     title: 'Packages',
-    description: 'Create, reorder, and review package content without one long page.',
+    description: 'Create, organize, and feature Hajj, Umrah, and Halal Travel packages.',
   },
   '/admin/services': {
     title: 'Services',
-    description: 'Maintain public services and keep related inquiries easy to reach.',
+    description: 'Maintain visa, passport, and advisory service listings.',
   },
   '/admin/reviews': {
     title: 'Reviews',
-    description: 'Moderate testimonials and trust content shown publicly.',
+    description: 'Approve or hide traveler testimonials shown publicly.',
   },
   '/admin/media-posts': {
     title: 'Travel Stories',
-    description: 'Manage proof posts, journey stories, and destination evidence in one place.',
+    description: 'Publish journey proof, photos, and stories.',
   },
   '/admin/newsletter': {
     title: 'Newsletter',
-    description: 'Shape campaign drafts, send polished communication, and keep subscriber records well organized.',
+    description: 'Compose campaigns and manage subscriber records.',
   },
   '/admin/users': {
     title: 'Accounts',
-    description: 'Keep customers, managers, and admins clearly separated and easier to manage.',
+    description: 'Search customers and manage staff permissions.',
+  },
+  '/admin/settings': {
+    title: 'Site Settings',
+    description: 'Configure contacts, hero highlights, company story, and legal pages.',
   },
 };
 
@@ -169,12 +166,18 @@ export function getStaffWorkspaceSections(role) {
     .filter((section) => section.items.length > 0);
 }
 
-export function isStaffWorkspaceItemActive(pathname, itemPath) {
+export function isStaffWorkspaceItemActive(pathname, itemPath, matchPaths = null) {
   const normalizedPath = String(pathname || '');
   const normalizedItemPath = String(itemPath || '');
 
   if (!normalizedPath || !normalizedItemPath) {
     return false;
+  }
+
+  if (Array.isArray(matchPaths) && matchPaths.length > 0) {
+    return matchPaths.some(
+      (candidate) => normalizedPath === candidate || normalizedPath.startsWith(`${candidate}/`),
+    );
   }
 
   if (normalizedItemPath === '/admin') {

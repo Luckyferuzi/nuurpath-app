@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
@@ -7,200 +7,115 @@ import axios, { resolveBackendUrl } from '../lib/api';
 import {
   formatPackagePrice,
   getPackageHighlights,
-  getPackageJourneyLabel,
+  getPackageId,
+  getPackageRouteSummary,
   getPackageShortDescription,
-  getPackageSupportLine,
   getPackageTypeLabel,
 } from '../lib/packagePresentation.js';
 
-const ICONS = {
-  wishlistFilled: '\u2665',
-  wishlistEmpty: '\u2661',
-};
+const CATEGORY_TABS = [
+  { value: 'all', label: 'All Programmes' },
+  { value: 'pilgrimage', label: 'Hajj & Umrah' },
+  { value: 'travel', label: 'Halal Travel & Tours' },
+];
 
-const clampStyle = (lines) => ({
-  display: '-webkit-box',
-  WebkitBoxOrient: 'vertical',
-  WebkitLineClamp: lines,
-  overflow: 'hidden',
-});
+function isPilgrimagePackage(pkg) {
+  const combined = `${pkg?.type || ''} ${pkg?.title || ''} ${pkg?.destination || ''}`.toLowerCase();
+  return combined.includes('umrah') || combined.includes('hajj') || combined.includes('makkah') || combined.includes('madinah');
+}
 
 const PackageCard = ({ pkg, wishlist, toggleWishlist }) => {
-  const packageId = pkg._id || pkg.id;
+  const packageId = getPackageId(pkg);
   const isSaved = wishlist.has(packageId);
-  const highlights = getPackageHighlights(pkg).slice(0, 2);
-  const summary = getPackageShortDescription(pkg.description, 118);
-  const journeyLabel = getPackageJourneyLabel(pkg);
-  const supportLine = getPackageSupportLine(pkg);
+  const isPilgrimage = isPilgrimagePackage(pkg);
+  const highlights = getPackageHighlights(pkg);
+  const routeSummary = getPackageRouteSummary(pkg);
+  const summary = getPackageShortDescription(pkg.description, 108);
   const typeLabel = getPackageTypeLabel(pkg.type);
   const priceLabel = formatPackagePrice(pkg?.price);
 
-  const getImageUrl = (imagePath) => {
-    if (!imagePath) {
-      return 'https://placehold.co/600x400?text=No+Image';
-    }
-
-    return resolveBackendUrl(imagePath);
-  };
+  const imageUrl = pkg.images && pkg.images.length > 0
+    ? resolveBackendUrl(pkg.images[0])
+    : (isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg');
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.55rem] border border-[#e5dece] bg-white shadow-[0_14px_34px_rgba(16,28,45,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_rgba(16,28,45,0.08)]">
-      <div className="grid grid-cols-[148px_minmax(0,1fr)] gap-3 p-4 sm:hidden">
-        <Link to={`/packages/${packageId}`} className="relative block overflow-hidden rounded-[1.15rem] border border-[#ece4d6] bg-[#f4efe5]">
-          {pkg.isFeatured ? (
-            <span className="absolute left-2 top-2 z-10 rounded-full bg-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#0B1C3E] shadow-sm">
-              Featured
-            </span>
-          ) : null}
-          <button
-            onClick={(event) => {
-              event.preventDefault();
-              toggleWishlist(packageId);
-            }}
-            className="absolute right-2 top-2 z-10 rounded-full border border-[#e4dbc9] bg-white p-1.5 shadow-sm transition-colors hover:bg-[#faf8f3]"
-            title={isSaved ? 'Remove from Wishlist' : 'Add to Wishlist'}
-            type="button"
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(8,27,38,0.10)]">
+      <Link to={`/packages/${packageId}`} className="relative block h-60 overflow-hidden bg-[#081B26]">
+        <img
+          src={imageUrl}
+          alt={pkg.title}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081B26]/55 via-transparent to-transparent" aria-hidden="true" />
+        <span
+          className={`absolute bottom-3.5 left-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-white ${
+            isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
+          }`}
+        >
+          {typeLabel}
+        </span>
+        {pkg.isFeatured ? (
+          <span className="absolute left-4 top-3.5 rounded-full bg-[#C49A3D] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#081B26]">
+            Featured
+          </span>
+        ) : null}
+        <button
+          onClick={(event) => {
+            event.preventDefault();
+            toggleWishlist(packageId);
+          }}
+          className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-base shadow-sm transition-colors hover:bg-white"
+          title={isSaved ? 'Remove from saved packages' : 'Save package'}
+          type="button"
+        >
+          <span className={isSaved ? 'text-red-500' : 'text-[#52626D]'}>
+            {isSaved ? '\u2665' : '\u2661'}
+          </span>
+        </button>
+      </Link>
+
+      <div className="flex grow flex-col p-6">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9A7422]">
+          <span className="truncate">{routeSummary || pkg.destination || 'Guided Route'}</span>
+          {pkg.duration ? <span className="shrink-0">{pkg.duration}</span> : null}
+        </div>
+
+        <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
+          <Link to={`/packages/${packageId}`} className="transition-colors hover:text-[#0B5694]">
+            {pkg.title}
+          </Link>
+        </h3>
+
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#52626D]">
+          {summary}
+        </p>
+
+        <div className="mt-5 flex items-baseline justify-between border-t border-[#F0F2F0] pt-4">
+          <div>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Starting from</span>
+            <span className="tabular-nums text-2xl font-bold text-[#0B5D3B]">{priceLabel}</span>
+            <span className="ml-1 text-xs text-[#52626D]">/ person</span>
+          </div>
+          <Link
+            to={`/packages/${packageId}`}
+            className="rounded-full bg-[#F7F8F6] px-4 py-2 text-xs font-semibold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
           >
-            <span className={`text-lg ${isSaved ? 'text-red-500' : 'text-gray-400'}`}>
-              {isSaved ? ICONS.wishlistFilled : ICONS.wishlistEmpty}
-            </span>
-          </button>
-          <img
-            src={pkg.images && pkg.images.length > 0 ? getImageUrl(pkg.images[0]) : 'https://placehold.co/600x400?text=No+Image'}
-            alt={pkg.title}
-            className="h-full min-h-[196px] w-full object-cover"
-            loading="lazy"
-            decoding="async"
-          />
-        </Link>
-
-        <div className="flex min-w-0 flex-col">
-          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">
-            {typeLabel}
-          </p>
-          <h3 className="mt-2 text-lg font-black tracking-tight text-[#101c2d]" style={clampStyle(2)}>
-            <Link to={`/packages/${packageId}`} className="transition-colors hover:text-[#0B1C3E]">
-              {pkg.title}
-            </Link>
-          </h3>
-          <p className="mt-2 text-sm font-semibold leading-6 text-[#2d5f50]" style={clampStyle(2)}>
-            {journeyLabel}
-          </p>
-          <p className="mt-2 text-sm leading-6 text-[#5f6774]" style={clampStyle(2)}>
-            {summary}
-          </p>
-
-          {highlights.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {highlights.map((item) => (
-                <span key={item} className="rounded-full border border-[#e5dece] bg-[#faf8f3] px-2.5 py-1 text-[11px] font-semibold text-[#4d5562]">
-                  {item}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="mt-4 border-t border-[#ede6d8] pt-3">
-            <span className="block text-[10px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Starting from</span>
-            <span className="mt-1 block text-xl font-black text-[#006837]">
-              {priceLabel}
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <Link
-              to={`/packages/${packageId}`}
-              className="block rounded-full bg-[#0B1C3E] px-4 py-2.5 text-center text-xs font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
-            >
-              View Package
-            </Link>
-          </div>
+            Details ↗
+          </Link>
         </div>
-      </div>
 
-      <div className="hidden sm:flex sm:h-full sm:flex-col">
-        <Link to={`/packages/${packageId}`} className="block px-5 pb-0 pt-5">
-          <div className="relative h-60 overflow-hidden rounded-[1.3rem] border border-[#ece4d6] bg-[#f4efe5]">
-            {pkg.isFeatured ? (
-              <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-[#0B1C3E] shadow-sm">
-                Featured
-              </span>
-            ) : null}
-            <button
-              onClick={(event) => {
-                event.preventDefault();
-                toggleWishlist(packageId);
-              }}
-              className="absolute right-4 top-4 rounded-full border border-[#e4dbc9] bg-white p-2 shadow-sm transition-colors hover:bg-[#faf8f3]"
-              title={isSaved ? 'Remove from Wishlist' : 'Add to Wishlist'}
-              type="button"
-            >
-              <span className={`text-xl ${isSaved ? 'text-red-500' : 'text-gray-400'}`}>
-                {isSaved ? ICONS.wishlistFilled : ICONS.wishlistEmpty}
-              </span>
-            </button>
-            <img
-              src={pkg.images && pkg.images.length > 0 ? getImageUrl(pkg.images[0]) : 'https://placehold.co/600x400?text=No+Image'}
-              alt={pkg.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </Link>
-
-        <div className="flex grow flex-col p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7240]">
-                {typeLabel}
-              </p>
-              <h3 className="mt-3 text-xl font-black tracking-tight text-[#101c2d] sm:text-[1.6rem]">
-                <Link to={`/packages/${packageId}`} className="transition-colors hover:text-[#0B1C3E]">
-                  {pkg.title}
-                </Link>
-              </h3>
-            </div>
-          </div>
-
-          <p className="mt-3 text-sm font-semibold text-[#2d5f50]">
-            {journeyLabel}
-          </p>
-          <p className="mt-3 text-sm leading-7 text-[#5f6774]">
-            {summary}
-          </p>
-
-          {highlights.length > 0 ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {highlights.map((item) => (
-                <span key={item} className="rounded-full border border-[#e5dece] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#4d5562]">
-                  {item}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="mt-6 flex items-end justify-between gap-4 border-t border-[#ede6d8] pt-4">
-            <div>
-              <span className="block text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Starting from</span>
-              <span className="mt-1 block text-2xl font-black text-[#006837]">
-                {priceLabel}
-              </span>
-            </div>
-            <p className="max-w-[180px] text-right text-xs leading-6 text-[#6a7280]">
-              {supportLine}
-            </p>
-          </div>
-
-          <div className="mt-5">
-            <Link
-              to={`/packages/${packageId}`}
-              className="block rounded-full bg-[#0B1C3E] px-5 py-3 text-center text-sm font-black uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#1a2f55]"
-            >
-              View Package
-            </Link>
-          </div>
-        </div>
+        {highlights.length > 0 && (
+          <ul className="mt-4 space-y-1 text-xs text-[#52626D]">
+            {highlights.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="font-bold text-[#0B5D3B]">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   );
@@ -208,19 +123,25 @@ const PackageCard = ({ pkg, wishlist, toggleWishlist }) => {
 
 const PackageList = () => {
   const { isAuthenticated } = useAuth();
-  const {
-    packages,
-    packagesLoading,
-    packagesError,
-  } = usePublicContent();
+  const { packages, packagesLoading, packagesError } = usePublicContent();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'all';
+  const [categoryFilter, setCategoryFilter] = useState(
+    CATEGORY_TABS.some((tab) => tab.value === initialCategory) ? initialCategory : 'all'
+  );
   const [wishlist, setWishlist] = useState(new Set());
   const [error, setError] = useState(null);
   const [destinationFilter, setDestinationFilter] = useState('');
-  const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category') || 'all';
+    if (CATEGORY_TABS.some((tab) => tab.value === paramCat)) {
+      setCategoryFilter(paramCat);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -232,42 +153,48 @@ const PackageList = () => {
     const fetchWishlist = async () => {
       try {
         const wishlistRes = await axios.get('/wishlist');
-        if (!isActive || !wishlistRes.data) {
-          return;
+        if (isActive && Array.isArray(wishlistRes.data)) {
+          setWishlist(new Set(wishlistRes.data.map((item) => item.packageId)));
         }
-
-        setWishlist(new Set(wishlistRes.data.map((item) => item.packageId)));
       } catch (wishlistErr) {
         console.error('Failed to fetch wishlist:', wishlistErr);
       }
     };
 
     fetchWishlist();
-
-    return () => {
-      isActive = false;
-    };
+    return () => { isActive = false; };
   }, [isAuthenticated]);
+
+  const handleCategoryChange = (nextCategory) => {
+    setCategoryFilter(nextCategory);
+    if (nextCategory === 'all') {
+      searchParams.delete('category');
+    } else {
+      searchParams.set('category', nextCategory);
+    }
+    setSearchParams(searchParams, { replace: true });
+  };
 
   const filteredPackages = useMemo(() => {
     const normalizedSearch = destinationFilter.trim().toLowerCase();
-    const parsedMinPrice = minPrice === '' ? null : Number(minPrice);
     const parsedMaxPrice = maxPrice === '' ? null : Number(maxPrice);
 
     return packages.filter((pkg) => {
-      const packageTitle = String(pkg?.title || '').toLowerCase();
-      const packageDestination = String(pkg?.destination || '').toLowerCase();
-      const matchesSearch = !normalizedSearch
-        || packageTitle.includes(normalizedSearch)
-        || packageDestination.includes(normalizedSearch);
-      const numericPrice = typeof pkg?.price === 'number' ? pkg.price : Number(pkg?.price);
-      const hasNumericPrice = Number.isFinite(numericPrice);
-      const matchesMinPrice = parsedMinPrice === null || (hasNumericPrice && numericPrice >= parsedMinPrice);
-      const matchesMaxPrice = parsedMaxPrice === null || (hasNumericPrice && numericPrice <= parsedMaxPrice);
+      const pilgrimage = isPilgrimagePackage(pkg);
+      if (categoryFilter === 'pilgrimage' && !pilgrimage) return false;
+      if (categoryFilter === 'travel' && pilgrimage) return false;
 
-      return matchesSearch && matchesMinPrice && matchesMaxPrice;
+      const matchesSearch = !normalizedSearch
+        || String(pkg?.title || '').toLowerCase().includes(normalizedSearch)
+        || String(pkg?.destination || '').toLowerCase().includes(normalizedSearch)
+        || String(pkg?.type || '').toLowerCase().includes(normalizedSearch);
+
+      const numericPrice = typeof pkg?.price === 'number' ? pkg.price : Number(pkg?.price);
+      const matchesMaxPrice = parsedMaxPrice === null || (Number.isFinite(numericPrice) && numericPrice <= parsedMaxPrice);
+
+      return matchesSearch && matchesMaxPrice;
     });
-  }, [packages, destinationFilter, minPrice, maxPrice]);
+  }, [packages, categoryFilter, destinationFilter, maxPrice]);
 
   const totalPackages = filteredPackages.length;
   const totalPages = Math.max(1, Math.ceil(totalPackages / itemsPerPage));
@@ -278,7 +205,7 @@ const PackageList = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [destinationFilter, minPrice, maxPrice]);
+  }, [categoryFilter, destinationFilter, maxPrice]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -286,16 +213,11 @@ const PackageList = () => {
     }
   }, [currentPage, totalPages]);
 
-  const hasActiveFilters = Boolean(destinationFilter || minPrice || maxPrice);
-  const activeFilterLabels = [
-    destinationFilter ? `Search: ${destinationFilter}` : null,
-    minPrice ? `Min price: ${minPrice}` : null,
-    maxPrice ? `Max price: ${maxPrice}` : null,
-  ].filter(Boolean);
+  const hasActiveFilters = Boolean(destinationFilter || maxPrice || categoryFilter !== 'all');
 
   const toggleWishlist = async (pkgId) => {
     if (!isAuthenticated) {
-      setError('Create an account to save favorites and track future requests.');
+      setError('Sign in to save packages to your account.');
       return;
     }
 
@@ -303,181 +225,156 @@ const PackageList = () => {
       await axios.post(`/wishlist/${pkgId}`);
       setWishlist((prev) => {
         const next = new Set(prev);
-        if (next.has(pkgId)) {
-          next.delete(pkgId);
-        } else {
-          next.add(pkgId);
-        }
+        if (next.has(pkgId)) next.delete(pkgId);
+        else next.add(pkgId);
         return next;
       });
+      setError(null);
     } catch (wishlistErr) {
-      console.error('Wishlist error:', wishlistErr);
-      setError('Unable to update your saved packages right now. Please try again.');
+      setError('Unable to update your saved packages right now.');
     }
   };
 
-  const clearFilters = () => {
-    setDestinationFilter('');
-    setMinPrice('');
-    setMaxPrice('');
-  };
-
-  const blockingError = error || (packages.length === 0 ? packagesError : null);
-
-  if (packagesLoading && packages.length === 0) {
-    return <div className="p-10 text-center">Loading packages and request options...</div>;
-  }
-
-  if (blockingError) {
-    return <div className="p-10 text-center text-red-500">{blockingError}</div>;
-  }
-
   return (
-    <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
       <PublicPageHeader
-        eyebrow="Curated Journeys"
-        title="Explore travel packages"
-        description="Browse calm, well-organized package options and open the journey that fits your travel plan."
+        eyebrow="Programmes & Packages"
+        title="Hajj, Umrah & Halal Travel Programmes"
+        description="Browse sacred pilgrimage departures alongside curated halal holidays across Tanzania, East Africa, the Middle East, Asia, and Europe."
+        coverImage={categoryFilter === 'travel' ? '/hero-travel.jpg' : '/hero-makkah.jpg'}
+        actions={(
+          <Link
+            to="/book-consultation"
+            className="rounded-full bg-white px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9D9B3]"
+          >
+            Request Custom Itinerary ↗
+          </Link>
+        )}
       />
 
-      {packagesError && packages.length > 0 && (
-        <div className="mb-6 mt-8 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Some live details could not be refreshed, but the current package list remains available.
-        </div>
-      )}
-
-      <section className="mt-8 rounded-[1.5rem] border border-[#e4dbc9] bg-white p-5 shadow-[0_14px_34px_rgba(16,28,45,0.04)] sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7240]">
-              Browse With Ease
-            </p>
-            <h2 className="mt-2 text-xl font-black tracking-tight text-[#101c2d]">
-              {totalPackages} package options
-            </h2>
-            <p className="mt-2 text-sm leading-7 text-[#5f6774]">
-              Open the filters only when you want to narrow the list by route or budget.
-            </p>
-          </div>
-          <button
-            onClick={() => setFiltersOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-full border border-[#d8cfbf] bg-[#faf8f3] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-white"
-            type="button"
-          >
-            {filtersOpen ? 'Hide Filters' : 'Show Filters'}
-          </button>
-        </div>
-
-        {filtersOpen ? (
-          <div className="mt-6 grid gap-4 border-t border-[#ede6d8] pt-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] lg:items-end">
-            <label className="block">
-              <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">
-                Search by package or destination
-              </span>
-              <input
-                type="text"
-                placeholder="Example: Umrah or Dubai"
-                value={destinationFilter}
-                onChange={(e) => setDestinationFilter(e.target.value)}
-                className="w-full rounded-[1rem] border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] focus:border-[#0B1C3E] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">
-                Minimum price
-              </span>
-              <input
-                type="number"
-                placeholder="0"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full rounded-[1rem] border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] focus:border-[#0B1C3E] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-2 block text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">
-                Maximum price
-              </span>
-              <input
-                type="number"
-                placeholder="Any"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-full rounded-[1rem] border border-[#d8cfbf] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] focus:border-[#0B1C3E] focus:bg-white focus:outline-none"
-              />
-            </label>
-            <button
-              onClick={clearFilters}
-              disabled={!hasActiveFilters}
-              className="rounded-full border border-[#d8cfbf] bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3] disabled:cursor-not-allowed disabled:opacity-50"
-              type="button"
-            >
-              Clear
-            </button>
-          </div>
-        ) : null}
-
-        {!filtersOpen && hasActiveFilters ? (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#ede6d8] pt-5">
-            {activeFilterLabels.map((label) => (
-              <span key={label} className="rounded-full border border-[#e5dece] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#4d5562]">
-                {label}
-              </span>
-            ))}
-            <button
-              onClick={clearFilters}
-              className="text-xs font-black uppercase tracking-[0.14em] text-[#0B1C3E] transition-colors hover:text-[#1a2f55]"
-              type="button"
-            >
-              Clear all
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {visiblePackages.length > 0 ? (
-          visiblePackages.map((pkg) => (
-            <PackageCard
-              key={pkg._id || pkg.id}
-              pkg={pkg}
-              wishlist={wishlist}
-              toggleWishlist={toggleWishlist}
-            />
-          ))
-        ) : (
-          <div className="col-span-full text-center text-gray-500">
-            {hasActiveFilters
-              ? 'No packages match the current filters. Try a different route or price range.'
-              : 'Packages are being prepared right now. Please check again soon.'}
+      <PublicPageShell background="stone" contentClassName="py-10 sm:py-12">
+        {error && (
+          <div className="mb-6 rounded-2xl bg-amber-50 px-5 py-3 text-sm text-amber-800 shadow-2xs">
+            {error}
           </div>
         )}
-      </div>
 
-      {totalPages > 1 && (
-        <div className="mt-10 flex justify-center space-x-4">
-          <button
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-            disabled={currentPage === 1}
-            className="rounded-lg bg-gray-200 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-300 disabled:opacity-50"
-            type="button"
-          >
-            Previous
-          </button>
-          <span className="px-4 py-2 font-bold text-[#0B1C3E]">
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-            disabled={currentPage === totalPages}
-            className="rounded-lg bg-[#0B1C3E] px-4 py-2 text-white transition-colors hover:bg-[#1a2f55] disabled:opacity-50"
-            type="button"
-          >
-            Next
-          </button>
+        {packagesError && packages.length > 0 && (
+          <div className="mb-6 rounded-2xl bg-amber-50 px-5 py-3 text-sm text-amber-800 shadow-2xs">
+            Showing cached packages while refreshing live availability.
+          </div>
+        )}
+
+        <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(8,27,38,0.04)] lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = categoryFilter === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => handleCategoryChange(tab.value)}
+                  className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+                    isActive
+                      ? 'bg-[#081B26] text-white'
+                      : 'bg-[#F7F8F6] text-[#52626D] hover:text-[#081B26]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_140px_auto]">
+            <input
+              type="text"
+              placeholder="Search destination or title..."
+              value={destinationFilter}
+              onChange={(e) => setDestinationFilter(e.target.value)}
+              className="rounded-xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-2 text-sm text-[#0D1B24] focus:border-[#0B5694] focus:bg-white focus:outline-none"
+            />
+            <input
+              type="number"
+              placeholder="Max USD"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              className="rounded-xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-2 text-sm text-[#0D1B24] focus:border-[#0B5694] focus:bg-white focus:outline-none"
+            />
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleCategoryChange('all');
+                  setDestinationFilter('');
+                  setMaxPrice('');
+                }}
+                className="rounded-full bg-[#F7F8F6] px-4 py-2 text-xs font-semibold text-[#52626D] hover:text-[#081B26]"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
-      )}
-    </PublicPageShell>
+
+        {packagesLoading && packages.length === 0 ? (
+          <div className="mt-8 grid gap-7 md:grid-cols-3">
+            {[1, 2, 3].map((idx) => (
+              <div key={idx} className="animate-pulse overflow-hidden rounded-2xl bg-white shadow-sm">
+                <div className="h-60 bg-[#E4E8E5]" />
+                <div className="space-y-3 p-6">
+                  <div className="h-4 w-24 rounded bg-[#E4E8E5]" />
+                  <div className="h-7 w-3/4 rounded bg-[#E4E8E5]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {visiblePackages.length > 0 ? (
+              visiblePackages.map((pkg) => (
+                <PackageCard
+                  key={getPackageId(pkg)}
+                  pkg={pkg}
+                  wishlist={wishlist}
+                  toggleWishlist={toggleWishlist}
+                />
+              ))
+            ) : (
+              <div className="col-span-full rounded-2xl bg-white p-12 text-center text-sm text-[#52626D] shadow-xs">
+                {hasActiveFilters
+                  ? 'No packages match your current search or category.'
+                  : 'Programmes are being updated. Contact our team directly for upcoming departure dates.'}
+              </div>
+            )}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-4">
+            <button
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#081B26] shadow-xs hover:bg-[#F1F4F2] disabled:opacity-40"
+              type="button"
+            >
+              Previous
+            </button>
+            <span className="text-xs font-semibold text-[#52626D]">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              className="rounded-full bg-[#081B26] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B5694] disabled:opacity-40"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </PublicPageShell>
+    </div>
   );
 };
 

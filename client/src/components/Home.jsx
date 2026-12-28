@@ -1,492 +1,510 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resolveBackendUrl } from '../lib/api';
 import {
+  formatPackagePrice,
   getPackageHighlights,
-  getPackageJourneyLabel,
+  getPackageId,
+  getPackageRouteSummary,
   getPackageShortDescription,
+  getPackageTypeLabel,
 } from '../lib/packagePresentation.js';
 import {
   getServiceCtaLabel,
   getServiceEntryPath,
+  getServiceIntent,
   getServicePublicDescription,
 } from '../lib/servicePresentation.js';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
-import GlobalSupport from './GlobalSupport';
-import HomepageNewsletterReminder from './HomepageNewsletterReminder.jsx';
-import MemoriesGallery from './MemoriesGallery';
-import NewsletterForm from './NewsletterForm';
 import { PublicPageShell, PublicSectionHeading } from './PublicPageShell.jsx';
 import TravelEvidenceSection from './TravelEvidenceSection.jsx';
+import MemoriesGallery from './MemoriesGallery.jsx';
+import NewsletterForm from './NewsletterForm.jsx';
+
+const HERO_STRIP_DESKS = [
+  {
+    id: 'pilgrimage',
+    number: '01',
+    title: 'Hajj & Umrah',
+    subtitle: 'Guided departures & classes',
+    to: '/packages?category=pilgrimage',
+    accent: 'text-[#6EE7B7]',
+  },
+  {
+    id: 'travel',
+    number: '02',
+    title: 'Halal Holidays',
+    subtitle: 'Tanzania, Dubai, Turkey & more',
+    to: '/packages?category=travel',
+    accent: 'text-[#7DD3FC]',
+  },
+  {
+    id: 'flights',
+    number: '03',
+    title: 'Flight Ticketing',
+    subtitle: 'Global routes & clear quotes',
+    to: '/book-flight',
+    accent: 'text-[#7DD3FC]',
+  },
+  {
+    id: 'visas',
+    number: '04',
+    title: 'Visas & Passports',
+    subtitle: 'Applications & readiness help',
+    to: '/services/request',
+    accent: 'text-[#E9D9B3]',
+  },
+];
+
+const CARE_PRINCIPLES = [
+  {
+    rule: 'border-t-2 border-[#0B5D3B]',
+    tagColor: 'text-[#0B5D3B]',
+    title: 'Transparent Arrangements',
+    description: 'Clear dates, flights, hotels, and inclusions upfront—no hidden costs or automated checkout traps.',
+  },
+  {
+    rule: 'border-t-2 border-[#0B5694]',
+    tagColor: 'text-[#0B5694]',
+    title: 'Dedicated Human Guidance',
+    description: 'Every request is reviewed personally by our Dar es Salaam and Bukoba team with direct WhatsApp follow-up.',
+  },
+  {
+    rule: 'border-t-2 border-[#C49A3D]',
+    tagColor: 'text-[#9A7422]',
+    title: 'Faith-Grounded Values',
+    description: 'Halal-first stays, scholar-led pre-departure preparation, and dedicated support including Sisters in Nuur.',
+  },
+];
+
+function isPilgrimagePackage(pkg) {
+  const combined = `${pkg?.type || ''} ${pkg?.title || ''} ${pkg?.destination || ''}`.toLowerCase();
+  return combined.includes('umrah') || combined.includes('hajj') || combined.includes('makkah') || combined.includes('madinah');
+}
 
 const Home = () => {
   const {
     packages,
     featuredPackages,
     services,
+    siteConfig,
     packagesLoading,
-    servicesLoading,
-    packagesError,
-    servicesError,
   } = usePublicContent();
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
-  const minSwipeDistance = 50;
-  const processSteps = [
-    {
-      title: 'Choose What You Need',
-      description: 'Start with a package, flight request, consultation, or document support service.',
+
+  const [heroMode, setHeroMode] = useState('pilgrimage');
+
+  const hero = siteConfig?.hero || {};
+
+  const coverSlides = {
+    pilgrimage: {
+      src: hero.imageUrl || '/hero-makkah.jpg',
+      alt: hero.imageCaption || 'Makkah · Al-Masjid al-Haram',
+      badge: 'Pilgrimage & Sacred Travel',
     },
-    {
-      title: 'Send Your Request',
-      description: 'Share your dates, contact details, and anything important for your trip.',
+    travel: {
+      src: hero.secondaryImageUrl || '/hero-travel.jpg',
+      alt: hero.secondaryImageCaption || 'Halal Travel · Global Destinations',
+      badge: 'Halal Holidays, Flights & Visas',
     },
-    {
-      title: 'We Review It',
-      description: 'The NuurPath team checks availability, requirements, and the best next step.',
-    },
-    {
-      title: 'Continue on WhatsApp',
-      description: 'We follow up directly to guide you, answer questions, and move the request forward.',
-    },
-  ];
-  const trustBadges = [
-    'Human Support',
-    'WhatsApp Follow-up',
-    'No Online Payment Required',
-    'Tanzania-Based Support',
-  ];
-
-  const getImageUrl = (imagePath) => {
-    if (!imagePath) {
-      return 'https://placehold.co/1200x600/0B1C3E/D4AF37?text=NuurPath+Travels';
-    }
-
-    return resolveBackendUrl(imagePath);
   };
+  const activeSlide = coverSlides[heroMode] || coverSlides.pilgrimage;
 
-  const prioritizedTrips = featuredPackages.length > 0 ? featuredPackages : packages;
-  const upcomingTrips = prioritizedTrips.slice(0, 5).map((pkg) => ({
-    id: pkg._id || pkg.id,
-    title: pkg.title,
-    description: getPackageShortDescription(pkg.description, 108),
-    highlights: getPackageHighlights(pkg).slice(0, 2),
-    journeyLabel: getPackageJourneyLabel(pkg),
-    image: (pkg.images && pkg.images.length > 0)
-      ? getImageUrl(pkg.images[0])
-      : 'https://placehold.co/1200x600/0B1C3E/D4AF37?text=NuurPath+Travels',
-    link: `/packages/${pkg._id || pkg.id}`,
-  }));
+  const showcasedPackages = useMemo(() => {
+    const base = featuredPackages.length > 0 ? featuredPackages : packages;
+    return base.slice(0, 3);
+  }, [featuredPackages, packages]);
 
-  useEffect(() => {
-    if (currentSlide < upcomingTrips.length) {
-      return;
+  const extraServices = useMemo(() => {
+    return (services || []).slice(0, 4);
+  }, [services]);
+
+  const getPackageImage = (pkg) => {
+    const first = Array.isArray(pkg?.images) && pkg.images.length > 0 ? pkg.images[0] : '';
+    if (!first) {
+      return isPilgrimagePackage(pkg) ? '/hero-makkah.jpg' : '/hero-travel.jpg';
     }
-
-    setCurrentSlide(0);
-  }, [currentSlide, upcomingTrips.length]);
-
-  useEffect(() => {
-    if (upcomingTrips.length === 0 || isPaused) {
-      return undefined;
-    }
-
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % upcomingTrips.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, [upcomingTrips.length, isPaused]);
-
-  const nextSlide = () => {
-    if (upcomingTrips.length === 0) {
-      return;
-    }
-
-    setCurrentSlide((prev) => (prev + 1) % upcomingTrips.length);
+    return resolveBackendUrl(first);
   };
-
-  const prevSlide = () => {
-    if (upcomingTrips.length === 0) {
-      return;
-    }
-
-    setCurrentSlide((prev) => (prev - 1 + upcomingTrips.length) % upcomingTrips.length);
-  };
-
-  const onTouchStart = (e) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const onTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) {
-      return;
-    }
-
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-
-    if (isLeftSwipe) {
-      nextSlide();
-    }
-
-    if (isRightSwipe) {
-      prevSlide();
-    }
-  };
-
-  const scrollToSection = (sectionId) => (e) => {
-    e.preventDefault();
-    const element = document.getElementById(sectionId);
-
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const showTripSkeleton = packagesLoading && upcomingTrips.length === 0;
-  const showServicesSkeleton = servicesLoading && services.length === 0;
-  const activeTrip = upcomingTrips[currentSlide] || null;
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <style>{`
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeInUp {
-          animation: fadeInUp 0.8s ease-out forwards;
-        }
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: .5; }
-        }
-        .animate-pulse {
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        .home-line-clamp-1 {
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 1;
-          overflow: hidden;
-        }
-        .home-line-clamp-2 {
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-          overflow: hidden;
-        }
-        .home-line-clamp-3 {
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 3;
-          overflow: hidden;
-        }
-      `}</style>
+    <div className="bg-white text-[#0D1B24]">
+      {/* 1. Full-Bleed Editorial Photographic Hero Cover */}
+      <section className="relative min-h-[560px] lg:min-h-[620px] flex flex-col justify-between overflow-hidden bg-[#081B26] text-white">
+        <img
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          className="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700"
+          loading="eager"
+        />
+        {/* Deep cinematic left-to-right gradient scrim for effortless text legibility */}
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#081B26]/92 via-[#081B26]/72 to-[#081B26]/25"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#081B26]/85 via-transparent to-[#081B26]/20"
+          aria-hidden="true"
+        />
 
-      <section className="bg-[#0B1C3E] text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-8 lg:py-20">
-          <div className="text-left">
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#D4AF37]">Guided Travel Support</p>
-            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-              Start your travel plan with a clear first step.
+        {/* Hero Copy Overlay */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E9D9B3]">
+              <span className="h-2 w-2 rounded-full bg-[#0B5D3B] ring-2 ring-[#6EE7B7]/40" aria-hidden="true" />
+              <span>{hero.eyebrow || 'Hajj & Umrah · Halal Travel · Flights · Visas'}</span>
+            </div>
+
+            <h1 className="font-display mt-4 text-4xl font-semibold leading-[1.06] text-white sm:text-5xl lg:text-[3.85rem]">
+              {hero.headline || 'Sacred Journeys & Halal Travel. Guided with Light.'}
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-              Browse packages, request flights, and ask for visa or passport guidance. Start on the website, then continue with the NuurPath team on WhatsApp.
+
+            <p className="mt-4 max-w-xl text-base leading-7 text-slate-200 sm:text-lg">
+              {hero.subtitle || 'Umrah and Hajj programmes, halal holidays, worldwide air ticketing, and visa or passport assistance—arranged personally by our team.'}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/packages" className="rounded-full bg-[#D4AF37] px-8 py-3 text-center font-black uppercase tracking-[0.16em] text-[#0B1C3E] transition-colors hover:bg-white">
-                Explore Packages
-              </Link>
-              <Link to="/book-flight" className="rounded-full border border-white/30 px-8 py-3 text-center font-black uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-[#0B1C3E]">
-                Request Flight
-              </Link>
-              <a
-                href="#how-it-works"
-                onClick={scrollToSection('how-it-works')}
-                className="cursor-pointer rounded-full border border-white/30 px-8 py-3 text-center font-black uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-[#0B1C3E]"
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Link
+                to={hero.primaryCtaLink || '/packages'}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0B5D3B] px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#094c30]"
               >
-                How It Works
-              </a>
+                <span>{hero.primaryCtaLabel || 'Explore Packages'}</span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+              <Link
+                to={hero.secondaryCtaLink || '/book-flight'}
+                className="inline-flex items-center gap-2 rounded-full bg-white/12 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+              >
+                <span>{hero.secondaryCtaLabel || 'Flights & Visa Support'}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                to="/services/request"
+                className="px-3 py-2 text-sm font-medium text-[#E9D9B3] underline-offset-4 hover:underline"
+              >
+                Visas & Passports →
+              </Link>
             </div>
           </div>
 
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/8 p-6">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#D4AF37]">What To Expect</p>
-            <ul className="mt-4 space-y-4 text-sm leading-7 text-slate-200">
-              <li>Start the request online with the important details.</li>
-              <li>Receive human follow-up from the NuurPath team.</li>
-              <li>No online payment is required on the website.</li>
-            </ul>
+          {/* Subtle bottom-right cover scene toggle */}
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-slate-300">
+            <span>{hero.locationLabel || 'Dar es Salaam & Bukoba, Tanzania · info@nuurpath.com'}</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHeroMode('pilgrimage')}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  heroMode === 'pilgrimage'
+                    ? 'bg-white text-[#081B26]'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                Makkah & Madinah
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroMode('travel')}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  heroMode === 'travel'
+                    ? 'bg-white text-[#081B26]'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                Halal Travel & Holidays
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <PublicPageShell background="soft" contentClassName="py-14 sm:py-16 lg:py-20">
+      {/* 2. Borderless Four-Desk Quick Navigation Band */}
+      <section className="bg-[#081B26] text-white border-t border-white/10">
+        <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:px-8">
+          {HERO_STRIP_DESKS.map((desk) => (
+            <Link
+              key={desk.id}
+              to={desk.to}
+              className="group flex items-center justify-between gap-4 px-4 py-5 transition hover:bg-white/5"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[11px] font-bold tracking-[0.18em] ${desk.accent}`}>{desk.number}</span>
+                  <h2 className="text-sm font-semibold text-white group-hover:text-[#E9D9B3]">{desk.title}</h2>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">{desk.subtitle}</p>
+              </div>
+              <span className="text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Featured Programmes (Open, Clean Photographic Cards on Calm Stone Canvas) */}
+      <PublicPageShell background="stone" contentClassName="py-16 sm:py-20">
         <PublicSectionHeading
-          eyebrow="Start Here"
-          title="Featured packages"
-          description="Start with the journeys NuurPath wants to highlight, then ask for availability, guidance, and the next step."
-          actions={<Link to="/packages" className="rounded-full bg-[#0B1C3E] px-6 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#1a2f55]">View All Packages</Link>}
+          eyebrow="Featured Programmes"
+          title="Upcoming Umrah, Hajj & Holiday Departures"
+          description="Transparent inclusions and structured itineraries curated directly by our team."
+          actions={(
+            <Link
+              to="/packages"
+              className="rounded-full bg-[#081B26] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5694]"
+            >
+              Explore All Packages ↗
+            </Link>
+          )}
         />
-        {packagesError && upcomingTrips.length === 0 && (
-          <div className="mb-8 mt-10 text-center text-red-500">{packagesError}</div>
-        )}
-        <div
-          className="group relative mx-auto mt-10 min-h-[250px] max-w-[49rem] overflow-hidden rounded-[1.6rem] border border-[#e6dfd2] bg-white shadow-[0_18px_44px_rgba(16,28,45,0.08)] sm:min-h-[300px] lg:min-h-[310px]"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-        >
-          {showTripSkeleton ? (
-            <div className="grid min-h-[250px] grid-cols-[132px_minmax(0,1fr)] sm:min-h-[300px] sm:grid-cols-[0.86fr_1.14fr] lg:grid-cols-[0.94fr_1.06fr]">
-              <div className="min-h-full bg-[#f3eee4]">
-                <div className="h-full w-full bg-gray-300"></div>
-              </div>
-              <div className="flex flex-col justify-center gap-3 bg-white p-4 sm:gap-4 sm:p-6 lg:p-7">
-                <div className="h-5 w-28 rounded bg-gray-200"></div>
-                <div className="h-7 w-3/4 rounded bg-gray-200"></div>
-                <div className="h-4 w-full rounded bg-gray-200"></div>
-                <div className="h-4 w-4/5 rounded bg-gray-200"></div>
-                <div className="flex gap-3">
-                  <div className="h-10 w-28 rounded-full bg-gray-200"></div>
-                  <div className="h-10 w-28 rounded-full bg-gray-200"></div>
+
+        {packagesLoading && showcasedPackages.length === 0 ? (
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {[1, 2, 3].map((idx) => (
+              <div key={idx} className="animate-pulse overflow-hidden rounded-2xl bg-white shadow-sm">
+                <div className="h-60 bg-[#E4E8E5]" />
+                <div className="space-y-3 p-6">
+                  <div className="h-4 w-24 rounded bg-[#E4E8E5]" />
+                  <div className="h-7 w-3/4 rounded bg-[#E4E8E5]" />
                 </div>
               </div>
-            </div>
-          ) : activeTrip ? (
-            <>
-              <div className="grid min-h-[250px] grid-cols-[132px_minmax(0,1fr)] sm:min-h-[300px] sm:grid-cols-[0.86fr_1.14fr] lg:grid-cols-[0.94fr_1.06fr]">
-                <div className="flex min-h-full items-center justify-center overflow-hidden bg-[#f3eee4] p-2 sm:h-[250px] sm:p-4 lg:h-full">
-                  <img
-                    src={activeTrip.image}
-                    alt={activeTrip.title}
-                    className="block max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                </div>
-                <div className="flex flex-col justify-center bg-white p-4 sm:p-6 lg:p-7">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7240]">
-                    Featured package
-                  </p>
-                  <h3 className="home-line-clamp-2 mt-2 text-lg font-black tracking-tight text-[#101c2d] sm:mt-3 sm:text-[1.7rem]">
-                    {activeTrip.title}
-                  </h3>
-                  <p className="home-line-clamp-2 mt-2 text-sm font-semibold leading-6 text-[#2d5f50] sm:mt-3">
-                    {activeTrip.journeyLabel}
-                  </p>
-                  <p className="home-line-clamp-2 mt-2 text-sm leading-6 text-[#5f6774] sm:mt-3 sm:leading-7">
-                    {activeTrip.description}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
-                    {activeTrip.highlights.map((item) => (
-                      <span key={item} className="rounded-full border border-[#e5dece] bg-[#faf8f3] px-3 py-1.5 text-xs font-semibold text-[#4d5562]">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:gap-3 sm:flex-row">
-                    <Link to={activeTrip.link} className="rounded-full bg-[#0B1C3E] px-5 py-2.5 text-center text-xs font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55] sm:px-7 sm:py-3 sm:text-sm">
-                      View Package
-                    </Link>
-                    <Link
-                      to={`/book/${activeTrip.id}`}
-                      className="rounded-full border border-[#d8cfbf] bg-white px-5 py-2.5 text-center text-xs font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3] sm:px-7 sm:py-3 sm:text-sm"
-                    >
-                      Request Package
-                    </Link>
-                  </div>
-                </div>
-              </div>
+            ))}
+          </div>
+        ) : showcasedPackages.length > 0 ? (
+          <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {showcasedPackages.map((pkg) => {
+              const pkgId = getPackageId(pkg);
+              const isPilgrimage = isPilgrimagePackage(pkg);
+              const highlights = getPackageHighlights(pkg);
+              const routeSummary = getPackageRouteSummary(pkg);
 
-              <button
-                onClick={prevSlide}
-                className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-[#e7decd] bg-white p-2 text-[#101c2d] shadow-sm transition-colors hover:bg-[#faf8f3] sm:left-4 sm:p-2.5"
-                type="button"
-              >
-                &#10094;
-              </button>
-              <button
-                onClick={nextSlide}
-                className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-[#e7decd] bg-white p-2 text-[#101c2d] shadow-sm transition-colors hover:bg-[#faf8f3] sm:right-4 sm:p-2.5"
-                type="button"
-              >
-                &#10095;
-              </button>
-
-              <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
-                {upcomingTrips.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentSlide(idx)}
-                    className={`h-3 w-3 rounded-full transition-colors ${idx === currentSlide ? 'bg-[#D4AF37]' : 'bg-[#d7cfbe]'}`}
-                    type="button"
-                  />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-gray-500">
-              Packages are being prepared. Please check again soon or contact us on WhatsApp.
-            </div>
-          )}
-        </div>
-
-      </PublicPageShell>
-
-      <PublicPageShell background="white" contentClassName="py-14 sm:py-16 lg:py-20">
-        <div id="how-it-works">
-          <PublicSectionHeading
-            eyebrow="Process"
-            title="How NuurPath works"
-            description="The website helps you start the request clearly. Our team then takes over with real follow-up and guidance."
-          />
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {processSteps.map((step, index) => (
-            <div key={step.title} className="rounded-[1.75rem] border border-[#e7decd] bg-[#fffdfa] p-6 text-left shadow-[0_16px_40px_rgba(16,28,45,0.06)]">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B1C3E] text-lg font-black text-white shadow-lg">
-                {index + 1}
-              </div>
-              <h3 className="mb-2 text-lg font-black text-[#0B1C3E]">{step.title}</h3>
-              <p className="text-sm leading-7 text-[#5f6774]">{step.description}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {trustBadges.map((badge) => (
-            <span key={badge} className="rounded-full border border-[#e7decd] bg-white px-4 py-2 text-sm font-semibold text-[#0B1C3E]">
-              {badge}
-            </span>
-          ))}
-        </div>
-      </PublicPageShell>
-
-      <PublicPageShell background="soft" contentClassName="py-14 sm:py-16 lg:py-20">
-        <div id="services">
-          <PublicSectionHeading
-            eyebrow="Support Services"
-            title="Travel support beyond packages"
-            description="Need help with flights, visa guidance, passport support, or a custom travel plan? Start the request online and our team will guide the continuation on WhatsApp."
-          />
-        </div>
-        {servicesError && services.length === 0 && (
-          <div className="mb-8 mt-10 text-center text-red-500">{servicesError}</div>
-        )}
-        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2">
-          {showServicesSkeleton ? (
-            [1, 2].map((i) => (
-              <div key={i} className="animate-pulse rounded-[1.8rem] border border-[#e8dfcf] bg-white p-8 text-center shadow-[0_16px_40px_rgba(16,28,45,0.06)]">
-                <div className="mx-auto mb-4 h-10 w-10 rounded-full bg-gray-200"></div>
-                <div className="mx-auto mb-3 h-6 w-3/4 rounded bg-gray-200"></div>
-                <div className="mx-auto mb-2 h-4 w-full rounded bg-gray-200"></div>
-                <div className="mx-auto h-4 w-5/6 rounded bg-gray-200"></div>
-              </div>
-            ))
-          ) : services.length > 0 ? (
-            services.map((service, index) => (
-              <div
-                key={service._id || service.id}
-                className="animate-fadeInUp rounded-[1.8rem] border border-[#e8dfcf] bg-white p-8 text-left shadow-[0_16px_40px_rgba(16,28,45,0.06)] transition-shadow hover:shadow-[0_24px_60px_rgba(16,28,45,0.1)]"
-                style={{ opacity: 0, animationDelay: `${index * 0.2}s` }}
-              >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B1C3E] text-xl text-white shadow-md">
-                  {index % 2 === 0 ? '\u2708\uFE0F' : '\u{1F30D}'}
-                </div>
-                <h3 className="mb-3 text-xl font-black text-[#0B1C3E]">{service.title}</h3>
-                <p className="mb-4 leading-7 text-[#5f6774]">
-                  {getServicePublicDescription(service)}
-                </p>
-                <p className="mb-6 text-xs font-black uppercase tracking-[0.22em] text-[#8a7240]">
-                  Human support for important travel steps
-                </p>
-                <Link
-                  to={getServiceEntryPath(service)}
-                  className="inline-block rounded-full bg-[#0B1C3E] px-6 py-3 font-black uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#1a2f55]"
+              return (
+                <article
+                  key={pkgId}
+                  className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(8,27,38,0.10)]"
                 >
-                  {getServiceCtaLabel(service)}
-                </Link>
+                  <Link to={`/packages/${pkgId}`} className="relative block h-60 overflow-hidden bg-[#081B26]">
+                    <img
+                      src={getPackageImage(pkg)}
+                      alt={pkg.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#081B26]/55 via-transparent to-transparent" aria-hidden="true" />
+                    <span
+                      className={`absolute bottom-3.5 left-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-white ${
+                        isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
+                      }`}
+                    >
+                      {getPackageTypeLabel(pkg.type)}
+                    </span>
+                  </Link>
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9A7422]">
+                      <span>{routeSummary || pkg.destination || 'Guided Route'}</span>
+                      {pkg.duration ? <span>{pkg.duration}</span> : null}
+                    </div>
+
+                    <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
+                      <Link to={`/packages/${pkgId}`} className="hover:text-[#0B5694]">
+                        {pkg.title}
+                      </Link>
+                    </h3>
+
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#52626D]">
+                      {getPackageShortDescription(pkg.description, 105)}
+                    </p>
+
+                    <div className="mt-5 flex items-baseline justify-between border-t border-[#F0F2F0] pt-4">
+                      <div>
+                        <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">
+                          Starting from
+                        </span>
+                        <span className="tabular-nums text-2xl font-bold text-[#0B5D3B]">
+                          {formatPackagePrice(pkg.price)}
+                        </span>
+                        <span className="ml-1 text-xs text-[#52626D]">/ person</span>
+                      </div>
+
+                      <Link
+                        to={`/packages/${pkgId}`}
+                        className="rounded-full bg-[#F7F8F6] px-4 py-2 text-xs font-semibold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
+                      >
+                        Details ↗
+                      </Link>
+                    </div>
+
+                    {highlights.length > 0 && (
+                      <ul className="mt-4 space-y-1 text-xs text-[#52626D]">
+                        {highlights.map((item) => (
+                          <li key={item} className="flex items-center gap-2">
+                            <span className="font-bold text-[#0B5D3B]">✓</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-2xl bg-white p-10 text-center text-sm text-[#52626D] shadow-xs">
+            Programmes are currently being prepared. Reach our team directly for upcoming departure dates.
+          </div>
+        )}
+      </PublicPageShell>
+
+      {/* 4. Travel Services & Visas Editorial Showcase (Borderless Split Layout) */}
+      <PublicPageShell background="white" contentClassName="py-16 sm:py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="overflow-hidden rounded-3xl bg-[#081B26] shadow-[0_18px_48px_rgba(8,27,38,0.12)]">
+            <img
+              src="/hero-travel.jpg"
+              alt="Halal holidays, international flights, and visa services"
+              className="aspect-[4/3] w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#0B5694]">
+              Beyond Packages
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-semibold text-[#081B26] sm:text-4xl">
+              Flights, visas, passports & tailored holidays under one roof
+            </h2>
+            <p className="mt-3 text-base leading-7 text-[#52626D]">
+              Whether you only need an airfare quote, Umrah or tourist visa processing, or passport guidance, our dedicated travel desk responds personally—without complicated portals.
+            </p>
+
+            {extraServices.length > 0 && (
+              <div className="mt-8 divide-y divide-[#E4E8E5] border-y border-[#E4E8E5]">
+                {extraServices.map((service) => {
+                  const intent = getServiceIntent(service);
+                  const dotColor = intent === 'visa' || intent === 'passport' || intent === 'document'
+                    ? 'bg-[#C49A3D]'
+                    : intent === 'flight'
+                      ? 'bg-[#0B5694]'
+                      : 'bg-[#0B5D3B]';
+                  return (
+                    <Link
+                      key={service.id}
+                      to={getServiceEntryPath(service)}
+                      className="group flex items-center justify-between gap-4 py-4 transition hover:pl-1.5"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2.5">
+                          <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
+                          <h3 className="text-sm font-semibold text-[#081B26] group-hover:text-[#0B5694]">
+                            {service.title}
+                          </h3>
+                        </div>
+                        <p className="mt-1 truncate pl-4 text-xs text-[#52626D]">
+                          {getServicePublicDescription(service)}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-[#0B5694]">
+                        {getServiceCtaLabel(service)} →
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
-            ))
-          ) : (
-            <div className="col-span-full text-center text-gray-500">
-              No services are available right now. Please check again soon or contact us on WhatsApp.
+            )}
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/book-flight"
+                className="rounded-full bg-[#0B5694] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#084476]"
+              >
+                Request Flight Quote ↗
+              </Link>
+              <Link
+                to="/services/request"
+                className="rounded-full bg-[#F7F8F6] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
+              >
+                Visa & Passport Help →
+              </Link>
             </div>
-          )}
+          </div>
         </div>
       </PublicPageShell>
 
-      <PublicPageShell background="white" contentClassName="pb-6 pt-0 sm:pb-8">
-        <div id="consultation" className="overflow-hidden rounded-[1.75rem] bg-[#006837] px-6 py-10 text-white shadow-[0_16px_40px_rgba(0,77,46,0.18)] sm:px-10">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-            <div className="text-left">
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-[#D4AF37]">Personal Guidance</p>
-              <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Need help planning a more personal trip?</h2>
-              <p className="mt-4 max-w-2xl text-base leading-8 text-green-100">
-                Request a private consultation for personalized travel guidance, planning support, and help understanding your next steps.
+      {/* 5. Care Principles (Pure Typography + Top Accent Rules, No Card Boxes) */}
+      <PublicPageShell background="stone" contentClassName="py-16 sm:py-20">
+        <PublicSectionHeading
+          eyebrow="Our Commitment"
+          title="Why travelers trust NuurPath"
+        />
+
+        <div className="mt-10 grid gap-10 md:grid-cols-3">
+          {CARE_PRINCIPLES.map((item, idx) => (
+            <div key={item.title} className={`${item.rule} pt-6`}>
+              <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${item.tagColor}`}>
+                0{idx + 1}
+              </p>
+              <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
+                {item.title}
+              </h3>
+              <p className="mt-2.5 text-sm leading-7 text-[#52626D]">
+                {item.description}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/book-consultation" className="inline-block rounded-full bg-white px-8 py-4 font-black uppercase tracking-[0.18em] text-[#006837] shadow-lg transition-colors hover:bg-[#D4AF37] hover:text-[#0B1C3E]">
-                Request Consultation
-              </Link>
-              <Link to="/packages" className="inline-block rounded-full border border-white/40 px-8 py-4 font-black uppercase tracking-[0.18em] text-white transition-colors hover:bg-white hover:text-[#0B1C3E]">
-                Browse Packages
-              </Link>
+          ))}
+        </div>
+      </PublicPageShell>
+
+      {/* 6. Travel Stories & Traveler Testimonials */}
+      <TravelEvidenceSection />
+      <MemoriesGallery />
+
+      {/* 7. Pre-Footer Consultation & Newsletter Band */}
+      <PublicPageShell background="stone" contentClassName="py-14 sm:py-16">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(8,27,38,0.07)]">
+          <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="p-8 sm:p-12">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5694]">
+                Personal Guidance
+              </p>
+              <h2 className="font-display mt-2 text-3xl font-semibold text-[#081B26] sm:text-4xl">
+                Speak with a NuurPath advisor directly
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#52626D]">
+                Book a private consultation with our Dar es Salaam or Bukoba team for Umrah preparation, Sisters in Nuur departures, custom holidays, or visa support.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  to="/book-consultation"
+                  className="rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5D3B]"
+                >
+                  Book Consultation ↗
+                </Link>
+                <Link
+                  to="/contact"
+                  className="rounded-full bg-[#F7F8F6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
+                >
+                  Contact Offices
+                </Link>
+              </div>
+            </div>
+
+            <div className="np-nuur-dark p-8 text-white sm:p-12">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E9D9B3]">
+                Travel Updates
+              </p>
+              <h3 className="font-display mt-2 text-2xl font-semibold text-white">
+                Departure & visa alerts
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-300">
+                Receive upcoming Umrah dates and seasonal holiday announcements.
+              </p>
+              <div className="mt-6">
+                <NewsletterForm variant="panel" />
+              </div>
             </div>
           </div>
         </div>
       </PublicPageShell>
-
-      <TravelEvidenceSection />
-
-      <MemoriesGallery />
-
-      <section id="newsletter" className="bg-[#f7f6f2] py-20">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-5xl overflow-hidden rounded-[1.75rem] border border-[#e8dfcf] bg-white shadow-[0_16px_40px_rgba(16,28,45,0.06)]">
-            <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="bg-[#0B1C3E] px-8 py-10 text-white sm:px-10">
-                <p className="text-xs font-black uppercase tracking-[0.24em] text-[#D4AF37]">Stay Connected</p>
-                <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-                  Get future travel updates from NuurPath
-                </h2>
-                <p className="mt-5 max-w-2xl text-base leading-7 text-blue-100">
-                  Join the newsletter for selected package highlights, travel guidance updates, and important announcements from the NuurPath team.
-                </p>
-              </div>
-              <div className="bg-[#fcfbf8] px-8 py-10 sm:px-10">
-                <h3 className="text-lg font-black text-[#101c2d]">Newsletter Sign-Up</h3>
-                <p className="mt-3 text-sm leading-7 text-[#67707e]">
-                  Receive selected package highlights, travel guidance, and important announcements from the NuurPath team.
-                </p>
-                <div className="mt-6">
-                  <NewsletterForm variant="panel" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <HomepageNewsletterReminder />
-
-      <GlobalSupport />
     </div>
   );
 };

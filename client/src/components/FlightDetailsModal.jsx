@@ -10,7 +10,7 @@ const FlightDetailsModal = ({ flight, onClose }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
-        <div className="bg-[#0B1C3E] p-5 flex justify-between items-center">
+        <div className="bg-[#081B26] p-5 flex justify-between items-center">
           <h3 className="text-white font-bold text-xl">Flight Request Details</h3>
           <button 
             onClick={onClose} 
@@ -25,12 +25,12 @@ const FlightDetailsModal = ({ flight, onClose }) => {
           <div className="flex justify-between items-center border-b border-gray-100 pb-6">
             <div>
               <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">From</p>
-              <p className="font-bold text-2xl text-[#0B1C3E]">{flight.from}</p>
+              <p className="font-bold text-2xl text-[#081B26]">{flight.from}</p>
             </div>
             <div className="text-3xl text-gray-300">✈</div>
             <div className="text-right">
               <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">To</p>
-              <p className="font-bold text-2xl text-[#0B1C3E]">{flight.to}</p>
+              <p className="font-bold text-2xl text-[#081B26]">{flight.to}</p>
             </div>
           </div>
 
@@ -58,7 +58,7 @@ const FlightDetailsModal = ({ flight, onClose }) => {
 
           {/* Contact Info */}
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-            <p className="text-sm font-bold text-[#0B1C3E] mb-3 border-b border-gray-200 pb-2">Contact Information</p>
+            <p className="text-sm font-bold text-[#081B26] mb-3 border-b border-gray-200 pb-2">Contact Information</p>
             <div className="space-y-2 text-sm">
               <p><span className="text-gray-500 w-16 inline-block">Name:</span> <span className="font-medium">{flight.contactName}</span></p>
               <p><span className="text-gray-500 w-16 inline-block">Email:</span> <span className="font-medium">{flight.contactEmail}</span></p>

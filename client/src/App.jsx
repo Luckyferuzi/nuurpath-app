@@ -15,17 +15,15 @@ import FlightBookingForm from './components/FlightBookingForm.jsx';
 import AdminRoute from './components/AdminRoute.jsx';
 import PrivateRoute from './components/PrivateRoute.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
-import PrivateConsultationsAdmin from './components/PrivateConsultationsAdmin.jsx';
-import PackageBookingsAdmin from './components/PackageBookingsAdmin.jsx';
-import FlightBookingsAdmin from './components/FlightBookingsAdmin.jsx';
+import RequestsWorkspace from './components/staff/RequestsWorkspace.jsx';
 import ManageUsers from './components/ManageUsers.jsx';
 import ManageServices from './components/ManageServices.jsx';
-import ServiceInquiriesAdmin from './components/ServiceInquiriesAdmin.jsx';
 import ServiceInquiryForm from './components/ServiceInquiryForm.jsx';
 import ManagePackages from './components/ManagePackages.jsx';
 import ManageReviews from './components/ManageReviews.jsx';
 import ManageMediaPosts from './components/ManageMediaPosts.jsx';
 import ManageNewsletter from './components/ManageNewsletter.jsx';
+import SiteSettingsAdmin from './components/SiteSettingsAdmin.jsx';
 import StaffNotificationsPage from './components/StaffNotificationsPage.jsx';
 import Login from './components/Login.jsx';
 import StaffLogin from './components/StaffLogin.jsx';
@@ -42,9 +40,7 @@ import PrivacyPolicy from './components/PrivacyPolicy.jsx';
 import NewsletterPreferencesPage from './components/NewsletterPreferencesPage.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './components/Home.jsx';
-import WhatsAppButton from './components/WhatsAppButton.jsx';
 import ChatWidget from './ChatWidget.jsx';
-import BackToTopButton from './components/BackToTopButton.jsx';
 import WishlistPage from './components/WishlistPage.jsx';
 import Team from './components/Team.jsx';
 import VerifyEmail from './components/VerifyEmail.jsx';
@@ -55,25 +51,12 @@ import ScrollToTopOnRouteChange from './components/ScrollToTopOnRouteChange.jsx'
 import './App.css';
 
 const GOOGLE_CLIENT_ID = (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim();
-const FOOTER_HIDDEN_PATTERNS = [
-  '/book/:packageId',
-  '/book-flight',
-  '/book-consultation',
-  '/services/:serviceId/request',
-  '/contact',
-  '/stories',
-  '/stories/:id',
-  '/packages',
-  '/packages/:id',
-];
 const FOOTER_COMPACT_PATTERNS = [
   '/login',
   '/register',
   '/forgot-password',
   '/reset-password/:token',
   '/verify-email/:token',
-  '/terms',
-  '/privacy',
   '/newsletter/preferences',
   '/dashboard',
   '/wishlist',
@@ -82,17 +65,9 @@ const FOOTER_COMPACT_PATTERNS = [
 
 const matchesPattern = (patterns, pathname) => patterns.some((pattern) => matchPath({ path: pattern, end: true }, pathname));
 
-const getPublicFooterVariant = (pathname) => {
-  if (matchesPattern(FOOTER_HIDDEN_PATTERNS, pathname)) {
-    return 'none';
-  }
-
-  if (matchesPattern(FOOTER_COMPACT_PATTERNS, pathname)) {
-    return 'compact';
-  }
-
-  return 'full';
-};
+const getPublicFooterVariant = (pathname) => (
+  matchesPattern(FOOTER_COMPACT_PATTERNS, pathname) ? 'compact' : 'full'
+);
 
 function AppFrame() {
   const location = useLocation();
@@ -100,14 +75,13 @@ function AppFrame() {
   const isStaffPortalRoute = location.pathname.startsWith('/staff') || isAdminWorkspaceRoute;
   const showStandaloneStaffHeader = location.pathname.startsWith('/staff');
   const footerVariant = !isStaffPortalRoute ? getPublicFooterVariant(location.pathname) : 'none';
-  const publicMainClassName = 'flex-1 bg-[#f7f6f2]';
 
   return (
-    <div className="App">
-      <ScrollToTopOnRouteChange />
-      {showStandaloneStaffHeader ? <StaffPortalHeader /> : !isAdminWorkspaceRoute ? <Navbar /> : null}
-      <main className={isStaffPortalRoute ? 'flex-1' : publicMainClassName}>
-        <PublicContentProvider enabled={!isStaffPortalRoute}>
+    <PublicContentProvider enabled={!isStaffPortalRoute}>
+      <div className="App">
+        <ScrollToTopOnRouteChange />
+        {showStandaloneStaffHeader ? <StaffPortalHeader /> : !isAdminWorkspaceRoute ? <Navbar /> : null}
+        <main className="flex-1 bg-white">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/packages" element={<PackageList />} />
@@ -117,7 +91,10 @@ function AppFrame() {
             <Route path="/book/:packageId" element={<BookingForm />} />
             <Route path="/book-consultation" element={<PrivateConsultationBooking />} />
             <Route path="/book-flight" element={<FlightBookingForm />} />
+            <Route path="/services/request" element={<ServiceInquiryForm />} />
             <Route path="/services/:serviceId/request" element={<ServiceInquiryForm />} />
+            <Route path="/about" element={<Team />} />
+            <Route path="/team" element={<Team />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -126,7 +103,6 @@ function AppFrame() {
             <Route path="/terms" element={<TermsAndConditions />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/newsletter/preferences" element={<NewsletterPreferencesPage />} />
-            <Route path="/team" element={<Team />} />
             <Route path="/verify-email/:token" element={<VerifyEmail />} />
             <Route path="/staff/login" element={<StaffLogin />} />
             <Route path="/staff/setup" element={<AdminSetup />} />
@@ -137,15 +113,16 @@ function AppFrame() {
               <Route path="/profile" element={<UserProfile />} />
             </Route>
 
-            {/* Admin Routes */}
+            {/* Staff & Admin Routes */}
             <Route element={<AdminRoute allowedRoles={['admin', 'manager']} />}>
               <Route path="/admin" element={<StaffNotificationsProvider><StaffWorkspaceLayout /></StaffNotificationsProvider>}>
                 <Route index element={<AdminDashboard />} />
+                <Route path="requests" element={<RequestsWorkspace defaultTab="all" />} />
+                <Route path="package-bookings" element={<RequestsWorkspace defaultTab="packages" />} />
+                <Route path="flight-bookings" element={<RequestsWorkspace defaultTab="flights" />} />
+                <Route path="service-inquiries" element={<RequestsWorkspace defaultTab="services" />} />
+                <Route path="consultations" element={<RequestsWorkspace defaultTab="consultations" />} />
                 <Route path="notifications" element={<StaffNotificationsPage />} />
-                <Route path="consultations" element={<PrivateConsultationsAdmin />} />
-                <Route path="package-bookings" element={<PackageBookingsAdmin />} />
-                <Route path="flight-bookings" element={<FlightBookingsAdmin />} />
-                <Route path="service-inquiries" element={<ServiceInquiriesAdmin />} />
                 <Route path="reviews" element={<ManageReviews />} />
                 <Route path="chat" element={<ChatComponent />} />
                 <Route
@@ -153,7 +130,7 @@ function AppFrame() {
                     <AdminRoute
                       allowedRoles={['admin']}
                       permissionTitle="Admin Access Required"
-                      permissionMessage="Only admin accounts can manage users, services, package content, media posts, and newsletter operations."
+                      permissionMessage="Only admin accounts can manage accounts, offerings, newsletter campaigns, and site settings."
                       fallbackPath="/admin"
                     />
                   )}
@@ -163,22 +140,21 @@ function AppFrame() {
                   <Route path="packages" element={<ManagePackages />} />
                   <Route path="media-posts" element={<ManageMediaPosts />} />
                   <Route path="newsletter" element={<ManageNewsletter />} />
+                  <Route path="settings" element={<SiteSettingsAdmin />} />
                 </Route>
               </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </PublicContentProvider>
-      </main>
-      {!isStaffPortalRoute && (
-        <>
-          {footerVariant !== 'none' ? <Footer variant={footerVariant} /> : null}
-          <WhatsAppButton />
-          <ChatWidget />
-          <BackToTopButton />
-        </>
-      )}
-    </div>
+        </main>
+        {!isStaffPortalRoute && (
+          <>
+            {footerVariant !== 'none' ? <Footer variant={footerVariant} /> : null}
+            <ChatWidget />
+          </>
+        )}
+      </div>
+    </PublicContentProvider>
   );
 }
 

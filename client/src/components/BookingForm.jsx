@@ -56,7 +56,7 @@ function formatDisplayDate(value) {
 }
 
 function getFieldClassName() {
-  return 'w-full rounded-2xl border border-[#d8cfbf] bg-white px-4 py-3 text-sm text-[#101c2d] placeholder:text-[#8d94a0] transition-colors focus:border-[#0B1C3E] focus:outline-none focus:ring-4 focus:ring-[#0B1C3E]/10';
+  return 'w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] placeholder:text-[#7A8791] transition-colors focus:border-[#0B5694] focus:outline-none focus:ring-2 focus:ring-[#0B5694]/15';
 }
 
 export default function BookingForm() {
@@ -268,8 +268,8 @@ export default function BookingForm() {
 
   if (packageLoading && !pkg) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
-        <div className="rounded-[1.8rem] border border-[#e5dece] bg-white p-10 text-center text-[#5f6774] shadow-sm">
+      <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="rounded-2xl bg-white p-10 text-center text-[#52626D] shadow-xs">
           Loading the selected package...
         </div>
       </PublicPageShell>
@@ -278,22 +278,22 @@ export default function BookingForm() {
 
   if (!pkg) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
-        <div className="rounded-[1.8rem] border border-[#f0d7d7] bg-white p-10 text-center shadow-sm">
-          <h1 className="text-2xl font-black text-[#101c2d]">Package not available</h1>
-          <p className="mt-4 text-sm leading-7 text-[#5f6774]">
+      <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="rounded-2xl bg-white p-10 text-center shadow-xs">
+          <h1 className="font-display text-3xl font-semibold text-[#081B26]">Package not available</h1>
+          <p className="mt-4 text-sm leading-7 text-[#52626D]">
             {errorMessage || 'This package could not be loaded right now.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/packages"
-              className="rounded-full bg-[#0B1C3E] px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
+              className="rounded-full bg-[#081B26] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#0B5694]"
             >
               Back to Packages
             </Link>
             <Link
               to="/contact"
-              className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
+              className="rounded-full bg-[#F7F8F6] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition-colors hover:bg-[#E9EEEC]"
             >
               Contact NuurPath
             </Link>
@@ -305,59 +305,61 @@ export default function BookingForm() {
 
   if (status === 'success' && successDetails) {
     return (
-      <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+      <div className="bg-[#F7F8F6] text-[#0D1B24]">
         <PublicPageHeader
-          eyebrow="Package request sent"
+          eyebrow="Package Request Sent"
           title="Your package request is now with NuurPath"
-          description="The important first step has been completed on the website. Our team will now review the request, confirm availability, and continue with you on WhatsApp."
+          description="Our team will now review availability and continue with you directly on WhatsApp."
+          coverImage={packageImage || '/hero-makkah.jpg'}
           aside={(
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#D4AF37]">Reference</p>
-              <p className="mt-3 text-3xl font-black">#{successDetails.requestId}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">
-                Keep this request number for quick follow-up if you contact the team.
+            <div className="rounded-2xl bg-white/10 p-5 text-white backdrop-blur-md">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">Reference</p>
+              <p className="mt-2 text-3xl font-bold">#{successDetails.requestId}</p>
+              <p className="mt-2 text-xs leading-6 text-slate-200">
+                Keep this request number for quick follow-up with the team.
               </p>
             </div>
           )}
         />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="rounded-[1.7rem] border border-[#d7eadb] bg-white p-6 shadow-sm sm:p-8">
-            <div className="rounded-[1.35rem] border border-[#d7eadb] bg-[#f5fbf6] p-5">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#2d5f50]">Request snapshot</p>
+        <PublicPageShell background="stone" contentClassName="py-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
+            <div className="rounded-2xl bg-emerald-50/70 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0B5D3B]">Request snapshot</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Package</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.packageTitle}</p>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Package</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.packageTitle}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Travelers</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{successDetails.passengers}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Preferred travel date</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[#081B26]">{formatDisplayDate(successDetails.travelDate)}</p>
                 </div>
                 <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Travelers</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.passengers}</p>
-                </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Preferred travel date</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(successDetails.travelDate)}</p>
-                </div>
-                <div className="rounded-[1.1rem] bg-white p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Departure city</p>
-                  <p className="mt-2 text-sm font-semibold text-[#101c2d]">{successDetails.locationFrom || 'Not provided yet'}</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#9A7422]">Departure city</p>
+                  <p className="mt-2 text-sm font-semibold text-[#081B26]">{successDetails.locationFrom || 'Not provided yet'}</p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <h2 className="text-xl font-black tracking-tight text-[#101c2d]">What happens next</h2>
-              <ol className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
+            <div className="mt-6 rounded-[1.35rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5">
+              <h2 className="text-xl font-black tracking-tight text-[#081B26]">What happens next</h2>
+              <ol className="mt-4 space-y-3 text-sm leading-7 text-[#52626D]">
                 {requestSteps.map((step, index) => (
                   <li key={step} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1C3E] text-xs font-black text-white">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#081B26] text-xs font-black text-white">
                       {index + 1}
                     </span>
                     <span>{step}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-5 text-sm leading-7 text-[#5f6774]">
+              <p className="mt-5 text-sm leading-7 text-[#52626D]">
                 No online payment is required on the website. If payment is needed later, the team will explain the confirmed offline method after reviewing the request.
               </p>
             </div>
@@ -375,14 +377,14 @@ export default function BookingForm() {
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard?tab=bookings')}
-                  className="rounded-full border border-[#0B1C3E] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#0B1C3E] transition-colors hover:bg-[#faf8f3]"
+                  className="rounded-full border border-[#081B26] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#081B26] transition-colors hover:bg-[#F7F8F6]"
                 >
                   View My Requests
                 </button>
               ) : (
                 <Link
                   to="/packages"
-                  className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
+                  className="rounded-full border border-[#DCE2DE] bg-white px-6 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-[#081B26] transition-colors hover:bg-[#F7F8F6]"
                 >
                   Browse More Packages
                 </Link>
@@ -391,84 +393,79 @@ export default function BookingForm() {
           </section>
 
           <aside className="space-y-6">
-            <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">Selected package</p>
-              <h2 className="mt-3 text-xl font-black tracking-tight text-[#101c2d]">{pkg.title}</h2>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">{packageSummary}</p>
+            <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">Selected package</p>
+              <h2 className="font-display mt-2 text-xl font-semibold text-[#081B26]">{pkg.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-[#52626D]">{packageSummary}</p>
             </section>
 
-            <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Payment note</p>
+            <section className="rounded-2xl np-nuur-dark p-6 text-white">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D9B3]">Payment note</p>
               <p className="mt-3 text-sm leading-7 text-slate-200">
                 Payment is handled outside the website after the team reviews availability and shares the confirmed next step with you.
               </p>
             </section>
           </aside>
         </div>
-      </PublicPageShell>
+        </PublicPageShell>
+      </div>
     );
   }
 
   return (
-    <PublicPageShell background="soft" contentClassName="py-10 sm:py-12 lg:py-16">
+    <div className="bg-[#F7F8F6] text-[#0D1B24]">
       <PublicPageHeader
-        eyebrow="Package request"
-        title="Start your package request with a clear first step"
-        description="This page captures the important request details before direct follow-up begins. Send the request here, then NuurPath continues with you on WhatsApp for availability, confirmation, and the next step."
+        eyebrow="Programme Inquiry"
+        title={pkg.title}
+        description="Send your main traveler details below so our team can confirm availability and guide you directly on WhatsApp."
+        coverImage={packageImage || '/hero-makkah.jpg'}
         aside={(
-          <>
-            <div className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">No online payment</p>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">
-                Payment is not collected on the website. The team confirms availability first and then explains the offline payment step if needed.
-              </p>
-            </div>
-            <div className="rounded-[1.35rem] bg-[#0B1C3E] p-5 text-white">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">Dashboard support</p>
-              <p className="mt-3 text-sm leading-7 text-slate-200">
-                {isAuthenticated
-                  ? 'Because you are signed in, this package request will also appear in your dashboard after it is submitted.'
-                  : 'You do not need to log in to start a package request. If you sign in later, future requests can be easier to track.'}
-              </p>
-            </div>
-          </>
+          <div className="rounded-2xl bg-white/10 p-5 text-sm leading-6 text-slate-200 backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">No Online Payment</p>
+            <p className="mt-2">
+              {isAuthenticated
+                ? 'Signed-in requests also appear inside your traveler dashboard.'
+                : 'No account login or payment card is needed to inquire.'}
+            </p>
+          </div>
         )}
       />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_360px]">
-        <section className="rounded-[1.75rem] border border-[#e5dece] bg-white p-6 shadow-sm sm:p-8">
-          <div className="grid gap-5 rounded-[1.5rem] border border-[#ece4d6] bg-[#fcfbf8] p-5 sm:grid-cols-[176px_minmax(0,1fr)]">
-            <div className="flex items-center justify-center overflow-hidden rounded-[1.2rem] bg-[#f5efe5] p-3">
+      <PublicPageShell background="stone" contentClassName="py-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_340px]">
+        <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
+          <div className="grid gap-5 rounded-2xl bg-[#F7F8F6] p-5 sm:grid-cols-[160px_minmax(0,1fr)]">
+            <div className="flex items-center justify-center overflow-hidden rounded-xl bg-[#081B26]">
               {packageImage ? (
                 <img
                   src={packageImage}
                   alt={pkg.title}
-                  className="h-full max-h-[220px] w-full object-contain"
+                  className="h-36 w-full object-cover"
                   loading="eager"
                   decoding="async"
                 />
               ) : (
-                <div className="flex h-[180px] w-full items-center justify-center rounded-[1rem] bg-[#e6dece] px-4 text-center text-sm font-semibold text-[#5f6774]">
-                  Package image unavailable
+                <div className="flex h-36 w-full items-center justify-center bg-[#081B26] px-4 text-center text-xs font-semibold text-white">
+                  {pkg.title}
                 </div>
               )}
             </div>
 
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Selected package</p>
-              <h2 className="mt-3 text-2xl font-black tracking-tight text-[#101c2d]">{pkg.title}</h2>
-              <p className="mt-3 text-sm font-semibold text-[#2d5f50]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B5D3B]">Selected package</p>
+              <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">{pkg.title}</h2>
+              <p className="mt-3 text-sm font-semibold text-[#0B5D3B]">
                 {packageRoute || packageType}
               </p>
-              <p className="mt-3 text-sm leading-7 text-[#5f6774]">{packageSummary}</p>
+              <p className="mt-3 text-sm leading-7 text-[#52626D]">{packageSummary}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {packageHighlights.map((item) => (
-                  <span key={item} className="rounded-full border border-[#e5dece] bg-white px-3 py-1.5 text-xs font-semibold text-[#4d5562]">
+                  <span key={item} className="rounded-full border border-[#E4E8E5] bg-white px-3 py-1.5 text-xs font-semibold text-[#4d5562]">
                     {item}
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-lg font-black text-[#006837]">
+              <p className="mt-4 text-lg font-black text-[#0B5D3B]">
                 {formatPackagePrice(pkg.price)}
               </p>
             </div>
@@ -483,14 +480,14 @@ export default function BookingForm() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-8">
             <section>
               <div className="mb-4">
-                <h3 className="text-xl font-black tracking-tight text-[#101c2d]">Traveler contact</h3>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h3 className="text-xl font-black tracking-tight text-[#081B26]">Traveler contact</h3>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   These are the details NuurPath uses for package follow-up and confirmation.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Full name</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Full name</span>
                   <input
                     type="text"
                     name="fullName"
@@ -502,7 +499,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Email address</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Email address</span>
                   <input
                     type="email"
                     name="email"
@@ -514,7 +511,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Phone or WhatsApp number</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Phone or WhatsApp number</span>
                   <input
                     type="tel"
                     name="phone"
@@ -530,14 +527,14 @@ export default function BookingForm() {
 
             <section>
               <div className="mb-4">
-                <h3 className="text-xl font-black tracking-tight text-[#101c2d]">Travel planning details</h3>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h3 className="text-xl font-black tracking-tight text-[#081B26]">Travel planning details</h3>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   Share what is already known so the team can review availability and the best next step.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Preferred travel date</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Preferred travel date</span>
                   <input
                     type="date"
                     name="date"
@@ -547,7 +544,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Number of travelers</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Number of travelers</span>
                   <input
                     type="number"
                     name="passengers"
@@ -559,7 +556,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Departure city</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Departure city</span>
                   <input
                     type="text"
                     name="locationFrom"
@@ -570,7 +567,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Travel notes or special requests</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Travel notes or special requests</span>
                   <textarea
                     name="specialRequests"
                     className={`${fieldClassName} min-h-[120px]`}
@@ -582,17 +579,17 @@ export default function BookingForm() {
               </div>
             </section>
 
-            <section className="rounded-[1.5rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
+            <section className="rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5">
               <div className="mb-4">
-                <h3 className="text-xl font-black tracking-tight text-[#101c2d]">Optional document details</h3>
-                <p className="mt-2 text-sm leading-7 text-[#5f6774]">
+                <h3 className="text-xl font-black tracking-tight text-[#081B26]">Optional document details</h3>
+                <p className="mt-2 text-sm leading-7 text-[#52626D]">
                   These are optional for the first request, but they help the team review readiness earlier.
                 </p>
               </div>
 
-              <div className="rounded-[1.2rem] border border-[#e8dfcf] bg-white p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Helpful note</p>
-                <ul className="mt-3 space-y-2 text-sm leading-7 text-[#5f6774]">
+              <div className="rounded-[1.2rem] border border-[#E4E8E5] bg-white p-4">
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#9A7422]">Helpful note</p>
+                <ul className="mt-3 space-y-2 text-sm leading-7 text-[#52626D]">
                   {documentTips.map((tip) => (
                     <li key={tip}>{tip}</li>
                   ))}
@@ -601,7 +598,7 @@ export default function BookingForm() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Passport number</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Passport number</span>
                   <input
                     type="text"
                     name="passportNumber"
@@ -612,7 +609,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Passport expiry date</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Passport expiry date</span>
                   <input
                     type="date"
                     name="passportExpiryDate"
@@ -622,7 +619,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Nationality</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Nationality</span>
                   <select
                     name="nationality"
                     className={fieldClassName}
@@ -638,7 +635,7 @@ export default function BookingForm() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Date of birth</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Date of birth</span>
                   <input
                     type="date"
                     name="dateOfBirth"
@@ -648,7 +645,7 @@ export default function BookingForm() {
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-sm font-bold text-[#101c2d]">Passport copy</span>
+                  <span className="mb-2 block text-sm font-bold text-[#081B26]">Passport copy</span>
                   <input
                     type="file"
                     accept="image/*,application/pdf"
@@ -657,9 +654,9 @@ export default function BookingForm() {
                   />
                   <div className="mt-2 text-sm">
                     {uploading ? (
-                      <span className="text-[#0B1C3E]">Uploading document...</span>
+                      <span className="text-[#081B26]">Uploading document...</span>
                     ) : formData.passportCopy ? (
-                      <span className="text-[#2d5f50]">Passport copy attached successfully.</span>
+                      <span className="text-[#0B5D3B]">Passport copy attached successfully.</span>
                     ) : (
                       <span className="text-[#6a7280]">Optional for the first step.</span>
                     )}
@@ -669,13 +666,13 @@ export default function BookingForm() {
             </section>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-2xl text-sm leading-7 text-[#5f6774]">
+              <p className="max-w-2xl text-sm leading-7 text-[#52626D]">
                 This request is reviewed by the NuurPath team before any payment or final confirmation step is discussed.
               </p>
               <button
                 type="submit"
                 disabled={status === 'submitting' || uploading}
-                className="rounded-full bg-[#0B1C3E] px-7 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-[#081B26] px-7 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {status === 'submitting' ? 'Sending Request...' : 'Send Package Request'}
               </button>
@@ -684,39 +681,39 @@ export default function BookingForm() {
         </section>
 
         <aside className="space-y-6">
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">Request summary</p>
-            <h2 className="mt-3 text-xl font-black tracking-tight text-[#101c2d]">What you are about to send</h2>
-            <div className="mt-5 space-y-4">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B5694]">Request summary</p>
+            <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">What you are about to send</h2>
+            <div className="mt-5 space-y-3.5 text-sm">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Package</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{pkg.title}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Package</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{pkg.title}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Preferred travel date</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formatDisplayDate(formData.date)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Preferred travel date</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formatDisplayDate(formData.date)}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Travelers</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.passengers || 1}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Travelers</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formData.passengers || 1}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Departure city</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.locationFrom || 'Not provided yet'}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Departure city</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formData.locationFrom || 'Not provided yet'}</p>
               </div>
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Document attachment</p>
-                <p className="mt-1 text-sm font-semibold text-[#101c2d]">{formData.passportCopy ? 'Passport copy attached' : 'No file attached yet'}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8791]">Document attachment</p>
+                <p className="mt-1 font-semibold text-[#081B26]">{formData.passportCopy ? 'Passport copy attached' : 'No file attached yet'}</p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-[1.55rem] border border-[#ece4d6] bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#8a7240]">What happens next</p>
-            <ol className="mt-4 space-y-3 text-sm leading-7 text-[#5f6774]">
+          <section className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">What happens next</p>
+            <ol className="mt-4 space-y-3 text-sm leading-6 text-[#52626D]">
               {requestSteps.map((step, index) => (
                 <li key={step} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1C3E] text-xs font-black text-white">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#081B26] text-xs font-bold text-white">
                     {index + 1}
                   </span>
                   <span>{step}</span>
@@ -725,14 +722,15 @@ export default function BookingForm() {
             </ol>
           </section>
 
-          <section className="rounded-[1.55rem] bg-[#0B1C3E] p-5 text-white shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#D4AF37]">Trust note</p>
+          <section className="rounded-2xl np-nuur-dark p-6 text-white">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D9B3]">Trust note</p>
             <p className="mt-3 text-sm leading-7 text-slate-200">
-              The website captures the first important details, but confirmation and any payment instruction only happen after human review from the NuurPath team.
+              Your details are reviewed by an advisor before any offline payment instruction is ever shared.
             </p>
           </section>
         </aside>
       </div>
-    </PublicPageShell>
+      </PublicPageShell>
+    </div>
   );
 }

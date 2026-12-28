@@ -440,7 +440,7 @@ const ServiceInquiriesAdmin = () => {
         <button
           type="button"
           onClick={exportCSV}
-          className="rounded-full border border-[#101c2d] px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white"
+          className="rounded-full border border-[#081B26] px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
         >
           Export Requests
         </button>
@@ -475,7 +475,7 @@ const ServiceInquiriesAdmin = () => {
                 <select
                   value={formData.status}
                   onChange={(event) => setFormData({ ...formData, status: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 >
                   {getOperationalStatusOptions(formData.status).map((statusOption) => (
                     <option key={statusOption} value={statusOption}>{statusOption}</option>
@@ -488,7 +488,7 @@ const ServiceInquiriesAdmin = () => {
                   <select
                     value={formData.assignedStaffId}
                     onChange={(event) => setFormData({ ...formData, assignedStaffId: event.target.value })}
-                    className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                    className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                   >
                     <option value="">Keep unassigned</option>
                     {staffDirectory.map((staffMember) => (
@@ -505,7 +505,7 @@ const ServiceInquiriesAdmin = () => {
                   value={formData.adminNotes}
                   onChange={(event) => setFormData({ ...formData, adminNotes: event.target.value })}
                   placeholder="Record what was requested, what documents are missing, or the next promise to the customer."
-                  className="h-28 w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="h-28 w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
             </div>
@@ -514,7 +514,7 @@ const ServiceInquiriesAdmin = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-full bg-[#081B26] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {saving ? 'Saving...' : 'Save Request Update'}
               </button>
@@ -543,7 +543,7 @@ const ServiceInquiriesAdmin = () => {
               <select
                 value={timeWindow}
                 onChange={(event) => setTimeWindow(event.target.value)}
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               >
                 {STAFF_TIME_WINDOW_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -557,7 +557,7 @@ const ServiceInquiriesAdmin = () => {
                 placeholder="Search by customer, email, country, service, or request ID..."
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               />
             </label>
           </div>
@@ -580,17 +580,17 @@ const ServiceInquiriesAdmin = () => {
                   key={inquiry.id}
                   type="button"
                   onClick={() => setSelectedInquiryId(inquiry.id)}
-                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#101c2d] bg-[#101c2d] text-white shadow-lg' : 'border-[#ebe4d3] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
+                  className={`w-full rounded-[2rem] border p-5 text-left shadow-sm transition ${isSelected ? 'border-[#081B26] bg-[#081B26] text-white shadow-lg' : 'border-[#E4E8E5] bg-white hover:-translate-y-0.5 hover:shadow-md'}`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className={`text-xs font-black uppercase tracking-[0.22em] ${isSelected ? 'text-white/70' : 'text-[#7a828f]'}`}>
                         Request #{inquiry.inquiryId || inquiry.id}
                       </div>
-                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#101c2d]'}`}>
+                      <h3 className={`mt-2 text-xl font-black ${isSelected ? 'text-white' : 'text-[#081B26]'}`}>
                         {inquiry.serviceTitle || inquiry.serviceType}
                       </h3>
-                      <div className={`mt-2 text-sm ${isSelected ? 'text-white/80' : 'text-[#67707e]'}`}>
+                      <div className={`mt-2 text-sm ${isSelected ? 'text-white/80' : 'text-[#52626D]'}`}>
                         {inquiry.requestFocus || 'Service support'}
                       </div>
                     </div>
@@ -642,7 +642,7 @@ const ServiceInquiriesAdmin = () => {
                   </div>
 
                   {inquiry.customerMessage && (
-                    <p className={`mt-4 text-sm ${isSelected ? 'text-white/85' : 'text-[#67707e]'}`}>
+                    <p className={`mt-4 text-sm ${isSelected ? 'text-white/85' : 'text-[#52626D]'}`}>
                       {truncateText(inquiry.customerMessage)}
                     </p>
                   )}
@@ -682,7 +682,7 @@ const ServiceInquiriesAdmin = () => {
                   <button
                     type="button"
                     onClick={() => handleEdit(selectedInquiry)}
-                    className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                    className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                   >
                     Update Request
                   </button>
@@ -698,7 +698,7 @@ const ServiceInquiriesAdmin = () => {
                       type="button"
                       onClick={() => handleAssignToMe(selectedInquiry)}
                       disabled={assigningId === selectedInquiry.id}
-                      className="rounded-full border border-[#006837] px-4 py-2 text-sm font-bold text-[#006837] transition hover:bg-[#006837] hover:text-white disabled:opacity-60"
+                      className="rounded-full border border-[#0B5D3B] px-4 py-2 text-sm font-bold text-[#0B5D3B] transition hover:bg-[#0B5D3B] hover:text-white disabled:opacity-60"
                     >
                       {assigningId === selectedInquiry.id ? 'Assigning...' : 'Take Ownership'}
                     </button>

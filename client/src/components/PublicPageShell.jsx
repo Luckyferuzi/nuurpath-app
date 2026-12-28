@@ -1,20 +1,21 @@
 import React from 'react';
 
 const BACKGROUNDS = {
-  soft: 'bg-[#f7f6f2]',
-  white: 'bg-white',
-  deep: 'bg-[#0B1C3E] text-white',
+  white: 'bg-white text-[#0D1B24]',
+  stone: 'bg-[#F7F8F6] text-[#0D1B24]',
+  soft: 'bg-[#F7F8F6] text-[#0D1B24]',
+  deep: 'np-nuur-dark text-white',
 };
 
 const CONTENT_WIDTH = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8';
 
 export const PublicPageShell = ({
   children,
-  background = 'soft',
+  background = 'white',
   className = '',
-  contentClassName = 'py-10 sm:py-12 lg:py-16',
+  contentClassName = 'py-12 sm:py-16 lg:py-20',
 }) => (
-  <section className={`${BACKGROUNDS[background] || BACKGROUNDS.soft} ${className}`}>
+  <section className={`${BACKGROUNDS[background] || BACKGROUNDS.white} ${className}`}>
     <div className={`${CONTENT_WIDTH} ${contentClassName}`}>
       {children}
     </div>
@@ -25,30 +26,34 @@ export const PublicSectionHeading = ({
   eyebrow,
   title,
   description,
-  align = 'center',
+  align = 'left',
   actions = null,
   className = '',
 }) => {
-  const alignedClassName = align === 'left' ? 'text-left' : 'text-center';
-  const actionsClassName = align === 'left' ? 'justify-start' : 'justify-center';
+  const isCentered = align === 'center';
 
   return (
-    <div className={`mx-auto max-w-3xl ${alignedClassName} ${className}`}>
-      {eyebrow ? (
-        <p className="text-xs font-black uppercase tracking-[0.28em] text-[#8a7240]">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 className="mt-3 text-3xl font-black tracking-tight text-[#101c2d] sm:text-4xl">
-        {title}
-      </h2>
-      {description ? (
-        <p className="mt-3 text-base leading-7 text-[#5f6774] sm:text-lg">
-          {description}
-        </p>
-      ) : null}
+    <div className={`flex flex-col gap-5 ${isCentered ? 'mx-auto max-w-2xl items-center text-center' : 'lg:flex-row lg:items-end lg:justify-between'} ${className}`}>
+      <div className={isCentered ? '' : 'max-w-2xl'}>
+        {eyebrow ? (
+          <div className={`flex items-center gap-3 ${isCentered ? 'justify-center' : ''}`}>
+            <span className="h-[2px] w-7 bg-[#C49A3D]" aria-hidden="true" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#9A7422]">
+              {eyebrow}
+            </p>
+          </div>
+        ) : null}
+        <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-[#081B26] sm:text-4xl lg:text-[2.65rem]">
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-3 text-base leading-7 text-[#52626D]">
+            {description}
+          </p>
+        ) : null}
+      </div>
       {actions ? (
-        <div className={`mt-6 flex flex-wrap gap-3 ${actionsClassName}`}>
+        <div className={`flex flex-wrap gap-3 ${isCentered ? 'justify-center' : 'shrink-0'}`}>
           {actions}
         </div>
       ) : null}
@@ -62,35 +67,54 @@ export const PublicPageHeader = ({
   description,
   actions = null,
   aside = null,
+  coverImage = '',
   className = '',
 }) => (
-  <section className={`overflow-hidden rounded-[1.75rem] border border-[#e6e0d2] bg-white shadow-[0_14px_40px_rgba(16,28,45,0.06)] ${className}`}>
-    <div className={`grid gap-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_280px]' : ''}`}>
-      <div>
-        {eyebrow ? (
-          <p className="text-xs font-black uppercase tracking-[0.28em] text-[#8a7240]">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-[#101c2d] sm:text-4xl lg:text-[2.8rem]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-3 max-w-3xl text-base leading-7 text-[#5f6774] sm:text-lg">
-            {description}
-          </p>
-        ) : null}
-        {actions ? (
-          <div className="mt-6 flex flex-wrap gap-3">
-            {actions}
+  <section className={`relative overflow-hidden ${coverImage ? 'bg-[#081B26]' : 'np-nuur-dark'} text-white ${className}`}>
+    {coverImage ? (
+      <>
+        <img
+          src={coverImage}
+          alt={title || 'NuurPath'}
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
+          loading="eager"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#081B26]/95 via-[#081B26]/82 to-[#081B26]/55"
+          aria-hidden="true"
+        />
+      </>
+    ) : null}
+
+    <div className={`${CONTENT_WIDTH} relative z-10 py-12 sm:py-16`}>
+      <div className={`grid gap-8 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center' : ''}`}>
+        <div>
+          {eyebrow ? (
+            <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E9D9B3]">
+              <span className="h-2 w-2 rounded-full bg-[#0B5D3B] ring-2 ring-[#6EE7B7]/40" aria-hidden="true" />
+              <span>{eyebrow}</span>
+            </div>
+          ) : null}
+          <h1 className="font-display mt-3 text-3xl font-semibold leading-[1.08] text-white sm:text-4xl lg:text-[3rem]">
+            {title}
+          </h1>
+          {description ? (
+            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200">
+              {description}
+            </p>
+          ) : null}
+          {actions ? (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {actions}
+            </div>
+          ) : null}
+        </div>
+        {aside ? (
+          <div className="grid gap-3 self-start">
+            {aside}
           </div>
         ) : null}
       </div>
-      {aside ? (
-        <div className="grid gap-3 self-start">
-          {aside}
-        </div>
-      ) : null}
     </div>
   </section>
 );

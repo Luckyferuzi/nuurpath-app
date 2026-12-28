@@ -1,138 +1,177 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CONFIG } from '../config';
+import { usePublicContent } from '../contexts/PublicContentContext.jsx';
 import { buildWhatsAppUrl } from '../lib/whatsapp.js';
 
-const navigationLinks = [
-  { to: '/packages', label: 'Packages' },
-  { to: '/stories', label: 'Stories' },
-  { to: '/book-flight', label: 'Request Flight' },
-  { to: '/contact', label: 'Contact' },
+const travelLinks = [
+  { to: '/packages', label: 'Hajj & Umrah' },
+  { to: '/packages?category=travel', label: 'Halal Holidays' },
+  { to: '/book-flight', label: 'Flight Ticketing' },
+  { to: '/services/request', label: 'Visas & Passports' },
+  { to: '/book-consultation', label: 'Private Consultation' },
 ];
 
-const legalLinks = [
-  { to: '/terms', label: 'Terms' },
-  { to: '/privacy', label: 'Privacy' },
+const companyLinks = [
+  { to: '/about', label: 'About NuurPath' },
+  { to: '/stories', label: 'Travel Stories' },
+  { to: '/contact', label: 'Contact & Offices' },
+  { to: '/terms', label: 'Terms & Conditions' },
+  { to: '/privacy', label: 'Privacy Policy' },
 ];
 
-function getPrimaryPhone() {
-  return String(CONFIG.CONTACT_PHONES || '').split('/')[0]?.trim() || '';
+function getPrimaryPhone(phones) {
+  return String(phones || '').split('/')[0]?.trim() || '+255 767 770 939';
 }
 
-function getPhoneHref() {
-  return getPrimaryPhone().replace(/[^\d+]/g, '');
+function getPhoneHref(phones) {
+  return getPrimaryPhone(phones).replace(/[^\d+]/g, '');
 }
 
-const CompactFooter = () => (
-  <footer className="border-t border-[#e7dcc8] bg-white">
-    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 text-sm text-[#4d5562] sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-      <div>
-        <p className="font-black uppercase tracking-[0.18em] text-[#101c2d]">NuurPath International</p>
-        <p className="mt-1 text-sm text-[#69717e]">
-          Clear travel support, direct follow-up, and practical next steps.
-        </p>
+const CompactFooter = ({ brand }) => (
+  <footer className="border-t border-[#E4E8E5] bg-white">
+    <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm text-[#52626D] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="font-semibold text-[#0D1B24]">{brand.name}</span>
+        <span className="text-xs text-[#7A8791]">{brand.address}</span>
       </div>
-      <div className="flex flex-wrap gap-4 text-sm font-semibold text-[#101c2d]">
-        <a href={`tel:${getPhoneHref()}`} className="transition-colors hover:text-[#8a7240]">
+      <div className="flex flex-wrap items-center gap-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0D1B24]">
+        <a href={`tel:${getPhoneHref(brand.phones)}`} className="hover:text-[#0B5D3B]">
           Call
         </a>
-        <a href={buildWhatsAppUrl('Hello NuurPath team, I would like travel guidance and would like to continue on WhatsApp.')} target="_blank" rel="noreferrer" className="transition-colors hover:text-[#8a7240]">
+        <a
+          href={buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like travel assistance.')}
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-[#0B5D3B]"
+        >
           WhatsApp
         </a>
-        <Link to="/contact" className="transition-colors hover:text-[#8a7240]">
+        <Link to="/contact" className="hover:text-[#0B5D3B]">
           Contact
+        </Link>
+        <Link to="/privacy" className="hover:text-[#0B5D3B]">
+          Privacy
         </Link>
       </div>
     </div>
   </footer>
 );
 
-const FullFooter = () => (
-  <footer className="border-t border-[#e7dcc8] bg-[#f7f4ed] text-[#101c2d]">
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <section className="rounded-[2rem] border border-[#e5dece] bg-white px-6 py-10 shadow-[0_14px_40px_rgba(16,28,45,0.05)] sm:px-8 lg:px-10 lg:py-12">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_420px] lg:items-start">
-          <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#8a7240]">NuurPath</p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight text-[#101c2d] sm:text-[2.5rem]">
-              Clear travel support with calm human follow-up.
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-8 text-[#5f6774]">
-              Browse packages, send the first request on the website, and continue the next step directly with the NuurPath team.
-            </p>
+const FullFooter = ({ brand }) => {
+  const whatsappUrl = buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like to inquire about your travel services.');
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href={buildWhatsAppUrl('Hello NuurPath team, I would like travel guidance and would like to continue on WhatsApp.')}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-[#0B1C3E] px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
-              >
-                WhatsApp NuurPath
-              </a>
-              <Link
-                to="/contact"
-                className="rounded-full border border-[#d8cfbf] bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#101c2d] transition-colors hover:bg-[#faf8f3]"
-              >
-                Contact Page
-              </Link>
+  return (
+    <footer className="np-nuur-dark border-t border-[#153142] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_1fr_1fr_1.1fr]">
+          <div>
+            <div className="inline-flex rounded-lg bg-white px-3.5 py-2">
+              <img
+                src="/nuurpath-logo-clean.png"
+                alt={brand.shortName}
+                className="h-10 w-auto object-contain"
+                onError={(e) => {
+                  e.currentTarget.src = '/nuurpath-logo.png';
+                }}
+              />
             </div>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">
+              {brand.tagline}
+            </p>
+            <p className="mt-4 text-xs font-medium text-[#E9D9B3]">
+              {brand.officeHours}
+            </p>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-[#8a7240]">Contact</p>
-              <div className="mt-5 space-y-5 text-sm leading-7 text-[#5f6774]">
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Phone / WhatsApp</p>
-                  <p className="mt-1 font-semibold text-[#101c2d]">{CONFIG.CONTACT_PHONES}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Email</p>
-                  <a href={`mailto:${CONFIG.CONTACT_EMAIL}`} className="mt-1 block font-semibold text-[#101c2d] transition-colors hover:text-[#8a7240]">
-                    {CONFIG.CONTACT_EMAIL}
-                  </a>
-                </div>
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#8a7240]">Hours</p>
-                  <p className="mt-1">{CONFIG.OFFICE_HOURS}</p>
-                </div>
-              </div>
-            </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              Services
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+              {travelLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="transition-colors hover:text-[#E9D9B3]">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-[#8a7240]">Navigate</p>
-              <div className="mt-5 grid gap-3 text-sm font-semibold text-[#101c2d]">
-                {navigationLinks.map((link) => (
-                  <Link key={link.to} to={link.to} className="transition-colors hover:text-[#8a7240]">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              NuurPath
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+              {companyLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="transition-colors hover:text-[#E9D9B3]">
                     {link.label}
                   </Link>
-                ))}
-                {legalLinks.map((link) => (
-                  <Link key={link.to} to={link.to} className="transition-colors hover:text-[#8a7240]">
-                    {link.label}
-                  </Link>
-                ))}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              Visit & Connect
+            </p>
+            <div className="mt-4 space-y-3 text-sm leading-6 text-slate-200">
+              <p>{brand.address}</p>
+              <p className="font-medium text-white">{brand.phones}</p>
+              <a
+                href={`mailto:${brand.email}`}
+                className="block font-medium text-[#E9D9B3] transition-colors hover:text-white"
+              >
+                {brand.email}
+              </a>
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold uppercase tracking-[0.14em]">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#E9D9B3] transition-colors hover:text-white"
+                >
+                  WhatsApp ↗
+                </a>
+                {brand.instagramUrl ? (
+                  <a
+                    href={brand.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-slate-300 transition-colors hover:text-white"
+                  >
+                    Instagram ↗
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      <div className="mt-8 flex flex-col gap-3 text-xs uppercase tracking-[0.18em] text-[#7a725f] sm:flex-row sm:items-center sm:justify-between">
-        <p>(c) {new Date().getFullYear()} NuurPath International Ltd.</p>
-        <p>Human follow-up. No online payment on the website.</p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <div className="flex flex-wrap gap-5">
+            <Link to="/terms" className="hover:text-white">Terms</Link>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/newsletter/preferences" className="hover:text-white">Email Preferences</Link>
+          </div>
+        </div>
       </div>
-    </div>
-  </footer>
-);
+    </footer>
+  );
+};
 
 const Footer = ({ variant = 'full' }) => {
+  const { siteConfig } = usePublicContent();
+  const brand = siteConfig?.brand || {};
+
   if (variant === 'compact') {
-    return <CompactFooter />;
+    return <CompactFooter brand={brand} />;
   }
 
-  return <FullFooter />;
+  return <FullFooter brand={brand} />;
 };
 
 export default Footer;

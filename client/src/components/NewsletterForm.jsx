@@ -47,41 +47,34 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
 
   if (isPanelVariant) {
     return (
-      <form onSubmit={handleSubscribe} className="space-y-4">
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-[#101c2d]">Full name</span>
+      <form onSubmit={handleSubscribe} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <input
             type="text"
             required
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Your full name"
-            className="w-full rounded-2xl border border-[#d8cfbf] bg-white px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d]"
+            placeholder="Full name"
+            className="w-full rounded-md border border-[#D3D9D5] bg-white px-3.5 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
           />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-[#101c2d]">Email address</span>
           <input
             type="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
-            className="w-full rounded-2xl border border-[#d8cfbf] bg-white px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d]"
+            placeholder="Email address"
+            className="w-full rounded-md border border-[#D3D9D5] bg-white px-3.5 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
           />
-        </label>
+        </div>
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="w-full rounded-full bg-[#101c2d] px-5 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full rounded-md bg-[#0B5D3B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#094a2f] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {status === 'loading' ? 'Joining...' : 'Join Newsletter'}
+          {status === 'loading' ? 'Subscribing...' : 'Subscribe for Updates'}
         </button>
-        <p className="text-xs leading-6 text-[#7a828f]">
-          Simple updates only. Your name helps us keep future greetings personal and professional.
-        </p>
         {message && (
-          <p className={`text-sm ${status === 'success' ? 'text-green-700' : 'text-red-600'}`}>
+          <p className={`rounded-md px-3 py-1.5 text-xs font-medium ${status === 'success' ? 'bg-emerald-50 text-[#0B5D3B]' : 'bg-red-50 text-red-700'}`}>
             {message}
           </p>
         )}
@@ -99,7 +92,7 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Your name"
-            className="w-full rounded-2xl border border-[#ddd3bf] bg-white px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d]"
+            className="w-full rounded-2xl border border-[#ddd3bf] bg-white px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422]"
           />
           <input
             type="email"
@@ -107,14 +100,14 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="Email address"
-            className="w-full rounded-2xl border border-[#ddd3bf] bg-white px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d]"
+            className="w-full rounded-2xl border border-[#ddd3bf] bg-white px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+            className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {status === 'loading' ? 'Joining...' : 'Join Newsletter'}
           </button>
@@ -139,7 +132,7 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder="Your name"
-        className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white outline-none transition-colors placeholder:text-gray-400 focus:border-[#D4AF37]"
+        className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white outline-none transition-colors placeholder:text-gray-400 focus:border-[#C49A3D]"
       />
       <div className="flex">
         <input
@@ -148,12 +141,12 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Email address"
-          className="w-full rounded-l-xl border border-white/10 bg-white/5 p-3 text-xs text-white outline-none transition-colors focus:border-[#D4AF37]"
+          className="w-full rounded-l-xl border border-white/10 bg-white/5 p-3 text-xs text-white outline-none transition-colors focus:border-[#C49A3D]"
         />
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="rounded-r-xl bg-[#D4AF37] px-4 text-[10px] font-bold uppercase text-[#0B1C3E] transition-colors hover:bg-white disabled:opacity-70"
+          className="rounded-r-xl bg-[#C49A3D] px-4 text-[10px] font-bold uppercase text-[#081B26] transition-colors hover:bg-white disabled:opacity-70"
         >
           {status === 'loading' ? '...' : 'Join'}
         </button>

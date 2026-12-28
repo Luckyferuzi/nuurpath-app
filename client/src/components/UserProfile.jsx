@@ -82,58 +82,61 @@ const UserProfile = () => {
     }
 
     return (
-        <div className="container mx-auto p-6 max-w-2xl">
-            <h2 className="text-3xl font-bold text-[#0B1C3E] mb-8">My Profile</h2>
-            <div className="bg-white p-8 rounded-xl shadow-md border border-gray-200">
-                {message && <div className="bg-green-100 text-green-700 p-3 rounded mb-4">{message}</div>}
-                {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4">{error}</div>}
+        <div className="min-h-[calc(100vh-80px)] bg-[#F7F8F6] py-10 px-4">
+        <div className="mx-auto max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7422] mb-1">Traveler Account</p>
+            <h2 className="font-display text-3xl font-semibold text-[#081B26] mb-6">My Profile</h2>
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-[#E4E8E5]">
+                {message && <div className="bg-emerald-50 border border-emerald-200 text-[#0B5D3B] p-3 rounded-lg text-sm mb-4">{message}</div>}
+                {error && <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm mb-4">{error}</div>}
                 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Name</label>
-                        <input type="text" name="name" value={profile.name || ''} onChange={handleChange} className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Name</label>
+                        <input type="text" name="name" value={profile.name || ''} onChange={handleChange} className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]" />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
-                        <input type="email" name="email" value={profile.email || ''} disabled className="w-full p-2 border border-gray-300 rounded bg-gray-100 cursor-not-allowed" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Email</label>
+                        <input type="email" name="email" value={profile.email || ''} disabled className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm bg-[#F7F8F6] text-[#4A5A53] cursor-not-allowed" />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Bio</label>
-                        <textarea name="bio" value={profile.bio || ''} onChange={handleChange} rows="4" placeholder="Tell us a little about yourself" className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"></textarea>
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Bio</label>
+                        <textarea name="bio" value={profile.bio || ''} onChange={handleChange} rows="4" placeholder="Tell us a little about yourself" className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]"></textarea>
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Contact Info (Phone, etc.)</label>
-                        <input type="text" name="contactInfo" value={profile.contactInfo || ''} onChange={handleChange} placeholder="e.g., +1 123 456 7890" className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Contact Info (Phone, etc.)</label>
+                        <input type="text" name="contactInfo" value={profile.contactInfo || ''} onChange={handleChange} placeholder="e.g., +255 767 770 939" className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]" />
                     </div>
                     <div>
-                        <button type="submit" disabled={saving} className="w-full bg-[#0B1C3E] text-white py-3 rounded-lg font-bold hover:bg-[#1a2f55] transition-colors disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+                        <button type="submit" disabled={saving} className="w-full bg-[#081B26] text-white py-3 rounded-full text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#0D2B3E] transition-colors disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
                     </div>
                 </form>
             </div>
 
-            <div className="bg-white p-8 rounded-xl shadow-md border border-gray-200 mt-8">
-                <h3 className="text-xl font-bold text-[#0B1C3E] mb-4">Change Password</h3>
-                {passwordStatus.success && <div className="bg-green-100 text-green-700 p-3 rounded mb-4">{passwordStatus.success}</div>}
-                {passwordStatus.error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4">{passwordStatus.error}</div>}
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-[#E4E8E5] mt-6">
+                <h3 className="font-display text-2xl font-semibold text-[#081B26] mb-4">Change Password</h3>
+                {passwordStatus.success && <div className="bg-emerald-50 border border-emerald-200 text-[#0B5D3B] p-3 rounded-lg text-sm mb-4">{passwordStatus.success}</div>}
+                {passwordStatus.error && <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm mb-4">{passwordStatus.error}</div>}
                 
-                <form onSubmit={handlePasswordSubmit} className="space-y-6">
+                <form onSubmit={handlePasswordSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Current Password</label>
-                        <input type="password" name="currentPassword" value={passwordData.currentPassword} onChange={handlePasswordChange} className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Current Password</label>
+                        <input type="password" name="currentPassword" value={passwordData.currentPassword} onChange={handlePasswordChange} className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]" />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">New Password</label>
-                        <input type="password" name="newPassword" value={passwordData.newPassword} onChange={handlePasswordChange} className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">New Password</label>
+                        <input type="password" name="newPassword" value={passwordData.newPassword} onChange={handlePasswordChange} className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]" />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Confirm New Password</label>
-                        <input type="password" name="confirmPassword" value={passwordData.confirmPassword} onChange={handlePasswordChange} className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]" />
+                        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#081B26] mb-1.5">Confirm New Password</label>
+                        <input type="password" name="confirmPassword" value={passwordData.confirmPassword} onChange={handlePasswordChange} className="w-full p-2.5 border border-[#E4E8E5] rounded-xl text-sm focus:outline-none focus:border-[#081B26]" />
                     </div>
                     <div>
-                        <button type="submit" disabled={passwordStatus.loading} className="w-full bg-[#D4AF37] text-[#0B1C3E] py-3 rounded-lg font-bold hover:bg-[#b5952f] transition-colors disabled:opacity-50">{passwordStatus.loading ? 'Updating...' : 'Update Password'}</button>
+                        <button type="submit" disabled={passwordStatus.loading} className="w-full bg-[#C49A3D] text-[#081B26] py-3 rounded-full text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#d6ad50] transition-colors disabled:opacity-50">{passwordStatus.loading ? 'Updating...' : 'Update Password'}</button>
                     </div>
                 </form>
             </div>
+        </div>
         </div>
     );
 };

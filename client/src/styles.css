@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --np-midnight: #081B26;
+  --np-midnight-soft: #0F2B3C;
+  --np-blue: #0B5694;
+  --np-emerald: #0B5D3B;
+  --np-gold: #C49A3D;
+  --np-gold-deep: #9A7422;
+  --np-gold-soft: #E9D9B3;
+  --np-surface: #FFFFFF;
+  --np-stone: #F7F8F6;
+  --np-border: #E4E8E5;
+  --np-ink: #0D1B24;
+  --np-muted: #52626D;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #FFFFFF;
+  color: var(--np-ink);
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* NuurPath midnight surface with subtle royal-blue and emerald crescent glow */
+.np-nuur-dark {
+  background-color: #081B26;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(11, 86, 148, 0.24), transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(11, 93, 59, 0.22), transparent 48%);
+}
+
+/* NuurPath bright sunlit horizon backdrop for public editorial hero */
+.np-horizon-bg {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 84% 16%, rgba(11, 86, 148, 0.06), transparent 42%),
+    radial-gradient(circle at 14% 88%, rgba(11, 93, 59, 0.05), transparent 44%);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* React Datepicker width alignment */
+.react-datepicker-wrapper,
+.react-datepicker__input-container,
+.react-datepicker__input-container input {
+  width: 100%;
+}

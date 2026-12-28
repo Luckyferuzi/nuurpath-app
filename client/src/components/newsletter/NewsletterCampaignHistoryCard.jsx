@@ -23,14 +23,14 @@ const NewsletterCampaignHistoryCard = ({ campaign, onReuse }) => {
   const recentLogs = Array.isArray(campaign.deliveryLogs) ? campaign.deliveryLogs.slice(0, 3) : [];
 
   return (
-    <article className="rounded-[1.5rem] border border-[#ebe4d3] bg-white p-5 shadow-sm">
+    <article className="rounded-[1.5rem] border border-[#E4E8E5] bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">
+          <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">
             {campaign.lastSentAt ? `Sent ${formatAdminDate(campaign.lastSentAt, 'Recently')}` : `Updated ${formatAdminDate(campaign.updatedAt, 'Recently')}`}
           </div>
-          <h3 className="mt-2 text-xl font-black text-[#101c2d]">{campaign.internalName}</h3>
-          <p className="mt-2 text-sm font-semibold text-[#101c2d]">{campaign.subject}</p>
+          <h3 className="mt-2 text-xl font-black text-[#081B26]">{campaign.internalName}</h3>
+          <p className="mt-2 text-sm font-semibold text-[#081B26]">{campaign.subject}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <StaffInfoPill tone={getStatusTone(campaign.status)}>{campaign.status}</StaffInfoPill>
@@ -38,7 +38,7 @@ const NewsletterCampaignHistoryCard = ({ campaign, onReuse }) => {
         </div>
       </div>
 
-      <p className="mt-4 text-sm leading-6 text-[#67707e]">{helperLine}</p>
+      <p className="mt-4 text-sm leading-6 text-[#52626D]">{helperLine}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <StaffInfoPill tone="warm">{campaign.audienceLabel || campaign.audienceType?.replace(/_/g, ' ')}</StaffInfoPill>
@@ -46,37 +46,37 @@ const NewsletterCampaignHistoryCard = ({ campaign, onReuse }) => {
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+        <div className="rounded-2xl border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
           <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Audience</div>
-          <div className="mt-2 text-sm font-semibold text-[#101c2d]">{campaign.recipientCount || 0}</div>
+          <div className="mt-2 text-sm font-semibold text-[#081B26]">{campaign.recipientCount || 0}</div>
         </div>
-        <div className="rounded-2xl border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+        <div className="rounded-2xl border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
           <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Delivered</div>
-          <div className="mt-2 text-sm font-semibold text-[#101c2d]">{campaign.sentCount || 0}</div>
+          <div className="mt-2 text-sm font-semibold text-[#081B26]">{campaign.sentCount || 0}</div>
         </div>
-        <div className="rounded-2xl border border-[#ece4d2] bg-[#fbfaf7] px-4 py-3">
+        <div className="rounded-2xl border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
           <div className="text-xs font-black uppercase tracking-[0.18em] text-[#7a828f]">Issues</div>
-          <div className="mt-2 text-sm font-semibold text-[#101c2d]">{campaign.failedCount || 0}</div>
+          <div className="mt-2 text-sm font-semibold text-[#081B26]">{campaign.failedCount || 0}</div>
         </div>
       </div>
 
       {recentLogs.length > 0 ? (
-        <div className="mt-5 rounded-[1.35rem] border border-[#ece4d2] bg-[#fbfaf7] px-4 py-4">
-          <div className="text-xs font-black uppercase tracking-[0.18em] text-[#8a7443]">Recent Delivery Activity</div>
+        <div className="mt-5 rounded-[1.35rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-4">
+          <div className="text-xs font-black uppercase tracking-[0.18em] text-[#9A7422]">Recent Delivery Activity</div>
           <div className="mt-3 space-y-3">
             {recentLogs.map((log) => (
               <div key={log.id} className="rounded-2xl border border-white bg-white px-4 py-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-[#101c2d]">{log.name || log.email}</div>
-                    <div className="text-xs text-[#67707e]">{log.email}</div>
+                    <div className="text-sm font-semibold text-[#081B26]">{log.name || log.email}</div>
+                    <div className="text-xs text-[#52626D]">{log.email}</div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <StaffInfoPill tone={log.status === 'Sent' ? 'accent' : 'warm'}>{log.status}</StaffInfoPill>
                     <StaffInfoPill tone="neutral">{log.deliveryTypeLabel}</StaffInfoPill>
                   </div>
                 </div>
-                <div className="mt-2 text-xs text-[#67707e]">
+                <div className="mt-2 text-xs text-[#52626D]">
                   {log.sourceLabel}
                   {log.sentAt ? ` • ${formatAdminDate(log.sentAt, 'Recently')}` : ''}
                 </div>
@@ -97,7 +97,7 @@ const NewsletterCampaignHistoryCard = ({ campaign, onReuse }) => {
         <button
           type="button"
           onClick={onReuse}
-          className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+          className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
         >
           Use as New Draft
         </button>

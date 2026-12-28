@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import axios from '../lib/api';
+import { DEFAULT_SITE_CONFIG, mergeSiteConfig, setRuntimeWhatsAppNumber } from '../lib/siteConfig';
 
-const PUBLIC_CONTENT_CACHE_KEY = 'nuurpath.public-content.v3';
+const PUBLIC_CONTENT_CACHE_KEY = 'nuurpath.public-content.v4';
 const REFRESH_INTERVAL_MS = 45000;
 
 const PublicContentContext = createContext(null);
@@ -30,46 +31,42 @@ function canUseSessionStorage() {
 }
 
 function readPublicContentCache() {
+  const emptyState = {
+    packages: [],
+    mediaPosts: [],
+    services: [],
+    siteConfig: DEFAULT_SITE_CONFIG,
+    hasPackagesCache: false,
+    hasMediaPostsCache: false,
+    hasServicesCache: false,
+    lastPackagesSyncAt: null,
+    lastMediaPostsSyncAt: null,
+    lastServicesSyncAt: null,
+  };
+
   if (!canUseSessionStorage()) {
-    return {
-      packages: [],
-      mediaPosts: [],
-      services: [],
-      hasPackagesCache: false,
-      hasMediaPostsCache: false,
-      hasServicesCache: false,
-      lastPackagesSyncAt: null,
-      lastMediaPostsSyncAt: null,
-      lastServicesSyncAt: null,
-    };
+    return emptyState;
   }
 
   try {
     const rawValue = window.sessionStorage.getItem(PUBLIC_CONTENT_CACHE_KEY);
-
     if (!rawValue) {
-      return {
-        packages: [],
-        mediaPosts: [],
-        services: [],
-        hasPackagesCache: false,
-        hasMediaPostsCache: false,
-        hasServicesCache: false,
-        lastPackagesSyncAt: null,
-        lastMediaPostsSyncAt: null,
-        lastServicesSyncAt: null,
-      };
+      return emptyState;
     }
 
     const parsedValue = JSON.parse(rawValue);
     const packages = Array.isArray(parsedValue?.packages) ? parsedValue.packages : [];
     const mediaPosts = Array.isArray(parsedValue?.mediaPosts) ? parsedValue.mediaPosts : [];
     const services = Array.isArray(parsedValue?.services) ? parsedValue.services : [];
+    const siteConfig = parsedValue?.siteConfig ? mergeSiteConfig(parsedValue.siteConfig) : DEFAULT_SITE_CONFIG;
+
+    setRuntimeWhatsAppNumber(siteConfig.brand?.whatsappNumber);
 
     return {
       packages,
       mediaPosts,
       services,
+      siteConfig,
       hasPackagesCache: Array.isArray(parsedValue?.packages),
       hasMediaPostsCache: Array.isArray(parsedValue?.mediaPosts),
       hasServicesCache: Array.isArray(parsedValue?.services),
@@ -79,18 +76,7 @@ function readPublicContentCache() {
     };
   } catch (error) {
     console.warn('Unable to read public content cache:', error);
-
-    return {
-      packages: [],
-      mediaPosts: [],
-      services: [],
-      hasPackagesCache: false,
-      hasMediaPostsCache: false,
-      hasServicesCache: false,
-      lastPackagesSyncAt: null,
-      lastMediaPostsSyncAt: null,
-      lastServicesSyncAt: null,
-    };
+    return emptyState;
   }
 }
 
@@ -107,38 +93,20 @@ function writePublicContentCache(payload) {
 }
 
 function normalizePackagesResponse(data) {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (Array.isArray(data?.packages)) {
-    return data.packages;
-  }
-
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.packages)) return data.packages;
   return [];
 }
 
 function normalizeServicesResponse(data) {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (Array.isArray(data?.services)) {
-    return data.services;
-  }
-
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.services)) return data.services;
   return [];
 }
 
 function normalizeMediaPostsResponse(data) {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (Array.isArray(data?.mediaPosts)) {
-    return data.mediaPosts;
-  }
-
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.mediaPosts)) return data.mediaPosts;
   return [];
 }
 
@@ -147,6 +115,7 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
   const [packages, setPackages] = useState(initialCacheRef.current.packages);
   const [mediaPosts, setMediaPosts] = useState(initialCacheRef.current.mediaPosts);
   const [services, setServices] = useState(initialCacheRef.current.services);
+  const [siteConfig, setSiteConfig] = useState(initialCacheRef.current.siteConfig);
   const [hasPackagesCache, setHasPackagesCache] = useState(initialCacheRef.current.hasPackagesCache);
   const [hasMediaPostsCache, setHasMediaPostsCache] = useState(initialCacheRef.current.hasMediaPostsCache);
   const [hasServicesCache, setHasServicesCache] = useState(initialCacheRef.current.hasServicesCache);
@@ -165,34 +134,27 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
   const packagesRef = useRef(packages);
   const mediaPostsRef = useRef(mediaPosts);
   const servicesRef = useRef(services);
+  const siteConfigRef = useRef(siteConfig);
 
-  useEffect(() => {
-    packagesRef.current = packages;
-  }, [packages]);
-
-  useEffect(() => {
-    mediaPostsRef.current = mediaPosts;
-  }, [mediaPosts]);
-
-  useEffect(() => {
-    servicesRef.current = services;
-  }, [services]);
+  useEffect(() => { packagesRef.current = packages; }, [packages]);
+  useEffect(() => { mediaPostsRef.current = mediaPosts; }, [mediaPosts]);
+  useEffect(() => { servicesRef.current = services; }, [services]);
+  useEffect(() => { siteConfigRef.current = siteConfig; }, [siteConfig]);
 
   useEffect(() => {
     writePublicContentCache({
       packages,
       mediaPosts,
       services,
+      siteConfig,
       lastPackagesSyncAt,
       lastMediaPostsSyncAt,
       lastServicesSyncAt,
     });
-  }, [packages, mediaPosts, services, lastPackagesSyncAt, lastMediaPostsSyncAt, lastServicesSyncAt]);
+  }, [packages, mediaPosts, services, siteConfig, lastPackagesSyncAt, lastMediaPostsSyncAt, lastServicesSyncAt]);
 
   const refreshPackages = useCallback(async () => {
-    const canRenderCachedPackages = hasPackagesCache;
-
-    if (canRenderCachedPackages) {
+    if (hasPackagesCache) {
       setPackagesRefreshing(true);
     } else {
       setPackagesLoading(true);
@@ -217,9 +179,7 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
   }, [hasPackagesCache]);
 
   const refreshMediaPosts = useCallback(async () => {
-    const canRenderCachedMediaPosts = hasMediaPostsCache;
-
-    if (canRenderCachedMediaPosts) {
+    if (hasMediaPostsCache) {
       setMediaPostsRefreshing(true);
     } else {
       setMediaPostsLoading(true);
@@ -244,9 +204,7 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
   }, [hasMediaPostsCache]);
 
   const refreshServices = useCallback(async () => {
-    const canRenderCachedServices = hasServicesCache;
-
-    if (canRenderCachedServices) {
+    if (hasServicesCache) {
       setServicesRefreshing(true);
     } else {
       setServicesLoading(true);
@@ -270,9 +228,26 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
     }
   }, [hasServicesCache]);
 
+  const refreshSiteConfig = useCallback(async () => {
+    try {
+      const response = await axios.get('/content/site-config');
+      const merged = mergeSiteConfig(response.data);
+      setSiteConfig(merged);
+      setRuntimeWhatsAppNumber(merged.brand?.whatsappNumber);
+      return merged;
+    } catch (error) {
+      return siteConfigRef.current;
+    }
+  }, []);
+
   const refreshAllPublicContent = useCallback(async () => {
-    await Promise.allSettled([refreshPackages(), refreshMediaPosts(), refreshServices()]);
-  }, [refreshPackages, refreshMediaPosts, refreshServices]);
+    await Promise.allSettled([
+      refreshPackages(),
+      refreshMediaPosts(),
+      refreshServices(),
+      refreshSiteConfig(),
+    ]);
+  }, [refreshPackages, refreshMediaPosts, refreshServices, refreshSiteConfig]);
 
   useEffect(() => {
     if (!enabled) {
@@ -313,6 +288,7 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
     featuredPackages,
     mediaPosts,
     services,
+    siteConfig,
     packagesLoading,
     mediaPostsLoading,
     servicesLoading,
@@ -328,12 +304,14 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
     refreshPackages,
     refreshMediaPosts,
     refreshServices,
+    refreshSiteConfig,
     refreshAllPublicContent,
   }), [
     packages,
     featuredPackages,
     mediaPosts,
     services,
+    siteConfig,
     packagesLoading,
     mediaPostsLoading,
     servicesLoading,
@@ -349,6 +327,7 @@ export const PublicContentProvider = ({ children, enabled = true }) => {
     refreshPackages,
     refreshMediaPosts,
     refreshServices,
+    refreshSiteConfig,
     refreshAllPublicContent,
   ]);
 

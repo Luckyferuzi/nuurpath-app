@@ -107,9 +107,9 @@ const AdminSetup = () => {
     return (
         <div className="min-h-[calc(100vh-81px)] bg-[linear-gradient(160deg,_#f7f1e2_0%,_#f0ebdf_32%,_#e8e1d1_100%)] px-4 py-10 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-5xl">
-                <section className="overflow-hidden rounded-[2rem] border border-[#d9cfb8] bg-white shadow-[0_24px_80px_rgba(16,28,45,0.10)] lg:grid lg:grid-cols-[0.95fr_1.05fr]">
-                    <div className="bg-[#101c2d] p-8 text-white sm:p-10">
-                        <p className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs font-black uppercase tracking-[0.35em] text-[#d8c79a]">
+                <section className="overflow-hidden rounded-[2rem] border border-[#DCE2DE] bg-white shadow-[0_24px_80px_rgba(16,28,45,0.10)] lg:grid lg:grid-cols-[0.95fr_1.05fr]">
+                    <div className="bg-[#081B26] p-8 text-white sm:p-10">
+                        <p className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs font-black uppercase tracking-[0.35em] text-[#C49A3D]">
                             One-Time Setup
                         </p>
                         <h2 className="text-4xl font-black uppercase tracking-[0.08em] text-white sm:text-5xl">
@@ -119,7 +119,7 @@ const AdminSetup = () => {
                             This route is intentionally separate from the public customer interface. It works only before the first admin exists, then closes permanently.
                         </p>
                         <div className="mt-10 space-y-4 rounded-[1.75rem] border border-white/10 bg-white/5 p-6">
-                            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#d8c79a]">Important</p>
+                            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#C49A3D]">Important</p>
                             <ul className="space-y-3 text-sm leading-6 text-white/75">
                                 <li>Create an email and password that you want to keep as your admin login.</li>
                                 <li>This page requires the server-side `ADMIN_SETUP_TOKEN` for protection.</li>
@@ -130,8 +130,8 @@ const AdminSetup = () => {
 
                     <div className="p-8 sm:p-10">
                         <div className="mb-8">
-                            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#7f6a3d]">Bootstrap Admin</p>
-                            <h3 className="mt-3 text-3xl font-black text-[#101c2d]">First administrator registration</h3>
+                            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#9A7422]">Bootstrap Admin</p>
+                            <h3 className="mt-3 text-3xl font-black text-[#081B26]">First administrator registration</h3>
                         </div>
 
                         {error && (
@@ -141,20 +141,20 @@ const AdminSetup = () => {
                         )}
 
                         {status.loading && (
-                            <div className="rounded-3xl border border-[#e8e0cf] bg-[#fcfbf8] px-5 py-6 text-sm text-[#5d6471]">
+                            <div className="rounded-3xl border border-[#E4E8E5] bg-[#F7F8F6] px-5 py-6 text-sm text-[#5d6471]">
                                 Checking whether first-time admin setup is still available...
                             </div>
                         )}
 
                         {showAdminExists && (
-                            <div className="rounded-3xl border border-[#d9cfb8] bg-[#fcfbf8] p-6">
-                                <h4 className="text-lg font-black text-[#101c2d]">Setup already completed</h4>
+                            <div className="rounded-3xl border border-[#DCE2DE] bg-[#F7F8F6] p-6">
+                                <h4 className="text-lg font-black text-[#081B26]">Setup already completed</h4>
                                 <p className="mt-3 text-sm leading-6 text-[#5d6471]">
                                     An admin account already exists for this deployment, so first-time setup has been permanently closed.
                                 </p>
                                 <Link
                                     to="/staff/login"
-                                    className="mt-5 inline-flex rounded-full bg-[#101c2d] px-5 py-2.5 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b]"
+                                    className="mt-5 inline-flex rounded-full bg-[#081B26] px-5 py-2.5 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E]"
                                 >
                                     Go To Staff Login
                                 </Link>
@@ -173,30 +173,30 @@ const AdminSetup = () => {
                         {showSetupForm && (
                             <form onSubmit={onSubmit} className="space-y-5">
                                 <div>
-                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Full Name</label>
+                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Full Name</label>
                                     <input
                                         type="text"
                                         name="name"
                                         value={formData.name}
                                         onChange={onChange}
                                         required
-                                        className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                        className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                                     />
                                 </div>
                                 <div>
-                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Email</label>
+                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Email</label>
                                     <input
                                         type="email"
                                         name="email"
                                         value={formData.email}
                                         onChange={onChange}
                                         required
-                                        className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                        className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                                     />
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <div>
-                                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Password</label>
+                                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Password</label>
                                         <input
                                             type="password"
                                             name="password"
@@ -204,11 +204,11 @@ const AdminSetup = () => {
                                             onChange={onChange}
                                             required
                                             minLength="6"
-                                            className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                            className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                                         />
                                     </div>
                                     <div>
-                                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Confirm Password</label>
+                                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Confirm Password</label>
                                         <input
                                             type="password"
                                             name="confirmPassword"
@@ -216,19 +216,19 @@ const AdminSetup = () => {
                                             onChange={onChange}
                                             required
                                             minLength="6"
-                                            className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                            className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#101c2d]">Admin Setup Token</label>
+                                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Admin Setup Token</label>
                                     <input
                                         type="password"
                                         name="setupToken"
                                         value={formData.setupToken}
                                         onChange={onChange}
                                         required
-                                        className="w-full rounded-2xl border border-[#d9d3c6] bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                                        className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                                     />
                                 </div>
                                 <label className="flex items-center gap-3 text-sm text-[#495266]">
@@ -237,22 +237,22 @@ const AdminSetup = () => {
                                         name="rememberMe"
                                         checked={formData.rememberMe}
                                         onChange={onChange}
-                                        className="h-4 w-4 rounded border-[#bba97a] text-[#7f6a3d] focus:ring-[#7f6a3d]"
+                                        className="h-4 w-4 rounded border-[#bba97a] text-[#9A7422] focus:ring-[#9A7422]"
                                     />
                                     Keep this admin session signed in after setup
                                 </label>
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="inline-flex w-full items-center justify-center rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
-                                >
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="inline-flex w-full items-center justify-center rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
+                            >
                                     {loading ? 'Creating Admin...' : 'Create First Admin'}
                                 </button>
                             </form>
                         )}
 
                         <div className="mt-8 text-sm text-[#5d6471]">
-                            Already have a staff account? <Link to="/staff/login" className="font-semibold text-[#101c2d] underline decoration-[#d8c79a] underline-offset-4">Go to staff login</Link>.
+                            Already have a staff account? <Link to="/staff/login" className="font-semibold text-[#081B26] underline decoration-[#C49A3D] underline-offset-4">Go to staff login</Link>.
                         </div>
                     </div>
                 </section>

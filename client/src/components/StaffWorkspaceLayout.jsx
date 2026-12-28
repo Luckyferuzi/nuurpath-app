@@ -32,58 +32,46 @@ const StaffWorkspaceLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,_#f8f5ef_0%,_#f4f0e7_35%,_#f8f7f4_100%)]">
+    <div className="min-h-screen bg-[#F7F8F6] text-[#081B26]">
       {mobileMenuOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-[#101c2d]/45 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#081B26]/50 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close navigation"
         />
       )}
 
-      <div className="mx-auto flex min-h-screen max-w-[1560px] items-start">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] items-start">
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-[290px] max-w-[84vw] transform border-r border-[#1e2a3c] bg-[#101c2d] text-white shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:inset-y-auto lg:left-auto lg:h-screen lg:max-w-none lg:translate-x-0 lg:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 w-[264px] max-w-[84vw] transform border-r border-white/10 bg-[#081B26] text-white shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:inset-y-auto lg:left-auto lg:h-screen lg:max-w-none lg:translate-x-0 lg:shadow-none ${
             mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div className="flex h-full flex-col">
             <StaffNotificationInbox />
 
-            <nav className="flex-1 overflow-y-auto px-4 py-5">
+            <nav className="flex-1 overflow-y-auto px-3 py-4">
               {navigationSections.map((section) => (
-                <div key={section.id} className="mb-6">
-                  <div className="px-3 text-xs font-black uppercase tracking-[0.26em] text-white/45">
+                <div key={section.id} className="mb-5">
+                  <div className="px-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">
                     {section.label}
                   </div>
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-2 space-y-1">
                     {section.items.map((item) => {
-                      const isActive = isStaffWorkspaceItemActive(location.pathname, item.to);
+                      const isActive = isStaffWorkspaceItemActive(location.pathname, item.to, item.matchPaths);
 
                       return (
                         <Link
                           key={item.to}
                           to={item.to}
-                          className={`block rounded-[1.4rem] px-4 py-3 transition ${
+                          className={`block rounded-xl px-3.5 py-2.5 text-sm transition ${
                             isActive
-                              ? 'bg-[#d8c79a] text-[#101c2d] shadow-lg'
-                              : 'border border-transparent text-white/85 hover:border-white/10 hover:bg-white/6 hover:text-white'
+                              ? 'bg-[#C49A3D] font-semibold text-[#081B26] shadow-sm'
+                              : 'font-medium text-white/80 hover:bg-white/8 hover:text-white'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="text-sm font-bold">{item.label}</div>
-                            {isActive && (
-                              <span className="rounded-full bg-white/35 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#101c2d]">
-                                Here
-                              </span>
-                            )}
-                          </div>
-                          {isActive && (
-                            <div className="mt-1 text-xs leading-5 text-[#3a4658]">
-                              {item.description}
-                            </div>
-                          )}
+                          {item.label}
                         </Link>
                       );
                     })}
@@ -92,18 +80,18 @@ const StaffWorkspaceLayout = () => {
               ))}
             </nav>
 
-            <div className="border-t border-white/10 px-6 py-5">
-              <div className="flex gap-3">
+            <div className="border-t border-white/10 px-4 py-4">
+              <div className="flex gap-2">
                 <Link
                   to="/"
-                  className="flex-1 rounded-full border border-white/15 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="flex-1 rounded-full border border-white/20 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-white/10"
                 >
                   Public Site
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex-1 rounded-full bg-[#d8c79a] px-4 py-2 text-sm font-semibold text-[#101c2d] transition hover:bg-[#eadfb8]"
+                  className="flex-1 rounded-full bg-[#C49A3D] px-3 py-2 text-xs font-semibold text-[#081B26] transition hover:bg-[#d6ad50]"
                 >
                   Sign Out
                 </button>
@@ -113,13 +101,13 @@ const StaffWorkspaceLayout = () => {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 border-b border-[#e4ddcf] bg-white/90 backdrop-blur">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-              <div className="flex min-w-0 items-start gap-3">
+          <header className="sticky top-0 z-30 border-b border-[#E4E8E5] bg-white/95 backdrop-blur">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+              <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#d8cdb7] bg-[#fcfbf8] text-[#101c2d] lg:hidden"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] text-[#081B26] lg:hidden"
                   aria-label="Open navigation"
                 >
                   <svg
@@ -133,50 +121,31 @@ const StaffWorkspaceLayout = () => {
                   >
                     <path d="M4 7h16M4 12h16M4 17h16" />
                   </svg>
-                  <span className="sr-only">Open navigation</span>
                 </button>
                 <div className="min-w-0">
-                  <div className="text-xs font-black uppercase tracking-[0.24em] text-[#8a7443]">NuurPath Staff</div>
-                  <h2 className="truncate text-xl font-black text-[#101c2d] sm:text-2xl">{pageMeta.title}</h2>
-                  {activeSection && (
-                    <div className="mt-2 inline-flex rounded-full border border-[#e4ddcf] bg-[#fcfbf8] px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#7f6a3d]">
-                      {activeSection.label}
-                    </div>
-                  )}
-                  <p className="mt-1 hidden max-w-3xl text-sm leading-6 text-[#67707e] md:block">
-                    {pageMeta.description}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7422]">
+                      {activeSection?.label || 'Staff'}
+                    </span>
+                    <span className="text-[#CBD4CE]">/</span>
+                    <h2 className="truncate font-display text-xl font-semibold text-[#081B26] sm:text-2xl">
+                      {pageMeta.title}
+                    </h2>
+                  </div>
                 </div>
               </div>
-              <div className="hidden items-center gap-3 lg:flex">
-                <div className="rounded-full border border-[#e4ddcf] bg-[#fcfbf8] px-4 py-2 text-sm font-semibold text-[#4f5763]">
+              <div className="flex items-center gap-2.5">
+                <Link
+                  to="/admin/requests"
+                  className="hidden sm:inline-flex rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#081B26] transition hover:border-[#0B5694] hover:text-[#0B5694]"
+                >
+                  Requests Queue
+                </Link>
+                <div className="rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#4A5A53]">
                   {displayName}
                 </div>
               </div>
             </div>
-            {activeSection?.items?.length > 1 && (
-              <div className="border-t border-[#eee7d9] bg-[#f9f6ef]/80">
-                <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-                  {activeSection.items.map((item) => {
-                    const isActive = isStaffWorkspaceItemActive(location.pathname, item.to);
-
-                    return (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${
-                          isActive
-                            ? 'bg-[#101c2d] text-white'
-                            : 'border border-[#ddd3bf] bg-white text-[#4f5763] hover:border-[#bca77a] hover:text-[#101c2d]'
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </header>
 
           <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

@@ -33,39 +33,39 @@ const GlobalSupport = () => (
       <div className="overflow-hidden rounded-[1.85rem] border border-[#e6dece] bg-white shadow-[0_16px_40px_rgba(16,28,45,0.06)]">
         <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_420px]">
           <div className="px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#8a7240]">Need Help?</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#101c2d] sm:text-4xl">
+            <p className="text-xs font-black uppercase tracking-[0.28em] text-[#9A7422]">Need Help?</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#081B26] sm:text-4xl">
               Reach NuurPath in the way that suits the next step.
             </h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[#5f6774]">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#52626D]">
               The website helps customers complete the first important step clearly. When direct support is needed, NuurPath continues with practical human follow-up.
             </p>
 
             <div className="mt-8 grid gap-4">
               {supportActions.map((action) => (
-                <article key={action.title} className="rounded-[1.35rem] border border-[#ece4d6] bg-[#fcfbf8] p-5">
-                  <h3 className="text-lg font-black text-[#101c2d]">{action.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[#5f6774]">{action.description}</p>
+                <article key={action.title} className="rounded-[1.35rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5">
+                  <h3 className="text-lg font-black text-[#081B26]">{action.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[#52626D]">{action.description}</p>
                   {action.external ? (
                     <a
                       href={action.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-4 inline-flex rounded-full bg-[#0B1C3E] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
+                      className="mt-4 inline-flex rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0B5694]"
                     >
                       {action.label}
                     </a>
                   ) : action.href.startsWith('tel:') ? (
                     <a
                       href={action.href}
-                      className="mt-4 inline-flex rounded-full bg-[#0B1C3E] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
+                      className="mt-4 inline-flex rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0B5694]"
                     >
                       {action.label}
                     </a>
                   ) : (
                     <Link
                       to={action.href}
-                      className="mt-4 inline-flex rounded-full bg-[#0B1C3E] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1a2f55]"
+                      className="mt-4 inline-flex rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0B5694]"
                     >
                       {action.label}
                     </Link>
@@ -75,8 +75,8 @@ const GlobalSupport = () => (
             </div>
           </div>
 
-          <aside className="bg-[#0B1C3E] px-6 py-8 text-white sm:px-8 sm:py-10">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#D4AF37]">Trust Notes</p>
+          <aside className="bg-[#081B26] px-6 py-8 text-white sm:px-8 sm:py-10">
+            <p className="text-xs font-black uppercase tracking-[0.24em] text-[#C49A3D]">Trust Notes</p>
             <div className="mt-5 space-y-5 text-sm leading-7 text-slate-200">
               <p>Requests are reviewed by the team before any final confirmation step is given.</p>
               <p>No online payment is collected on the website unless NuurPath clearly states otherwise.</p>
@@ -84,10 +84,10 @@ const GlobalSupport = () => (
             </div>
 
             <div className="mt-8 rounded-[1.35rem] border border-white/10 bg-white/6 p-5">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#D4AF37]">Office details</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#C49A3D]">Office details</p>
               <p className="mt-3 text-sm leading-7 text-slate-100">{CONFIG.ADDRESS}</p>
               <p className="mt-2 text-sm leading-7 text-slate-200">{CONFIG.CONTACT_PHONES}</p>
-              <a href={`mailto:${CONFIG.CONTACT_EMAIL}`} className="mt-2 block text-sm font-semibold text-white transition-colors hover:text-[#D4AF37]">
+              <a href={`mailto:${CONFIG.CONTACT_EMAIL}`} className="mt-2 block text-sm font-semibold text-white transition-colors hover:text-[#C49A3D]">
                 {CONFIG.CONTACT_EMAIL}
               </a>
             </div>

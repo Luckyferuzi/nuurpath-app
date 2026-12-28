@@ -252,14 +252,14 @@ const ManageServices = () => {
         <>
           <Link
             to="/admin/service-inquiries"
-            className="rounded-full border border-[#101c2d] px-5 py-3 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white"
+            className="rounded-full border border-[#081B26] px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
           >
             Open Service Requests
           </Link>
           <button
             type="button"
             onClick={openCreatePanel}
-            className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b]"
+            className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
           >
             {editingServiceId ? 'Start New Service' : 'Add Service'}
           </button>
@@ -300,45 +300,45 @@ const ManageServices = () => {
             description="Keep service writing, public order, and request follow-up in separate steps so the page stays cleaner."
           >
             <div className="grid gap-4 xl:grid-cols-3">
-              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#fbfaf7] p-5">
-                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">Writing</div>
-                <h3 className="mt-3 text-xl font-black text-[#101c2d]">Create or edit</h3>
-                <p className="mt-3 text-sm leading-6 text-[#5b6472]">
+              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#F7F8F6] p-5">
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">Writing</div>
+                <h3 className="mt-3 text-xl font-black text-[#081B26]">Create or edit</h3>
+                <p className="mt-3 text-sm leading-6 text-[#52626D]">
                   Refine title, description, and icon wording without mixing that work into catalog browsing.
                 </p>
                 <button
                   type="button"
                   onClick={openCreatePanel}
-                  className="mt-5 rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                  className="mt-5 rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                 >
                   Open Service Form
                 </button>
               </article>
 
-              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#fbfaf7] p-5">
-                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">Catalog</div>
-                <h3 className="mt-3 text-xl font-black text-[#101c2d]">Review public order</h3>
-                <p className="mt-3 text-sm leading-6 text-[#5b6472]">
+              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#F7F8F6] p-5">
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">Catalog</div>
+                <h3 className="mt-3 text-xl font-black text-[#081B26]">Review public order</h3>
+                <p className="mt-3 text-sm leading-6 text-[#52626D]">
                   Search the live catalog, then move services earlier or later only when business priorities change.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActivePanel('catalog')}
-                  className="mt-5 rounded-full border border-[#101c2d] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white"
+                  className="mt-5 rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
                 >
                   Open Catalog
                 </button>
               </article>
 
-              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#fbfaf7] p-5">
-                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#8a7443]">Follow-up</div>
-                <h3 className="mt-3 text-xl font-black text-[#101c2d]">Related requests</h3>
-                <p className="mt-3 text-sm leading-6 text-[#5b6472]">
+              <article className="rounded-[1.5rem] border border-[#ece4d2] bg-[#F7F8F6] p-5">
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">Follow-up</div>
+                <h3 className="mt-3 text-xl font-black text-[#081B26]">Related requests</h3>
+                <p className="mt-3 text-sm leading-6 text-[#52626D]">
                   Open the service request queue when customers need visa, passport, or document help linked to these services.
                 </p>
                 <Link
                   to="/admin/service-inquiries"
-                  className="mt-5 inline-flex rounded-full border border-[#101c2d] px-4 py-2 text-sm font-bold text-[#101c2d] transition hover:bg-[#101c2d] hover:text-white"
+                  className="mt-5 inline-flex rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white"
                 >
                   Open Requests
                 </Link>
@@ -365,7 +365,7 @@ const ManageServices = () => {
                 onChange={handleInputChange}
                 placeholder="Visa Assistance"
                 required
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               />
             </label>
             <label className="block">
@@ -376,7 +376,7 @@ const ManageServices = () => {
                 value={formData.icon}
                 onChange={handleInputChange}
                 placeholder="Passport, Plane, Shield"
-                className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               />
             </label>
             <label className="block lg:col-span-2">
@@ -387,7 +387,7 @@ const ManageServices = () => {
                 onChange={handleInputChange}
                 placeholder="Explain what help the customer will receive and why it matters."
                 required
-                className="h-32 w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                className="h-32 w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
               />
             </label>
 
@@ -395,7 +395,7 @@ const ManageServices = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-full bg-[#101c2d] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#16263b] disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-full bg-[#081B26] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {submitting ? 'Saving...' : editingServiceId ? 'Save Service Changes' : 'Create Service'}
               </button>
@@ -422,7 +422,7 @@ const ManageServices = () => {
             <button
               type="button"
               onClick={openCreatePanel}
-              className="rounded-full bg-[#101c2d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#16263b]"
+              className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
             >
               Add Service
             </button>
@@ -449,7 +449,7 @@ const ManageServices = () => {
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Search by service title, description, or icon..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#fcfbf8] px-4 py-3 text-sm text-[#101c2d] outline-none transition focus:border-[#7f6a3d] focus:bg-white"
+                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
                 />
               </label>
             </div>
@@ -472,13 +472,13 @@ const ManageServices = () => {
                   const isLast = serviceIndex === services.length - 1;
 
                   return (
-                    <article key={service.id} className="rounded-[1.5rem] border border-[#ebe4d3] bg-[#fcfbf8] p-5 shadow-sm">
+                    <article key={service.id} className="rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5 shadow-sm">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <div className="text-xs font-black uppercase tracking-[0.22em] text-[#8a7443]">
+                          <div className="text-xs font-black uppercase tracking-[0.22em] text-[#9A7422]">
                             Order #{serviceIndex + 1}
                           </div>
-                          <h3 className="mt-2 text-xl font-black text-[#101c2d]">{service.title}</h3>
+                          <h3 className="mt-2 text-xl font-black text-[#081B26]">{service.title}</h3>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${hasIcon(service) ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -487,7 +487,7 @@ const ManageServices = () => {
                         </div>
                       </div>
 
-                      <p className="mt-4 text-sm leading-6 text-[#5b6472]">
+                      <p className="mt-4 text-sm leading-6 text-[#52626D]">
                         {service.description}
                       </p>
 
@@ -495,7 +495,7 @@ const ManageServices = () => {
                         <button
                           type="button"
                           onClick={() => handleEdit(service)}
-                          className="rounded-full bg-[#101c2d] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16263b]"
+                          className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
                         >
                           Edit
                         </button>

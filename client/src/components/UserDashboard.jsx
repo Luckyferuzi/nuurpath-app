@@ -1,5 +1,3 @@
-//dev/null
-//U/sers/issatende/Projects/nuurpath-travels/client/src/components/UserDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
@@ -43,7 +41,7 @@ const UserDashboard = () => {
     const [showReviewModal, setShowReviewModal] = useState(false);
     const [reviewBooking, setReviewBooking] = useState(null);
     const [reviewData, setReviewData] = useState({ rating: 5, comment: '', images: null, videos: null, imagePreviews: [], videoPreviews: [] });
-    const COLORS = ['#006837', '#D4AF37', '#0B1C3E', '#28a745', '#dc3545'];
+    const COLORS = ['#0B5D3B', '#C49A3D', '#081B26', '#28a745', '#dc3545'];
 
     useEffect(() => {
         const tab = searchParams.get('tab');
@@ -261,13 +259,7 @@ const UserDashboard = () => {
         }
     };
 
-    const handleDeleteAccount = async () => {
-        if (!window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) return;
-
-        alert('Account deletion is not available from this screen.');
-    };
-
-    const handleOpenReview = (booking) => {
+        const handleOpenReview = (booking) => {
         setReviewBooking(booking);
         setReviewData({ 
             rating: 5, 
@@ -413,7 +405,7 @@ const UserDashboard = () => {
 
    if (authLoading || !user) return (
         <div className="flex justify-center items-center h-64">
-            <svg className="animate-spin h-10 w-10 text-[#0B1C3E]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-10 w-10 text-[#081B26]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -433,7 +425,7 @@ const UserDashboard = () => {
                             </div>
                         )}
                     </div>
-                    <label htmlFor="profile-upload" className="absolute bottom-0 right-0 bg-[#0B1C3E] text-white p-2 rounded-full cursor-pointer hover:bg-[#D4AF37] transition-colors shadow-md">
+                    <label htmlFor="profile-upload" className="absolute bottom-0 right-0 bg-[#081B26] text-white p-2 rounded-full cursor-pointer hover:bg-[#C49A3D] transition-colors shadow-md">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -442,7 +434,7 @@ const UserDashboard = () => {
                     </label>
                 </div>
                 <div>
-                    <h1 className="text-3xl font-bold text-[#0B1C3E] mb-1">Hello, {user.name}</h1>
+                    <h1 className="text-3xl font-bold text-[#081B26] mb-1">Hello, {user.name}</h1>
                     <p className="text-gray-500">Track your requests, follow status updates, and keep your saved packages in one place.</p>
                 </div>
             </div>
@@ -451,64 +443,64 @@ const UserDashboard = () => {
             <div className="flex border-b border-gray-200 mb-8">
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'bookings' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'bookings' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('bookings')}
                 >
                     My Requests
-                    {activeTab === 'bookings' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'bookings' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'consultations' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'consultations' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('consultations')}
                 >
                     Consultations
-                    {activeTab === 'consultations' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'consultations' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'flights' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'flights' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('flights')}
                 >
                     My Flight Requests
-                    {activeTab === 'flights' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'flights' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'wishlist' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'wishlist' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('wishlist')}
                 >
                     Wishlist
-                    {activeTab === 'wishlist' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'wishlist' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'notifications' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'notifications' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('notifications')}
                 >
                     Notifications
-                    {activeTab === 'notifications' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'notifications' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
                 <button
                     className={`pb-3 px-6 font-semibold text-sm transition-colors relative ${
-                        activeTab === 'settings' ? 'text-[#0B1C3E]' : 'text-gray-500 hover:text-[#0B1C3E]'
+                        activeTab === 'settings' ? 'text-[#081B26]' : 'text-gray-500 hover:text-[#081B26]'
                     }`}
                     onClick={() => setActiveTab('settings')}
                 >
                     Settings
-                    {activeTab === 'settings' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4AF37]"></span>}
+                    {activeTab === 'settings' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C49A3D]"></span>}
                 </button>
             </div>
 
             {/* Content */}
             {loadingData ? (
                 <div className="flex justify-center items-center py-20">
-                    <svg className="animate-spin h-10 w-10 text-[#0B1C3E]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-10 w-10 text-[#081B26]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -524,7 +516,7 @@ const UserDashboard = () => {
 
                     {spendingData.length > 0 && (
                         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
-                            <h3 className="text-lg font-bold text-[#0B1C3E] mb-4">Estimated Value by Package Type</h3>
+                            <h3 className="text-lg font-bold text-[#081B26] mb-4">Estimated Value by Package Type</h3>
                             <div className="h-64 w-full">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
@@ -561,7 +553,7 @@ const UserDashboard = () => {
                                    return (
                                    <div key={booking.id || booking._id} className="bg-white border border-gray-200 rounded-lg p-5 flex flex-col md:flex-row justify-between items-start md:items-center hover:shadow-md transition-shadow">
                                         <div>
-                                            <h3 className="font-bold text-lg text-[#0B1C3E]">{packageTitle}</h3>
+                                            <h3 className="font-bold text-lg text-[#081B26]">{packageTitle}</h3>
                                             <div className="text-sm text-gray-600 mt-1 space-y-1">
                                                 <p>📅 Preferred Travel Date: {booking.travelDate ? new Date(booking.travelDate).toLocaleDateString() : 'TBD'}</p>
                                                 <p>👥 Travelers: {booking.passengers}</p>
@@ -581,7 +573,7 @@ const UserDashboard = () => {
                                                 ) : (
                                                     <button
                                                         onClick={() => handleOpenReview(booking)}
-                                                        className="text-xs text-[#0B1C3E] hover:text-[#D4AF37] font-medium underline flex items-center gap-1"
+                                                        className="text-xs text-[#081B26] hover:text-[#C49A3D] font-medium underline flex items-center gap-1"
                                                     >
                                                         <span className="text-yellow-500">☆</span> Review Trip
                                                     </button>
@@ -593,7 +585,7 @@ const UserDashboard = () => {
                             ) : (
                                 <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                                     <p className="text-gray-500 mb-4">You have not sent a package request yet. Explore packages and send your first request when you are ready.</p>
-                                    <Link to="/packages" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#1a2f55] transition-colors">
+                                    <Link to="/packages" className="inline-block bg-[#081B26] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#0D2B3E] transition-colors">
                                         Explore Packages
                                     </Link>
                                 </div>
@@ -608,7 +600,7 @@ const UserDashboard = () => {
                                     <div key={consultation.id || consultation._id} className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <h3 className="font-bold text-[#0B1C3E]">Private Consultation Request</h3>
+                                                <h3 className="font-bold text-[#081B26]">Private Consultation Request</h3>
                                                 <p className="text-sm text-gray-600 mt-1">Requested for: {consultation.date} at {consultation.time}</p>
                                                 {consultation.description && (
                                                     <p className="text-sm text-gray-500 mt-2 italic">"{consultation.description}"</p>
@@ -625,7 +617,7 @@ const UserDashboard = () => {
                             ) : (
                                 <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                                     <p className="text-gray-500 mb-4">You have not requested a consultation yet.</p>
-                                    <Link to="/book-consultation" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#1a2f55] transition-colors">
+                                    <Link to="/book-consultation" className="inline-block bg-[#081B26] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#0D2B3E] transition-colors">
                                         Request Consultation
                                     </Link>
                                 </div>
@@ -644,7 +636,7 @@ const UserDashboard = () => {
                                     >
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <h3 className="font-bold text-[#0B1C3E]">{flight.from} ➝ {flight.to}</h3>
+                                                <h3 className="font-bold text-[#081B26]">{flight.from} ➝ {flight.to}</h3>
                                                 <div className="text-sm text-gray-600 mt-1 space-y-1">
                                                     <p>📅 Departure: {new Date(flight.departureDate).toLocaleDateString()}</p>
                                                     {flight.returnDate && <p>🔙 Return: {new Date(flight.returnDate).toLocaleDateString()}</p>}
@@ -675,7 +667,7 @@ const UserDashboard = () => {
                             ) : (
                                 <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                                     <p className="text-gray-500 mb-4">You have not requested a flight quote yet.</p>
-                                    <Link to="/book-flight" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#1a2f55] transition-colors">
+                                    <Link to="/book-flight" className="inline-block bg-[#081B26] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#0D2B3E] transition-colors">
                                         Request Flight Quote
                                     </Link>
                                 </div>
@@ -694,10 +686,10 @@ const UserDashboard = () => {
                                             </div>
                                         )}
                                         <div className="p-4">
-                                            <h3 className="font-bold text-[#0B1C3E] mb-2 truncate">{item.package.title}</h3>
+                                            <h3 className="font-bold text-[#081B26] mb-2 truncate">{item.package.title}</h3>
                                             <p className="text-sm text-gray-600 mb-4 line-clamp-2">{item.package.description}</p>
                                             <div className="flex justify-between items-center">
-                                                <Link to={`/packages/${item.packageId}`} className="text-sm font-bold text-[#0B1C3E] hover:text-[#D4AF37]">
+                                                <Link to={`/packages/${item.packageId}`} className="text-sm font-bold text-[#081B26] hover:text-[#C49A3D]">
                                                     View Package
                                                 </Link>
                                                 <button onClick={() => handleRemoveFromWishlist(item.packageId)} className="text-red-500 hover:text-red-700 text-sm">
@@ -710,7 +702,7 @@ const UserDashboard = () => {
                             ) : (
                                 <div className="col-span-full text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                                     <p className="text-gray-500 mb-4">You have not saved any packages yet.</p>
-                                    <Link to="/packages" className="inline-block bg-[#0B1C3E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#1a2f55] transition-colors">Explore Packages</Link>
+                                    <Link to="/packages" className="inline-block bg-[#081B26] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#0D2B3E] transition-colors">Explore Packages</Link>
                                 </div>
                             )}
                         </div>
@@ -720,7 +712,7 @@ const UserDashboard = () => {
                         <div className="space-y-4">
                             {notifications.length > 0 ? (
                                 notifications.map(notification => (
-                                    <div key={notification.id} className={`bg-white border rounded-lg p-4 transition-all ${notification.read ? 'border-gray-200' : 'border-l-4 border-l-[#D4AF37] border-gray-200 shadow-sm'}`}>
+                                    <div key={notification.id} className={`bg-white border rounded-lg p-4 transition-all ${notification.read ? 'border-gray-200' : 'border-l-4 border-l-[#C49A3D] border-gray-200 shadow-sm'}`}>
                                         <div className="flex justify-between items-start">
                                             <div>
                                                 <div className="flex items-center gap-2 mb-1">
@@ -751,7 +743,7 @@ const UserDashboard = () => {
                         <div className="max-w-2xl mx-auto space-y-8">
                             {/* Profile Information Form */}
                             <div className="bg-white border border-gray-200 rounded-lg p-6">
-                                <h3 className="text-xl font-bold text-[#0B1C3E] mb-4">Profile Information</h3>
+                                <h3 className="text-xl font-bold text-[#081B26] mb-4">Profile Information</h3>
                                 {profileMessage && (
                                     <div className={`p-3 mb-4 rounded text-sm ${profileMessage.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                         {profileMessage.text}
@@ -762,7 +754,7 @@ const UserDashboard = () => {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
                                         <input
                                             type="text"
-                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                             value={profileData.name}
                                             onChange={(e) => setProfileData({...profileData, name: e.target.value})}
                                         />
@@ -770,7 +762,7 @@ const UserDashboard = () => {
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
                                         <textarea
-                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E] h-24"
+                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26] h-24"
                                             value={profileData.bio}
                                             onChange={(e) => setProfileData({...profileData, bio: e.target.value})}
                                             placeholder="Tell us a bit about yourself..."
@@ -780,7 +772,7 @@ const UserDashboard = () => {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Contact Info</label>
                                         <input
                                             type="text"
-                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                             value={profileData.contactInfo}
                                             onChange={(e) => setProfileData({...profileData, contactInfo: e.target.value})}
                                             placeholder="Phone number or address"
@@ -788,7 +780,7 @@ const UserDashboard = () => {
                                     </div>
                                     <button
                                         type="submit"
-                                        className="w-full bg-[#0B1C3E] text-white py-2 rounded hover:bg-[#1a2f55] transition-colors font-medium"
+                                        className="w-full bg-[#081B26] text-white py-2 rounded hover:bg-[#0D2B3E] transition-colors font-medium"
                                     >
                                         Save Changes
                                     </button>
@@ -797,7 +789,7 @@ const UserDashboard = () => {
 
                             {/* Change Password Form */}
                             <div className="bg-white border border-gray-200 rounded-lg p-6">
-                                <h3 className="text-xl font-bold text-[#0B1C3E] mb-4">Change Password</h3>
+                                <h3 className="text-xl font-bold text-[#081B26] mb-4">Change Password</h3>
                             {passwordMessage && (
                                 <div className={`p-3 mb-4 rounded text-sm ${passwordMessage.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                     {passwordMessage.text}
@@ -809,7 +801,7 @@ const UserDashboard = () => {
                                     <input
                                         type="password"
                                         required
-                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                         value={passwordData.currentPassword}
                                         onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
                                     />
@@ -820,7 +812,7 @@ const UserDashboard = () => {
                                         type="password"
                                         required
                                         minLength="6"
-                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                         value={passwordData.newPassword}
                                         onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
                                     />
@@ -831,32 +823,21 @@ const UserDashboard = () => {
                                         type="password"
                                         required
                                         minLength="6"
-                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                        className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                         value={passwordData.confirmPassword}
                                         onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
                                     />
                                 </div>
                                 <button
                                     type="submit"
-                                    className="w-full bg-[#0B1C3E] text-white py-2 rounded hover:bg-[#1a2f55] transition-colors font-medium"
+                                    className="w-full bg-[#081B26] text-white py-2 rounded hover:bg-[#0D2B3E] transition-colors font-medium"
                                 >
                                     Update Password
                                 </button>
                             </form>
                             </div>
 
-                            {/* Delete Account Section */}
-                            <div className="bg-white border border-red-200 rounded-lg p-6">
-                                <h3 className="text-xl font-bold text-red-600 mb-4">Danger Zone</h3>
-                                <p className="text-gray-600 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
-                                <button
-                                    onClick={handleDeleteAccount}
-                                    className="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700 transition-colors font-medium"
-                                >
-                                    Delete Account
-                                </button>
                             </div>
-                        </div>
                     )}
                 </div>
             )}
@@ -871,7 +852,7 @@ const UserDashboard = () => {
             {showReviewModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
                     <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden p-6">
-                        <h3 className="text-xl font-bold text-[#0B1C3E] mb-4">Rate Your Trip</h3>
+                        <h3 className="text-xl font-bold text-[#081B26] mb-4">Rate Your Trip</h3>
                         <p className="text-sm text-gray-600 mb-4">How was your experience with <strong>{reviewBooking?.package?.title}</strong>?</p>
                         <form onSubmit={handleSubmitReview}>
                             <div className="mb-4">
@@ -879,7 +860,7 @@ const UserDashboard = () => {
                                 <select 
                                     value={reviewData.rating} 
                                     onChange={(e) => setReviewData({...reviewData, rating: parseInt(e.target.value)})}
-                                    className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E]"
+                                    className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26]"
                                 >
                                     <option value="5">5 - Excellent</option>
                                     <option value="4">4 - Very Good</option>
@@ -893,7 +874,7 @@ const UserDashboard = () => {
                                 <textarea 
                                     value={reviewData.comment}
                                     onChange={(e) => setReviewData({...reviewData, comment: e.target.value})}
-                                    className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#0B1C3E] h-24"
+                                    className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-[#081B26] h-24"
                                     required
                                 ></textarea>
                             </div>
@@ -904,7 +885,7 @@ const UserDashboard = () => {
                                     multiple 
                                     accept="image/*"
                                     onChange={handleReviewImageChange}
-                                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0B1C3E] hover:file:bg-blue-100"
+                                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#081B26] hover:file:bg-blue-100"
                                 />
                                 {reviewData.imagePreviews?.length > 0 && (
                                     <div className="flex flex-wrap gap-2 mt-3">
@@ -933,7 +914,7 @@ const UserDashboard = () => {
                                     multiple 
                                     accept="video/*"
                                     onChange={handleReviewVideoChange}
-                                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0B1C3E] hover:file:bg-blue-100"
+                                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#081B26] hover:file:bg-blue-100"
                                 />
                                 {reviewData.videoPreviews?.length > 0 && (
                                     <div className="flex flex-wrap gap-2 mt-3">
@@ -972,7 +953,7 @@ const UserDashboard = () => {
                                 <button 
                                     type="submit" 
                                     disabled={uploading}
-                                    className="px-4 py-2 bg-[#0B1C3E] text-white rounded hover:bg-[#1a2f55] disabled:opacity-50"
+                                    className="px-4 py-2 bg-[#081B26] text-white rounded hover:bg-[#0D2B3E] disabled:opacity-50"
                                 >
                                     {uploading ? 'Uploading...' : 'Submit Review'}
                                 </button>
