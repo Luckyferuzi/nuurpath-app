@@ -17,6 +17,7 @@ import {
 } from '../lib/servicePresentation.js';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
 import { PublicPageShell, PublicSectionHeading } from './PublicPageShell.jsx';
+import PackageMediaImage from './PackageMediaImage.jsx';
 import TravelEvidenceSection from './TravelEvidenceSection.jsx';
 import MemoriesGallery from './MemoriesGallery.jsx';
 import NewsletterForm from './NewsletterForm.jsx';
@@ -149,8 +150,8 @@ const Home = () => {
         {/* Hero Copy Overlay */}
         <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E9D9B3]">
-              <span className="h-2 w-2 rounded-full bg-[#0B5D3B] ring-2 ring-[#6EE7B7]/40" aria-hidden="true" />
+            <div className="flex items-start gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E9D9B3] sm:tracking-[0.22em]">
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0B5D3B] ring-2 ring-[#6EE7B7]/40" aria-hidden="true" />
               <span>{hero.eyebrow || 'Hajj & Umrah · Halal Travel · Flights · Visas'}</span>
             </div>
 
@@ -162,7 +163,7 @@ const Home = () => {
               {hero.subtitle || 'Umrah and Hajj programmes, halal holidays, worldwide air ticketing, and visa or passport assistance—arranged personally by our team.'}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to={hero.primaryCtaLink || '/packages'}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0B5D3B] px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#094c30]"
@@ -179,9 +180,10 @@ const Home = () => {
               </Link>
               <Link
                 to="/services/request"
-                className="px-3 py-2 text-sm font-medium text-[#E9D9B3] underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E9D9B3]/35 bg-white/6 px-5 py-3 text-sm font-medium text-[#E9D9B3] transition hover:bg-white/14"
               >
-                Visas & Passports →
+                <span>Visas &amp; Passports</span>
+                <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -268,7 +270,15 @@ const Home = () => {
             ))}
           </div>
         ) : showcasedPackages.length > 0 ? (
-          <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`mt-10 grid gap-8 ${
+              showcasedPackages.length === 1
+                ? 'max-w-xl grid-cols-1'
+                : showcasedPackages.length === 2
+                  ? 'grid-cols-1 md:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {showcasedPackages.map((pkg) => {
               const pkgId = getPackageId(pkg);
               const isPilgrimage = isPilgrimagePackage(pkg);
@@ -280,27 +290,28 @@ const Home = () => {
                   key={pkgId}
                   className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(8,27,38,0.10)]"
                 >
-                  <Link to={`/packages/${pkgId}`} className="relative block h-60 overflow-hidden bg-[#081B26]">
-                    <img
+                  <Link to={`/packages/${pkgId}`} className="block overflow-hidden">
+                    <PackageMediaImage
                       src={getPackageImage(pkg)}
+                      fallbackSrc={isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
                       alt={pkg.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                      loading="lazy"
+                      className="h-64 sm:h-72"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#081B26]/55 via-transparent to-transparent" aria-hidden="true" />
-                    <span
-                      className={`absolute bottom-3.5 left-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-white ${
-                        isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
-                      }`}
-                    >
-                      {getPackageTypeLabel(pkg.type)}
-                    </span>
                   </Link>
 
                   <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9A7422]">
-                      <span>{routeSummary || pkg.destination || 'Guided Route'}</span>
-                      {pkg.duration ? <span>{pkg.duration}</span> : null}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#9A7422]">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white ${
+                            isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
+                          }`}
+                        >
+                          {getPackageTypeLabel(pkg.type)}
+                        </span>
+                        <span className="truncate">{routeSummary || pkg.destination || 'Guided Route'}</span>
+                      </div>
+                      {pkg.duration ? <span className="shrink-0">{pkg.duration}</span> : null}
                     </div>
 
                     <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
@@ -356,8 +367,8 @@ const Home = () => {
 
       {/* 4. Travel Services & Visas Editorial Showcase (Borderless Split Layout) */}
       <PublicPageShell background="white" contentClassName="py-16 sm:py-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="overflow-hidden rounded-3xl bg-[#081B26] shadow-[0_18px_48px_rgba(8,27,38,0.12)]">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+          <div className="min-w-0 overflow-hidden rounded-3xl bg-[#081B26] shadow-[0_18px_48px_rgba(8,27,38,0.12)]">
             <img
               src="/hero-travel.jpg"
               alt="Halal holidays, international flights, and visa services"
@@ -366,12 +377,12 @@ const Home = () => {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#0B5694]">
               Beyond Packages
             </p>
             <h2 className="font-display mt-2 text-3xl font-semibold text-[#081B26] sm:text-4xl">
-              Flights, visas, passports & tailored holidays under one roof
+              Flights, visas, passports &amp; tailored holidays under one roof
             </h2>
             <p className="mt-3 text-base leading-7 text-[#52626D]">
               Whether you only need an airfare quote, Umrah or tourist visa processing, or passport guidance, our dedicated travel desk responds personally—without complicated portals.
@@ -390,20 +401,20 @@ const Home = () => {
                     <Link
                       key={service.id}
                       to={getServiceEntryPath(service)}
-                      className="group flex items-center justify-between gap-4 py-4 transition hover:pl-1.5"
+                      className="group flex flex-col gap-2 py-4 transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:pl-1.5"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2.5">
                           <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
                           <h3 className="text-sm font-semibold text-[#081B26] group-hover:text-[#0B5694]">
                             {service.title}
                           </h3>
                         </div>
-                        <p className="mt-1 truncate pl-4 text-xs text-[#52626D]">
+                        <p className="mt-1 line-clamp-2 pl-4 text-xs leading-5 text-[#52626D]">
                           {getServicePublicDescription(service)}
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs font-semibold text-[#0B5694]">
+                      <span className="shrink-0 pl-4 text-xs font-semibold text-[#0B5694] sm:pl-0">
                         {getServiceCtaLabel(service)} →
                       </span>
                     </Link>
@@ -415,15 +426,15 @@ const Home = () => {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 to="/book-flight"
-                className="rounded-full bg-[#0B5694] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#084476]"
+                className="inline-flex max-w-full items-center justify-center rounded-full bg-[#0B5694] px-6 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#084476]"
               >
                 Request Flight Quote ↗
               </Link>
               <Link
                 to="/services/request"
-                className="rounded-full bg-[#F7F8F6] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
+                className="inline-flex max-w-full items-center justify-center rounded-full bg-[#F7F8F6] px-6 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
               >
-                Visa & Passport Help →
+                Visa &amp; Passport Help →
               </Link>
             </div>
           </div>

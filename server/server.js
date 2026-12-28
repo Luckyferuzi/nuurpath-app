@@ -12,6 +12,7 @@ const softAuth = require('./middleware/softAuth');
 const errorHandler = require('./middleware/errorHandler');
 const requestId = require('./middleware/requestId');
 const logger = require('./utils/logger');
+const { bootstrapAdminFromEnv } = require('./utils/adminBootstrap');
 const { getVerifiedUserFromToken } = require('./middleware/auth');
 const {
     bookingDocumentUpload,
@@ -311,6 +312,11 @@ async function startServer() {
     try {
         await prisma.$connect();
         logger.info('database_connected');
+        try {
+            await bootstrapAdminFromEnv({ prisma, logger });
+        } catch (bootstrapError) {
+            logger.error('admin_bootstrap_failed', { error: bootstrapError });
+        }
     } catch (error) {
         logger.error('database_connection_failed', {
             code: error.code,

@@ -89,19 +89,19 @@ const StaffLogin = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-81px)] bg-[#F7F8F6] px-4 py-10 sm:px-6 lg:px-8">
-            <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-                <section className="np-nuur-dark rounded-3xl p-8 text-white shadow-xl sm:p-10">
+        <div className="min-h-[calc(100vh-70px)] bg-[#F7F8F6] px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+                <section className="order-2 np-nuur-dark rounded-3xl p-6 text-white shadow-xl sm:p-10 lg:order-1">
                     <p className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-[#C49A3D]">
                         Staff Access
                     </p>
-                    <h2 className="font-display max-w-xl text-4xl font-semibold leading-tight text-white sm:text-5xl">
+                    <h2 className="font-display max-w-xl text-3xl font-semibold leading-tight text-white sm:text-5xl">
                         NuurPath Operations Workspace
                     </h2>
-                    <p className="mt-6 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">
+                    <p className="mt-4 max-w-2xl text-base leading-7 text-white/72 sm:mt-6 sm:text-lg">
                         This portal is separate from the customer account area. Customers continue to use the standard account login and registration pages, while operations staff use this private workflow.
                     </p>
-                    <div className="mt-10 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2">
                         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
                             <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C49A3D]">Managers</h3>
                             <p className="mt-3 text-sm leading-6 text-white/72">
@@ -117,7 +117,7 @@ const StaffLogin = () => {
                     </div>
                 </section>
 
-                <section className="rounded-3xl border border-[#E4E8E5] bg-white p-8 shadow-sm sm:p-10">
+                <section className="order-1 rounded-3xl border border-[#E4E8E5] bg-white p-6 shadow-sm sm:p-10 lg:order-2">
                     <div className="mb-8">
                         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#9A7422]">Portal Login</p>
                         <h3 className="font-display mt-2 text-3xl font-semibold text-[#081B26]">Sign in to the staff workspace</h3>

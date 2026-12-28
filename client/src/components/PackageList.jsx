@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
+import PackageMediaImage from './PackageMediaImage.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
 import axios, { resolveBackendUrl } from '../lib/api';
@@ -40,46 +41,47 @@ const PackageCard = ({ pkg, wishlist, toggleWishlist }) => {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(8,27,38,0.10)]">
-      <Link to={`/packages/${packageId}`} className="relative block h-60 overflow-hidden bg-[#081B26]">
-        <img
+      <Link to={`/packages/${packageId}`} className="block overflow-hidden">
+        <PackageMediaImage
           src={imageUrl}
+          fallbackSrc={isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
           alt={pkg.title}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          loading="lazy"
-          decoding="async"
+          className="h-64 sm:h-72"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#081B26]/55 via-transparent to-transparent" aria-hidden="true" />
-        <span
-          className={`absolute bottom-3.5 left-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide text-white ${
-            isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
-          }`}
-        >
-          {typeLabel}
-        </span>
-        {pkg.isFeatured ? (
-          <span className="absolute left-4 top-3.5 rounded-full bg-[#C49A3D] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#081B26]">
-            Featured
-          </span>
-        ) : null}
-        <button
-          onClick={(event) => {
-            event.preventDefault();
-            toggleWishlist(packageId);
-          }}
-          className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-base shadow-sm transition-colors hover:bg-white"
-          title={isSaved ? 'Remove from saved packages' : 'Save package'}
-          type="button"
-        >
-          <span className={isSaved ? 'text-red-500' : 'text-[#52626D]'}>
-            {isSaved ? '\u2665' : '\u2661'}
-          </span>
-        </button>
       </Link>
 
       <div className="flex grow flex-col p-6">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#9A7422]">
-          <span className="truncate">{routeSummary || pkg.destination || 'Guided Route'}</span>
-          {pkg.duration ? <span className="shrink-0">{pkg.duration}</span> : null}
+        <div className="flex items-start justify-between gap-2 text-xs font-medium text-[#9A7422]">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white ${
+                isPilgrimage ? 'bg-[#0B5D3B]' : 'bg-[#0B5694]'
+              }`}
+            >
+              {typeLabel}
+            </span>
+            {pkg.isFeatured ? (
+              <span className="shrink-0 rounded-full bg-[#C49A3D] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#081B26]">
+                Featured
+              </span>
+            ) : null}
+            <span className="truncate">{routeSummary || pkg.destination || 'Guided Route'}</span>
+            {pkg.duration ? <span className="shrink-0 text-[#7A8791]">· {pkg.duration}</span> : null}
+          </div>
+
+          <button
+            onClick={(event) => {
+              event.preventDefault();
+              toggleWishlist(packageId);
+            }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E4E8E5] bg-[#F7F8F6] text-base transition-colors hover:bg-white"
+            title={isSaved ? 'Remove from saved packages' : 'Save package'}
+            type="button"
+          >
+            <span className={isSaved ? 'text-red-500' : 'text-[#52626D]'}>
+              {isSaved ? '\u2665' : '\u2661'}
+            </span>
+          </button>
         </div>
 
         <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
@@ -330,7 +332,15 @@ const PackageList = () => {
             ))}
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`mt-8 grid gap-7 ${
+              visiblePackages.length === 1
+                ? 'max-w-xl grid-cols-1'
+                : visiblePackages.length === 2
+                  ? 'grid-cols-1 md:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {visiblePackages.length > 0 ? (
               visiblePackages.map((pkg) => (
                 <PackageCard

@@ -86,8 +86,21 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error?.response?.status;
+    const config = error?.config;
+    const method = String(config?.method || 'get').toLowerCase();
+    const isIdempotentRead = method === 'get' || method === 'head';
+    const isTransientNetworkDrop = !error?.response && error?.code !== 'ERR_CANCELED';
+
+    if (config && isIdempotentRead && isTransientNetworkDrop) {
+      const retryCount = Number(config.__retryCount || 0);
+      if (retryCount < 2) {
+        config.__retryCount = retryCount + 1;
+        await new Promise((resolve) => setTimeout(resolve, 650 * config.__retryCount));
+        return api(config);
+      }
+    }
 
     if (status === 401 && authFailureHandler) {
       authFailureHandler(error);

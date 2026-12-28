@@ -6,6 +6,7 @@ import { useExchangeRates } from '../hooks/useExchangeRates.js';
 import axios, { resolveBackendUrl } from '../lib/api';
 import { buildWhatsAppUrl } from '../lib/whatsapp.js';
 import { PublicPageShell } from './PublicPageShell.jsx';
+import PackageMediaImage from './PackageMediaImage.jsx';
 import {
   formatPackagePrice,
   getPackageHighlights,
@@ -267,7 +268,17 @@ const PackageDetails = () => {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start">
           {/* Left Editorial Column */}
-          <div className="space-y-8">
+          <div className="min-w-0 space-y-8">
+            {pkg.images?.[0] && (
+              <section className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)]">
+                <PackageMediaImage
+                  src={primaryImage}
+                  fallbackSrc={isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
+                  alt={pkg.title}
+                  className="h-72 sm:h-[420px]"
+                />
+              </section>
+            )}
             <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5694]">Programme Overview</p>
               <p className="mt-4 whitespace-pre-line text-base leading-8 text-[#52626D]">
@@ -448,7 +459,15 @@ const PackageDetails = () => {
                 View all →
               </Link>
             </div>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <div
+              className={`mt-6 grid gap-6 ${
+                relatedPackages.length === 1
+                  ? 'max-w-lg grid-cols-1'
+                  : relatedPackages.length === 2
+                    ? 'grid-cols-1 md:grid-cols-2'
+                    : 'grid-cols-1 md:grid-cols-3'
+              }`}
+            >
               {relatedPackages.map((related) => (
                 <Link
                   key={related.id}
