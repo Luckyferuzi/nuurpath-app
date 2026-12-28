@@ -197,6 +197,7 @@ const PackageDetails = () => {
   const primaryImage = pkg.images?.[0]
     ? resolveBackendUrl(pkg.images[0])
     : (isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg');
+  const headerBackdropImage = isPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg';
   const primaryPhone = String(siteConfig?.brand?.phones || '').split('/')[0]?.trim() || '+255 767 770 939';
 
   let itineraryData = null;
@@ -216,12 +217,12 @@ const PackageDetails = () => {
       {/* Full-Bleed Programme Cover */}
       <section className="relative overflow-hidden bg-[#081B26] text-white">
         <img
-          src={primaryImage}
+          src={headerBackdropImage}
           alt={pkg.title}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-50"
+          className="absolute inset-0 h-full w-full object-cover object-[center_62%] opacity-60"
           loading="eager"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081B26]/95 via-[#081B26]/80 to-[#081B26]/45" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081B26]/94 via-[#081B26]/78 to-[#081B26]/42" aria-hidden="true" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
             <Link to="/packages" className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E9D9B3] hover:text-white">
@@ -468,24 +469,41 @@ const PackageDetails = () => {
                     : 'grid-cols-1 md:grid-cols-3'
               }`}
             >
-              {relatedPackages.map((related) => (
-                <Link
-                  key={related.id}
-                  to={`/packages/${related.id}`}
-                  className="rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(8,27,38,0.04)] transition-shadow hover:shadow-md"
-                >
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">
-                    {getPackageTypeLabel(related.type)}
-                  </p>
-                  <h3 className="font-display mt-1.5 text-xl font-semibold text-[#081B26]">{related.title}</h3>
-                  <p className="mt-2 text-xs text-[#52626D]">
-                    {getPackageShortDescription(related.description, 90)}
-                  </p>
-                  <p className="tabular-nums mt-4 text-base font-bold text-[#0B5D3B]">
-                    {formatPackagePrice(related.price)}
-                  </p>
-                </Link>
-              ))}
+              {relatedPackages.map((related) => {
+                const relIsPilgrimage = isPilgrimagePackage(related);
+                const relImage = related?.images?.[0]
+                  ? resolveBackendUrl(related.images[0])
+                  : (relIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg');
+
+                return (
+                  <Link
+                    key={related.id}
+                    to={`/packages/${related.id}`}
+                    className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(8,27,38,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <PackageMediaImage
+                      src={relImage}
+                      fallbackSrc={relIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
+                      alt={related.title}
+                      className="h-44 sm:h-48"
+                    />
+                    <div className="p-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7422]">
+                        {getPackageTypeLabel(related.type)}
+                      </p>
+                      <h3 className="font-display mt-1.5 text-xl font-semibold text-[#081B26] group-hover:text-[#0B5694]">
+                        {related.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-5 text-[#52626D]">
+                        {getPackageShortDescription(related.description, 90)}
+                      </p>
+                      <p className="tabular-nums mt-4 text-base font-bold text-[#0B5D3B]">
+                        {formatPackagePrice(related.price)}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}

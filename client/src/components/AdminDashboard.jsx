@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import axios from '../lib/api';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useStaffNotifications } from '../contexts/StaffNotificationsContext.jsx';
@@ -232,100 +231,55 @@ const AdminDashboard = () => {
           </div>
         </StaffCardSection>
 
-        <StaffCardSection title="Pipeline Summary" description="At-a-glance operational totals.">
-          <dl className="divide-y divide-[#E4E8E5] text-sm">
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-[#4A5A53]">Estimated Open Request Value</dt>
-              <dd className="font-semibold text-[#0B5D3B]">
-                {loading ? '...' : `$${(stats.pipelineValue || 0).toLocaleString()}`}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-[#4A5A53]">Active Follow-Ups</dt>
-              <dd className="font-semibold text-[#081B26]">{loading ? '...' : stats.activeFollowUps}</dd>
-            </div>
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-[#4A5A53]">Unassigned Open Requests</dt>
-              <dd className="font-semibold text-[#9A7422]">{loading ? '...' : stats.unassignedOpenRequests}</dd>
-            </div>
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-[#4A5A53]">Closed / Cancelled</dt>
-              <dd className="font-semibold text-[#4A5A53]">{loading ? '...' : stats.lostOrCancelled}</dd>
-            </div>
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-[#4A5A53]">Registered Customers</dt>
-              <dd className="font-semibold text-[#081B26]">{loading ? '...' : stats.totalUsers}</dd>
-            </div>
-            {isAdmin && (
-              <>
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-[#4A5A53]">Published Travel Stories</dt>
-                  <dd className="font-semibold text-[#0B5694]">{loading ? '...' : stats.publishedMediaPosts}</dd>
-                </div>
+        <div className="space-y-6">
+          <StaffCardSection title="Pipeline Summary" description="At-a-glance operational totals.">
+            <dl className="divide-y divide-[#E4E8E5] text-sm">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#4A5A53]">Estimated Open Request Value</dt>
+                <dd className="font-semibold text-[#0B5D3B]">
+                  {loading ? '...' : `$${(stats.pipelineValue || 0).toLocaleString()}`}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#4A5A53]">Active Follow-Ups</dt>
+                <dd className="font-semibold text-[#081B26]">{loading ? '...' : stats.activeFollowUps}</dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#4A5A53]">Unassigned Open Requests</dt>
+                <dd className="font-semibold text-[#9A7422]">{loading ? '...' : stats.unassignedOpenRequests}</dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#4A5A53]">Registered Customers</dt>
+                <dd className="font-semibold text-[#081B26]">{loading ? '...' : stats.totalUsers}</dd>
+              </div>
+              {isAdmin && (
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-[#4A5A53]">Active Newsletter Subscribers</dt>
                   <dd className="font-semibold text-[#081B26]">{loading ? '...' : stats.activeNewsletterSubscribers}</dd>
                 </div>
-              </>
-            )}
-          </dl>
-        </StaffCardSection>
-      </div>
+              )}
+            </dl>
+          </StaffCardSection>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
-        <StaffCardSection title="Monthly Trends" description="Request volume across packages, flights, visas, and consultations.">
-          <div className="h-[280px]">
-            <ResponsiveContainer>
-              <LineChart data={stats.trends}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E8E5" />
-                <XAxis dataKey="name" stroke="#4A5A53" fontSize={12} />
-                <YAxis stroke="#4A5A53" fontSize={12} />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="Packages" stroke="#0B5D3B" strokeWidth={2} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="Flights" stroke="#0B5694" strokeWidth={2} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="Services" stroke="#C49A3D" strokeWidth={2} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="Consultations" stroke="#081B26" strokeWidth={2} activeDot={{ r: 6 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </StaffCardSection>
-
-        <StaffCardSection title="Team Workload" description="Assigned requests per staff member.">
-          {(stats.teamWorkload || []).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E4E8E5] bg-[#F7F8F6] px-4 py-6 text-center text-sm text-[#4A5A53]">
-              No assigned workload yet.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
-                    <th className="py-2 pr-3">Staff Member</th>
-                    <th className="py-2 px-2 text-right">Open</th>
-                    <th className="py-2 px-2 text-right">Overdue</th>
-                    <th className="py-2 px-2 text-right">Docs</th>
-                    <th className="py-2 pl-2 text-right">Won</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E8E5]">
-                  {(stats.teamWorkload || []).map((member) => (
-                    <tr key={member.id}>
-                      <td className="py-2.5 pr-3">
-                        <div className="font-semibold text-[#081B26]">{member.name || member.email}</div>
-                        <div className="text-xs text-[#6D7C75] capitalize">{member.role}</div>
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-semibold text-[#081B26]">{member.openRequests}</td>
-                      <td className="py-2.5 px-2 text-right font-semibold text-[#b42318]">{member.overdueFollowUps}</td>
-                      <td className="py-2.5 px-2 text-right font-semibold text-[#9A7422]">{member.waitingForDocuments}</td>
-                      <td className="py-2.5 pl-2 text-right font-semibold text-[#0B5D3B]">{member.wonRequests}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {isAdmin && (
+            <StaffCardSection title="Quick Shortcuts" description="Common management tasks.">
+              <div className="grid grid-cols-2 gap-2.5 text-xs font-semibold">
+                <Link to="/admin/packages" className="rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-[#081B26] transition hover:border-[#081B26] hover:bg-white">
+                  Manage Packages →
+                </Link>
+                <Link to="/admin/services" className="rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-[#081B26] transition hover:border-[#081B26] hover:bg-white">
+                  Visas &amp; Services →
+                </Link>
+                <Link to="/admin/users" className="rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-[#081B26] transition hover:border-[#081B26] hover:bg-white">
+                  Accounts &amp; Admin →
+                </Link>
+                <Link to="/admin/settings" className="rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-[#081B26] transition hover:border-[#081B26] hover:bg-white">
+                  Site Settings →
+                </Link>
+              </div>
+            </StaffCardSection>
           )}
-        </StaffCardSection>
+        </div>
       </div>
     </StaffPageShell>
   );

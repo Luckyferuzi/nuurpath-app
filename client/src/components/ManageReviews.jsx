@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from '../lib/api';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { formatAdminDate, formatAdminDateTime } from '../lib/staffRequestUtils.js';
@@ -8,7 +9,6 @@ import {
   StaffDetailSection,
   StaffEmptyState,
   StaffFilterPills,
-  StaffMetricCard,
   StaffPageShell,
 } from './staff/WorkspacePrimitives.jsx';
 
@@ -136,33 +136,6 @@ const ManageReviews = () => {
     || reviews[0]
     || null;
 
-  const metrics = [
-    {
-      label: 'Pending Approval',
-      value: reviews.filter((review) => !review.isVisible).length,
-      hint: 'Reviews waiting for a staff decision before they appear publicly.',
-      tone: 'warm',
-    },
-    {
-      label: 'Visible Reviews',
-      value: reviews.filter((review) => review.isVisible).length,
-      hint: 'Testimonials and memories already helping build trust on the public site.',
-      tone: 'accent',
-    },
-    {
-      label: 'With Media',
-      value: reviews.filter((review) => getMediaCount(review) > 0).length,
-      hint: 'Reviews that include image or video proof and usually carry stronger trust value.',
-      tone: 'default',
-    },
-    {
-      label: 'Average Rating',
-      value: reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : '0.0',
-      hint: 'A quick signal for the overall customer experience coming through your published memories.',
-      tone: 'default',
-    },
-  ];
-
   const handleToggleVisibility = async (review) => {
     setActionReviewId(review.id);
     setMessage(null);
@@ -212,47 +185,50 @@ const ManageReviews = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Content and Trust"
-      title="Reviews"
-      description="Moderate customer memories and testimonials in a cleaner approval workflow that works on smaller screens too."
+      eyebrow="Publishing"
+      title="Traveler Reviews"
+      description="Approve or hide traveler reviews shown publicly on package pages."
+      actions={
+        isAdmin ? (
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/media-posts" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+              Stories
+            </Link>
+            <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">
+              Reviews
+            </span>
+            <Link to="/admin/newsletter" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+              Newsletter
+            </Link>
+          </div>
+        ) : null
+      }
     >
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
       {message && (
-        <div className={`rounded-2xl px-5 py-4 text-sm ${message.type === 'success' ? 'border border-green-200 bg-green-50 text-green-700' : 'border border-red-200 bg-red-50 text-red-700'}`}>
+        <div className={`rounded-xl px-4 py-3 text-sm ${message.type === 'success' ? 'border border-emerald-200 bg-emerald-50 text-[#0B5D3B]' : 'border border-red-200 bg-red-50 text-red-700'}`}>
           {message.text}
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <StaffMetricCard key={metric.label} label={metric.label} value={metric.value} hint={metric.hint} tone={metric.tone} />
-        ))}
-      </div>
-
-      <StaffCardSection
-        title="Filter and Search"
-        description="Switch quickly between pending, published, and media-based reviews before opening the full detail panel."
-      >
-        <div className="space-y-4">
+      <StaffCardSection>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <StaffFilterPills
             options={getReviewFilterOptions(reviews)}
             value={reviewFilter}
             onChange={setReviewFilter}
           />
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-gray-700">Search reviews</span>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search by reviewer, package, or comment..."
-              className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-            />
-          </label>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search reviews..."
+            className="w-full rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:bg-white focus:outline-none md:w-64"
+          />
         </div>
       </StaffCardSection>
 

@@ -50,12 +50,15 @@ const UNITS = [
 ];
 
 function getInitials(name) {
-  return String(name || 'NP')
-    .replace(/^(Dr\.|Sheikh)\s+/i, '')
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('');
+  const parts = String(name || 'NP').trim().split(/\s+/).filter(Boolean);
+  const meaningful = parts.filter((part) => !/^(dr\.?|sheikh|ustadh|haji)$/i.test(part));
+  if (meaningful.length >= 2) {
+    return `${meaningful[0][0]}${meaningful[1][0]}`.toUpperCase();
+  }
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return String(meaningful[0] || parts[0] || 'NP').slice(0, 2).toUpperCase();
 }
 
 const Team = () => {

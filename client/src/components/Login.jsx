@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import GoogleLoginButton from './GoogleLoginButton.jsx';
+import GoogleLoginButton, { isGoogleAuthConfigured } from './GoogleLoginButton.jsx';
 import { PublicPageShell } from './PublicPageShell.jsx';
 
 const inputClass =
@@ -119,13 +119,17 @@ const Login = () => {
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-[#7A8791]">
-            <span className="h-px flex-1 bg-[#E4E8E5]" />
-            <span>or continue with</span>
-            <span className="h-px flex-1 bg-[#E4E8E5]" />
-          </div>
+          {isGoogleAuthConfigured && (
+            <>
+              <div className="my-5 flex items-center gap-3 text-xs text-[#7A8791]">
+                <span className="h-px flex-1 bg-[#E4E8E5]" />
+                <span>or continue with</span>
+                <span className="h-px flex-1 bg-[#E4E8E5]" />
+              </div>
 
-          <GoogleLoginButton onErrorMessage={setError} />
+              <GoogleLoginButton onErrorMessage={setError} />
+            </>
+          )}
 
           <div className="mt-6 space-y-2 border-t border-[#F0F2F0] pt-5 text-center text-sm text-[#52626D]">
             <p>

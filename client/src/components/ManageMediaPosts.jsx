@@ -7,7 +7,6 @@ import {
   StaffEmptyState,
   StaffFilterPills,
   StaffInfoPill,
-  StaffMetricCard,
   StaffPageShell,
 } from './staff/WorkspacePrimitives.jsx';
 
@@ -164,39 +163,6 @@ const ManageMediaPosts = () => {
       );
     });
   }, [mediaFilter, mediaPosts, searchTerm]);
-
-  const metrics = [
-    {
-      label: 'Published Stories',
-      value: mediaPosts.filter((post) => post.isPublished).length,
-      hint: 'Evidence posts already visible on the homepage.',
-      tone: 'accent',
-    },
-    {
-      label: 'Draft Stories',
-      value: mediaPosts.filter((post) => !post.isPublished).length,
-      hint: 'Posts still being prepared before they are shown publicly.',
-      tone: 'warm',
-    },
-    {
-      label: 'Story Comments',
-      value: mediaPosts.reduce((total, post) => total + Number(post.engagement?.comments || 0), 0),
-      hint: 'Public replies already left on live travel stories.',
-      tone: 'default',
-    },
-    {
-      label: 'Story Likes',
-      value: mediaPosts.reduce((total, post) => total + Number(post.engagement?.likes || 0), 0),
-      hint: 'Unique story likes tracked from the public website.',
-      tone: 'accent',
-    },
-    {
-      label: 'Video Opens',
-      value: mediaPosts.reduce((total, post) => total + Number(post.engagement?.videoViews || 0), 0),
-      hint: 'Tracked clicks on story video buttons from public post pages.',
-      tone: 'default',
-    },
-  ];
 
   const resetForm = useCallback(() => {
     revokeNewImagePreviews(newImages);
@@ -383,41 +349,44 @@ const ManageMediaPosts = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Content and Trust"
-      title="Travel Evidence"
-      description="Publish real travel moments, destination proof, and journey updates without turning the workspace into a heavy CMS."
+      eyebrow="Publishing"
+      title="Travel Stories"
+      description="Share departure updates and real journey highlights shown publicly on the homepage and Stories page."
       actions={(
-        <button
-          type="button"
-          onClick={() => {
-            if (showForm) {
-              resetForm();
-            } else {
-              setShowForm(true);
-            }
-          }}
-          className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
-        >
-          {showForm ? 'Close Form' : 'Add Travel Evidence'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">Stories</span>
+          <Link to="/admin/reviews" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+            Reviews
+          </Link>
+          <Link to="/admin/newsletter" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+            Newsletter
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              if (showForm) {
+                resetForm();
+              } else {
+                setShowForm(true);
+              }
+            }}
+            className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#094c30]"
+          >
+            {showForm ? 'Close Form' : '+ Add Story'}
+          </button>
+        </div>
       )}
     >
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
       {message && (
-        <div className={`rounded-2xl px-5 py-4 text-sm ${message.type === 'success' ? 'border border-green-200 bg-green-50 text-green-700' : 'border border-red-200 bg-red-50 text-red-700'}`}>
+        <div className={`rounded-xl px-4 py-3 text-sm ${message.type === 'success' ? 'border border-emerald-200 bg-emerald-50 text-[#0B5D3B]' : 'border border-red-200 bg-red-50 text-red-700'}`}>
           {message.text}
         </div>
       )}
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        {metrics.map((metric) => (
-          <StaffMetricCard key={metric.label} label={metric.label} value={metric.value} hint={metric.hint} tone={metric.tone} />
-        ))}
-      </div>
 
       {showForm && (
         <StaffCardSection

@@ -5,13 +5,13 @@ export const STAFF_WORKSPACE_SECTIONS = [
     items: [
       {
         to: '/admin',
-        label: 'Dashboard',
+        label: 'Overview',
         description: 'Live overview across all NuurPath desks.',
         roles: ['admin', 'manager'],
       },
       {
         to: '/admin/requests',
-        label: 'All Requests',
+        label: 'Requests Queue',
         description: 'Packages, flights, visas, passports & consultations.',
         roles: ['admin', 'manager'],
         matchPaths: [
@@ -28,17 +28,11 @@ export const STAFF_WORKSPACE_SECTIONS = [
         description: 'Live conversations and support history.',
         roles: ['admin', 'manager'],
       },
-      {
-        to: '/admin/notifications',
-        label: 'Notifications',
-        description: 'Unread alerts and activity updates.',
-        roles: ['admin', 'manager'],
-      },
     ],
   },
   {
     id: 'content',
-    label: 'Content',
+    label: 'Offerings & Publishing',
     items: [
       {
         to: '/admin/packages',
@@ -48,27 +42,22 @@ export const STAFF_WORKSPACE_SECTIONS = [
       },
       {
         to: '/admin/services',
-        label: 'Services',
+        label: 'Visas & Services',
         description: 'Visas, passports & support services.',
         roles: ['admin'],
       },
       {
         to: '/admin/media-posts',
-        label: 'Travel Stories',
-        description: 'Journey proof and destination stories.',
+        label: 'Publishing',
+        description: 'Stories, traveler reviews, and newsletter.',
         roles: ['admin'],
+        matchPaths: ['/admin/media-posts', '/admin/reviews', '/admin/newsletter'],
       },
       {
         to: '/admin/reviews',
         label: 'Reviews',
         description: 'Moderate public traveler testimonials.',
-        roles: ['admin', 'manager'],
-      },
-      {
-        to: '/admin/newsletter',
-        label: 'Newsletter',
-        description: 'Campaigns and subscriber list.',
-        roles: ['admin'],
+        roles: ['manager'],
       },
     ],
   },

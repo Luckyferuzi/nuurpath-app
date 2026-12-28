@@ -4,23 +4,27 @@ import { useAuth } from '../contexts/AuthContext.jsx';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
 import NotificationBell from './NotificationBell';
 
-const customerLinks = [
+const baseCustomerLinks = [
   { to: '/', label: 'Home' },
   { to: '/packages', label: 'Packages' },
   { to: '/book-flight', label: 'Flights' },
   { to: '/services/request', label: 'Visas & Passports' },
   { to: '/about', label: 'About' },
-  { to: '/stories', label: 'Stories' },
+  { to: '/stories', label: 'Stories', requiresStories: true },
   { to: '/contact', label: 'Contact' },
 ];
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { siteConfig } = usePublicContent();
+  const { siteConfig, mediaPosts, mediaPostsLoading } = usePublicContent();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isStaffUser = ['admin', 'manager'].includes(String(user?.role || '').toLowerCase());
+  const customerLinks = baseCustomerLinks.filter((link) => {
+    if (!link.requiresStories) return true;
+    return mediaPostsLoading || (Array.isArray(mediaPosts) && mediaPosts.length > 0);
+  });
 
   useEffect(() => {
     setIsMenuOpen(false);

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from '../lib/api';
 import { formatAdminDate } from '../lib/staffRequestUtils.js';
 import {
@@ -629,15 +630,22 @@ const ManageNewsletter = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Growth Operations"
+      eyebrow="Publishing"
       title="Newsletter"
-      description="Prepare polished travel communication, send with confidence, and keep audience records well organized."
+      description="Prepare travel updates and manage subscriber records."
       actions={(
-        <>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/admin/media-posts" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+            Stories
+          </Link>
+          <Link to="/admin/reviews" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
+            Reviews
+          </Link>
+          <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">Newsletter</span>
           <button
             type="button"
             onClick={resetComposer}
-            className="rounded-full border border-[#DCE2DE] bg-white px-5 py-3 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6]"
+            className="rounded-full border border-[#DCE2DE] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] transition hover:bg-[#F7F8F6]"
           >
             New Draft
           </button>
@@ -645,11 +653,11 @@ const ManageNewsletter = () => {
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
+            className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#094c30] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {exporting ? 'Exporting...' : 'Export CSV'}
           </button>
-        </>
+        </div>
       )}
     >
       {error && (

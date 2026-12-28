@@ -6,7 +6,7 @@ import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
 
 const faqItems = [
   {
-    question: 'How do I start a Umrah, Hajj, or holiday package inquiry?',
+    question: 'How do I start an Umrah, Hajj, or holiday package inquiry?',
     answer: 'Open the package you prefer and submit the inquiry form with your travel dates and contact details. Our team confirms availability and guides your next steps directly.',
   },
   {
@@ -167,11 +167,11 @@ export default function ContactUs() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Your Name</span>
-                    <input type="text" name="name" required value={formData.name} onChange={handleChange} className={inputClassName} />
+                    <input type="text" name="name" placeholder="Full name" required value={formData.name} onChange={handleChange} className={inputClassName} />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Email Address</span>
-                    <input type="email" name="email" required value={formData.email} onChange={handleChange} className={inputClassName} />
+                    <input type="email" name="email" placeholder="you@example.com" required value={formData.email} onChange={handleChange} className={inputClassName} />
                   </label>
                 </div>
                 <label className="block">
@@ -184,7 +184,7 @@ export default function ContactUs() {
                 </label>
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-semibold text-[#081B26]">Message</span>
-                  <textarea name="message" required rows={4} value={formData.message} onChange={handleChange} className={inputClassName} />
+                  <textarea name="message" placeholder="How can our Dar es Salaam or Bukoba team help you?" required rows={4} value={formData.message} onChange={handleChange} className={inputClassName} />
                 </label>
                 <button
                   type="submit"
@@ -220,15 +220,41 @@ export default function ContactUs() {
               </div>
             </section>
 
-            <div className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(8,27,38,0.04)]">
-              <iframe
-                title="NuurPath Dar es Salaam Office"
-                width="100%"
-                height="240"
-                frameBorder="0"
-                src="https://maps.google.com/maps?q=GSM+Plaza+Dar+es+Salaam&t=&z=13&ie=UTF8&iwloc=&output=embed"
-              />
-            </div>
+            <section className="np-nuur-dark rounded-2xl p-6 text-white shadow-[0_6px_28px_rgba(8,27,38,0.08)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">Walk-In Branches</p>
+              <h3 className="font-display mt-2 text-2xl font-semibold text-white">Visit us in Tanzania</h3>
+              <div className="mt-4 space-y-3 text-sm leading-6 text-slate-200">
+                <div>
+                  <p className="font-semibold text-white">Dar es Salaam Office</p>
+                  <p className="text-xs text-slate-300">GSM Plaza (Zamani Mkuki House), 2nd Floor – Kamata</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-white">Bukoba Desk</p>
+                  <p className="text-xs text-slate-300">Kagera Region · Direct regional assistance &amp; preparation</p>
+                </div>
+                <p className="pt-1 text-xs text-[#E9D9B3]">{brand.officeHours}</p>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {brand.mapsUrl && (
+                  <a
+                    href={brand.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#081B26] transition hover:bg-[#E9D9B3]"
+                  >
+                    Open Google Maps ↗
+                  </a>
+                )}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#094a2f]"
+                >
+                  WhatsApp Desk ↗
+                </a>
+              </div>
+            </section>
           </aside>
         </div>
       </PublicPageShell>

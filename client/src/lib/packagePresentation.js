@@ -2,6 +2,10 @@ function toText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+export function normalizeDestinationText(value) {
+  return toText(value).replace(/\bSaudia\s+Arabia\b/gi, 'Saudi Arabia');
+}
+
 export function getPackageId(pkg) {
   return pkg?._id || pkg?.id || '';
 }
@@ -27,7 +31,9 @@ export function getPackageJourneyStops(pkg) {
 }
 
 export function getPackageRouteSummary(pkg) {
-  const stops = getPackageJourneyStops(pkg).map((stop) => toText(stop.city)).filter(Boolean);
+  const stops = getPackageJourneyStops(pkg)
+    .map((stop) => normalizeDestinationText(stop.city))
+    .filter(Boolean);
 
   if (stops.length > 1) {
     return stops.join(' to ');
@@ -37,7 +43,7 @@ export function getPackageRouteSummary(pkg) {
     return stops[0];
   }
 
-  return toText(pkg?.destination);
+  return normalizeDestinationText(pkg?.destination);
 }
 
 export function getPackageShortDescription(description, maxLength = 150) {

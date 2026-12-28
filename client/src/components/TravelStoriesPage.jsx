@@ -85,7 +85,44 @@ const TravelStoriesPage = () => {
             </div>
           ) : null}
 
-          {!mediaPostsLoading && filteredStories.length === 0 ? (
+          {!mediaPostsLoading && mediaPosts.length === 0 ? (
+            <div className="grid gap-6 md:grid-cols-3">
+              {[
+                {
+                  eyebrow: 'Pre-Umrah Preparation',
+                  title: 'Guided Fiqh & Logistics Readiness',
+                  text: 'Every group travels with in-person orientation in Dar es Salaam and Bukoba covering Ihram, Tawaf, Sa’i, and practical travel checklists.',
+                  to: '/packages',
+                  cta: 'Browse Programmes →',
+                },
+                {
+                  eyebrow: 'Sisters in Nuur',
+                  title: 'Women-Centered Mentorship & Support',
+                  text: 'Dedicated private preparation and travel companionship tailored for Muslim sisters, reverts, and family groups.',
+                  to: '/book-consultation',
+                  cta: 'Book Consultation →',
+                },
+                {
+                  eyebrow: 'Airfare & Visas',
+                  title: 'Direct Document & Ticketing Desk',
+                  text: 'Travel updates from our upcoming departures appear here soon. Need visa or flight assistance right away?',
+                  to: '/services/request',
+                  cta: 'Visa & Passport Support →',
+                },
+              ].map((guide) => (
+                <div key={guide.title} className="flex flex-col justify-between rounded-2xl bg-white p-7 shadow-[0_6px_28px_rgba(8,27,38,0.05)]">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7422]">{guide.eyebrow}</p>
+                    <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">{guide.title}</h2>
+                    <p className="mt-3 text-sm leading-6 text-[#52626D]">{guide.text}</p>
+                  </div>
+                  <Link to={guide.to} className="mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-[#0B5694] hover:underline">
+                    {guide.cta}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : !mediaPostsLoading && filteredStories.length === 0 ? (
             <div className="rounded-2xl bg-white px-6 py-12 text-center text-sm text-[#52626D] shadow-xs">
               No stories match this filter right now.
             </div>

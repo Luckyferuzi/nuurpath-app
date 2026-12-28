@@ -1,27 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const GOOGLE_CLIENT_ID = (process.env.REACT_APP_GOOGLE_CLIENT_ID || '').trim();
+export const isGoogleAuthConfigured = Boolean(GOOGLE_CLIENT_ID);
 
 const GoogleLoginButton = ({ onErrorMessage, onSuccess: onGoogleSuccess }) => {
     const { googleLogin } = useAuth();
     const navigate = useNavigate();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    useEffect(() => {
-        if (!GOOGLE_CLIENT_ID) {
-            console.warn('[GoogleLoginButton] REACT_APP_GOOGLE_CLIENT_ID is missing. Google sign-in is disabled.');
-        }
-    }, []);
+    if (!GOOGLE_CLIENT_ID) {
+        return null;
+    }
 
     const reportError = (message) => {
         if (typeof onErrorMessage === 'function') {
             onErrorMessage(message);
             return;
         }
-
         console.error(message);
     };
 
@@ -35,7 +33,6 @@ const GoogleLoginButton = ({ onErrorMessage, onSuccess: onGoogleSuccess }) => {
                 onGoogleSuccess(result);
                 return;
             }
-
             navigate('/dashboard');
             return;
         }
@@ -47,25 +44,19 @@ const GoogleLoginButton = ({ onErrorMessage, onSuccess: onGoogleSuccess }) => {
         reportError('Google sign-in was cancelled or failed. Please try again.');
     };
 
-    if (!GOOGLE_CLIENT_ID) {
-        return (
-            <div className="mt-4 text-center text-sm text-gray-500">
-                Continue with Google is unavailable right now.
-            </div>
-        );
-    }
-
     return (
-        <div className="flex flex-col items-center mt-4 gap-2">
-            <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={onError}
-                text="continue_with"
-                theme="outline"
-                shape="pill"
-            />
+        <div className="mt-4 flex flex-col items-center gap-2" style={{ colorScheme: 'light' }}>
+            <div className="inline-flex overflow-hidden rounded-full bg-white p-0.5 shadow-2xs" style={{ colorScheme: 'light' }}>
+                <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={onError}
+                    text="continue_with"
+                    theme="outline"
+                    shape="pill"
+                />
+            </div>
             {isSubmitting && (
-                <div className="text-sm text-gray-500">Signing you in with Google...</div>
+                <div className="text-sm text-[#52626D]">Signing you in with Google...</div>
             )}
         </div>
     );

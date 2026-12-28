@@ -10,14 +10,16 @@ import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
 const inputClass =
   'w-full rounded-xl border border-[#DCE2DE] bg-white px-4 py-2.5 text-sm text-[#0D1B24] placeholder:text-[#7A8791] focus:border-[#0B5694] focus:outline-none focus:ring-2 focus:ring-[#0B5694]/15';
 
-const DateCustomInput = forwardRef(({ value, onClick, onChange, ...props }, ref) => (
+const DateCustomInput = forwardRef(({ value, onClick, onChange, className: _ignoredClassName, ...props }, ref) => (
   <input
-    className={inputClass}
-    value={value}
+    type="text"
+    readOnly
+    value={value || ''}
     onClick={onClick}
     onChange={onChange}
     ref={ref}
     {...props}
+    className={`${inputClass} cursor-pointer bg-white pr-9`}
   />
 ));
 
@@ -243,11 +245,23 @@ const PrivateConsultationBooking = () => {
         <aside className="space-y-5">
           <div className="rounded-2xl np-nuur-dark p-6 text-sm leading-6 text-slate-200">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">Consultation Scope</p>
-            <ul className="mt-3 space-y-2">
-              <li>• Umrah & Hajj preparation and group planning</li>
-              <li>• Custom halal family & women-only holidays</li>
-              <li>• Sisters in Nuur private wellbeing support</li>
-              <li>• Visa, passport & route planning</li>
+            <ul className="mt-4 space-y-2.5">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 font-bold text-[#6EE7B7]">✓</span>
+                <span>Umrah &amp; Hajj preparation and group planning</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 font-bold text-[#6EE7B7]">✓</span>
+                <span>Custom halal family &amp; women-only holidays</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 font-bold text-[#6EE7B7]">✓</span>
+                <span>Sisters in Nuur private wellbeing support</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 font-bold text-[#6EE7B7]">✓</span>
+                <span>Visa, passport &amp; route planning</span>
+              </li>
             </ul>
           </div>
         </aside>

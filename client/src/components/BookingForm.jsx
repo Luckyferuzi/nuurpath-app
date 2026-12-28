@@ -12,6 +12,7 @@ import {
   getPackageShortDescription,
   getPackageTypeLabel,
 } from '../lib/packagePresentation.js';
+import PackageMediaImage from './PackageMediaImage.jsx';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
 
 const initialFormData = {
@@ -265,6 +266,7 @@ export default function BookingForm() {
   const packageSummary = getPackageShortDescription(pkg?.description, 170);
   const packageRoute = getPackageRouteSummary(pkg);
   const packageType = getPackageTypeLabel(pkg?.type);
+  const packageIsPilgrimage = /umrah|hajj|makkah|madinah/i.test(`${pkg?.type || ''} ${pkg?.title || ''} ${pkg?.destination || ''}`);
 
   if (packageLoading && !pkg) {
     return (
@@ -310,7 +312,7 @@ export default function BookingForm() {
           eyebrow="Package Request Sent"
           title="Your package request is now with NuurPath"
           description="Our team will now review availability and continue with you directly on WhatsApp."
-          coverImage={packageImage || '/hero-makkah.jpg'}
+          coverImage={packageIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
           aside={(
             <div className="rounded-2xl bg-white/10 p-5 text-white backdrop-blur-md">
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">Reference</p>
@@ -418,7 +420,7 @@ export default function BookingForm() {
         eyebrow="Programme Inquiry"
         title={pkg.title}
         description="Send your main traveler details below so our team can confirm availability and guide you directly on WhatsApp."
-        coverImage={packageImage || '/hero-makkah.jpg'}
+        coverImage={packageIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
         aside={(
           <div className="rounded-2xl bg-white/10 p-5 text-sm leading-6 text-slate-200 backdrop-blur-md">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E9D9B3]">No Online Payment</p>
@@ -434,21 +436,14 @@ export default function BookingForm() {
       <PublicPageShell background="stone" contentClassName="py-12">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_340px]">
         <section className="rounded-2xl bg-white p-6 shadow-[0_6px_28px_rgba(8,27,38,0.06)] sm:p-8">
-          <div className="grid gap-5 rounded-2xl bg-[#F7F8F6] p-5 sm:grid-cols-[160px_minmax(0,1fr)]">
-            <div className="flex items-center justify-center overflow-hidden rounded-xl bg-[#081B26]">
-              {packageImage ? (
-                <img
-                  src={packageImage}
-                  alt={pkg.title}
-                  className="h-36 w-full object-cover"
-                  loading="eager"
-                  decoding="async"
-                />
-              ) : (
-                <div className="flex h-36 w-full items-center justify-center bg-[#081B26] px-4 text-center text-xs font-semibold text-white">
-                  {pkg.title}
-                </div>
-              )}
+          <div className="grid gap-5 rounded-2xl bg-[#F7F8F6] p-5 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-xl bg-[#081B26]">
+              <PackageMediaImage
+                src={packageImage || (packageIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg')}
+                fallbackSrc={packageIsPilgrimage ? '/hero-makkah.jpg' : '/hero-travel.jpg'}
+                alt={pkg.title}
+                className="h-44 sm:h-48"
+              />
             </div>
 
             <div>

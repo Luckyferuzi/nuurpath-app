@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { resolveBackendUrl } from '../lib/api';
 import {
   formatPackagePrice,
@@ -92,7 +92,9 @@ const Home = () => {
     packagesLoading,
   } = usePublicContent();
 
+  const navigate = useNavigate();
   const [heroMode, setHeroMode] = useState('pilgrimage');
+  const [finderDesk, setFinderDesk] = useState('/packages?category=pilgrimage');
 
   const hero = siteConfig?.hero || {};
 
@@ -163,7 +165,7 @@ const Home = () => {
               {hero.subtitle || 'Umrah and Hajj programmes, halal holidays, worldwide air ticketing, and visa or passport assistance—arranged personally by our team.'}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={hero.primaryCtaLink || '/packages'}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0B5D3B] px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#094c30]"
@@ -173,16 +175,9 @@ const Home = () => {
               </Link>
               <Link
                 to={hero.secondaryCtaLink || '/book-flight'}
-                className="inline-flex items-center gap-2 rounded-full bg-white/12 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+                className="inline-flex items-center gap-2 px-2 py-2.5 text-sm font-medium text-[#E9D9B3] underline-offset-4 transition hover:text-white hover:underline"
               >
                 <span>{hero.secondaryCtaLabel || 'Flights & Visa Support'}</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-              <Link
-                to="/services/request"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E9D9B3]/35 bg-white/6 px-5 py-3 text-sm font-medium text-[#E9D9B3] transition hover:bg-white/14"
-              >
-                <span>Visas &amp; Passports</span>
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -219,8 +214,41 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 2. Borderless Four-Desk Quick Navigation Band */}
-      <section className="bg-[#081B26] text-white border-t border-white/10">
+      {/* 2. Calm Quick Desk Finder + Four-Desk Navigation Band */}
+      <section className="border-b border-[#E4E8E5] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[#081B26]">Where are you headed?</h2>
+              <p className="mt-0.5 text-sm text-[#52626D]">Select the travel desk you need and begin with direct human guidance.</p>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+              <label className="sr-only" htmlFor="home-desk-finder">Select NuurPath service</label>
+              <select
+                id="home-desk-finder"
+                value={finderDesk}
+                onChange={(e) => setFinderDesk(e.target.value)}
+                className="w-full rounded-xl border border-[#D7DFDA] bg-[#F7F8F6] px-4 py-3 text-sm font-medium text-[#081B26] focus:border-[#0B5694] focus:bg-white focus:outline-none sm:min-w-[270px]"
+              >
+                <option value="/packages?category=pilgrimage">Hajj &amp; Umrah Programmes</option>
+                <option value="/packages?category=travel">Halal Holidays &amp; Tours</option>
+                <option value="/book-flight">Flight Ticketing Quote</option>
+                <option value="/services/request">Visas &amp; Passport Assistance</option>
+                <option value="/book-consultation">Private Consultation / Sisters in Nuur</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => navigate(finderDesk)}
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#081B26] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B5D3B]"
+              >
+                Continue ↗
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#081B26] text-white">
         <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:px-8">
           {HERO_STRIP_DESKS.map((desk) => (
             <Link
