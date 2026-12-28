@@ -1768,6 +1768,10 @@
     overflow-y: auto;
   }
 
+  .overscroll-contain {
+    overscroll-behavior: contain;
+  }
+
   .rounded {
     border-radius: .25rem;
   }
@@ -2166,6 +2170,12 @@
     background-color: #081b2680;
     background-color: color(display-p3 .0500778 .104137 .14502 / .5);
     background-color: lab(8.63% -4.68141 -10.0513 / .5);
+  }
+
+  .bg-\[\#081B26\]\/55 {
+    background-color: #081b268c;
+    background-color: color(display-p3 .0500778 .104137 .14502 / .55);
+    background-color: lab(8.63% -4.68141 -10.0513 / .55);
   }
 
   .bg-\[\#C49A3D\] {

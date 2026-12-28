@@ -35,9 +35,6 @@ const Navbar = () => {
       return undefined;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setIsMenuOpen(false);
@@ -46,7 +43,6 @@ const Navbar = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
@@ -60,7 +56,8 @@ const Navbar = () => {
   const brandShort = siteConfig?.brand?.shortName || 'NuurPath';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E4E8E5] bg-white/95 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-50 border-b border-[#E4E8E5] bg-white">
       <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[74px] lg:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-3 text-left">
           <img
@@ -162,6 +159,7 @@ const Navbar = () => {
           </svg>
         </button>
       </div>
+    </header>
 
       {isMenuOpen && (
         <>
@@ -169,12 +167,12 @@ const Navbar = () => {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setIsMenuOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-[#081B26]/45 backdrop-blur-xs lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-[#081B26]/55 backdrop-blur-xs lg:hidden"
           />
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[#E4E8E5] bg-white px-4 pb-6 pt-3 shadow-2xl lg:hidden"
+            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-t border-[#E4E8E5] bg-white px-4 pb-6 pt-3 shadow-2xl lg:hidden"
           >
             <div className="divide-y divide-[#F0F2F0]">
               {customerLinks.map((link) => (
@@ -264,7 +262,7 @@ const Navbar = () => {
           </nav>
         </>
       )}
-    </header>
+    </>
   );
 };
 
