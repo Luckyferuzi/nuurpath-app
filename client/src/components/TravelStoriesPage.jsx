@@ -2,13 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
-import MediaPostImageCarousel from './MediaPostImageCarousel.jsx';
-import { formatMediaPostDate, getMediaPostExcerpt, getMediaPostImageUrls } from '../lib/mediaPosts.js';
+import StoryMediaPlayer from './StoryMediaPlayer.jsx';
+import { formatMediaPostDate, getMediaPostExcerpt, hasUploadedImages } from '../lib/mediaPosts.js';
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'All Stories' },
-  { value: 'video', label: 'With Video' },
-  { value: 'photo', label: 'Photo Updates' },
+  { value: 'photo', label: 'Photo Evidence' },
+  { value: 'video', label: 'Video Evidence' },
 ];
 
 const TravelStoriesPage = () => {
@@ -21,7 +21,7 @@ const TravelStoriesPage = () => {
 
     return mediaPosts.filter((post) => {
       if (activeFilter === 'video' && !post.videoUrl) return false;
-      if (activeFilter === 'photo' && post.videoUrl) return false;
+      if (activeFilter === 'photo' && !hasUploadedImages(post)) return false;
       if (!normalizedTerm) return true;
 
       return [post.title, post.caption, post.destination, post.relatedPackage?.title]
@@ -131,14 +131,11 @@ const TravelStoriesPage = () => {
           <div className="grid gap-7 lg:grid-cols-2">
             {filteredStories.map((post) => (
               <article key={post.id} className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-shadow hover:shadow-lg">
-                <Link to={`/stories/${post.id}`} className="block">
-                  <MediaPostImageCarousel
-                    images={getMediaPostImageUrls(post)}
-                    title={post.title}
-                    className="h-64 bg-[#081B26]"
-                    imageClassName="h-full w-full object-cover"
-                  />
-                </Link>
+                <StoryMediaPlayer
+                  post={post}
+                  className="h-64"
+                  linkTo={`/stories/${post.id}`}
+                />
 
                 <div className="space-y-4 p-6">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#9A7422]">

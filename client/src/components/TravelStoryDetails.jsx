@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import axios from '../lib/api';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { PublicPageHeader, PublicPageShell } from './PublicPageShell.jsx';
-import MediaPostImageCarousel from './MediaPostImageCarousel.jsx';
+import StoryMediaPlayer from './StoryMediaPlayer.jsx';
 import {
+  extractYouTubeVideoId,
   formatMediaPostDate,
   formatMediaPostRelativeTime,
   getMediaPostImageUrls,
@@ -217,11 +218,30 @@ const TravelStoryDetails = () => {
       <div className="space-y-8">
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1.08fr)_380px]">
           <section className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)]">
-            <MediaPostImageCarousel
-              images={getMediaPostImageUrls(story)}
-              title={story.title}
-              className="h-[21rem] bg-[#081B26] sm:h-[24rem] lg:h-[28rem]"
+            <StoryMediaPlayer
+              post={story}
+              className="h-[21rem] sm:h-[24rem] lg:h-[28rem]"
               imageClassName="h-full w-full object-contain p-3 sm:p-4"
+              onVideoPlay={() => {
+                if (!hasTrackedVideo && !videoSubmitting) {
+                  setVideoSubmitting(true);
+                  axios.post(`/media-posts/${id}/interactions`, {
+                    type: 'VIDEO_VIEW',
+                    visitorKey: getOrCreateMediaPostVisitorKey(),
+                  }).then((response) => {
+                    markMediaPostInteractionTracked(id, 'VIDEO_VIEW');
+                    setHasTrackedVideo(true);
+                    setStory((currentStory) => (
+                      currentStory
+                        ? {
+                            ...currentStory,
+                            engagement: response.data?.engagement || currentStory.engagement,
+                          }
+                        : currentStory
+                    ));
+                  }).catch(() => {}).finally(() => setVideoSubmitting(false));
+                }
+              }}
             />
 
             <div className="space-y-5 p-6 sm:p-8">
@@ -271,9 +291,13 @@ const TravelStoryDetails = () => {
                     type="button"
                     onClick={handleWatchVideo}
                     disabled={videoSubmitting}
-                    className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5694] disabled:cursor-not-allowed disabled:opacity-70"
+                    className="rounded-full bg-[#081B26] px-5 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5694] disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {videoSubmitting ? 'Opening...' : 'Watch video'}
+                    {videoSubmitting
+                      ? 'Opening...'
+                      : extractYouTubeVideoId(story.videoUrl)
+                        ? 'Open on YouTube ↗'
+                        : 'Watch Video ↗'}
                   </button>
                 ) : null}
                 {story.relatedPackage?.id ? (
@@ -413,14 +437,11 @@ const TravelStoryDetails = () => {
             <div className="mt-6 grid gap-5 lg:grid-cols-3">
               {story.relatedStories.map((relatedStory) => (
                 <article key={relatedStory.id} className="overflow-hidden rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6]">
-                  <Link to={`/stories/${relatedStory.id}`} className="block">
-                    <MediaPostImageCarousel
-                      images={getMediaPostImageUrls(relatedStory)}
-                      title={relatedStory.title}
-                      className="h-56 border-b border-[#E4E8E5] bg-[#F7F8F6] sm:h-60"
-                      imageClassName="h-full w-full object-contain p-3"
-                    />
-                  </Link>
+                  <StoryMediaPlayer
+                    post={relatedStory}
+                    className="h-52 border-b border-[#E4E8E5]"
+                    linkTo={`/stories/${relatedStory.id}`}
+                  />
                   <div className="space-y-3 p-4">
                     <div className="text-[11px] font-black uppercase tracking-[0.18em] text-[#9A7422]">
                       {formatMediaPostDate(relatedStory.eventDate || relatedStory.createdAt)}

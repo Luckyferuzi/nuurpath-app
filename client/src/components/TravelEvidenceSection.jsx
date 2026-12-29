@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
-import { formatMediaPostDate, getMediaPostExcerpt, getMediaPostImageUrls } from '../lib/mediaPosts.js';
-import MediaPostImageCarousel from './MediaPostImageCarousel.jsx';
+import { formatMediaPostDate, getMediaPostExcerpt } from '../lib/mediaPosts.js';
+import StoryMediaPlayer from './StoryMediaPlayer.jsx';
 import { PublicPageShell, PublicSectionHeading } from './PublicPageShell.jsx';
 
 const TravelEvidenceSection = () => {
@@ -54,14 +54,11 @@ const TravelEvidenceSection = () => {
             key={post.id}
             className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_28px_rgba(8,27,38,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(8,27,38,0.10)]"
           >
-            <Link to={`/stories/${post.id}`} className="block">
-              <MediaPostImageCarousel
-                images={getMediaPostImageUrls(post)}
-                title={post.title}
-                className="h-56 bg-[#081B26]"
-                imageClassName="h-full w-full object-cover"
-              />
-            </Link>
+            <StoryMediaPlayer
+              post={post}
+              className="h-56"
+              linkTo={`/stories/${post.id}`}
+            />
 
             <div className="flex flex-1 flex-col p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#9A7422]">

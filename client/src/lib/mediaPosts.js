@@ -1,15 +1,67 @@
 import { resolveBackendUrl } from './api';
 
-const PLACEHOLDER_IMAGE = 'https://placehold.co/1200x900/0B1C3E/D4AF37?text=NuurPath+Story';
+const FALLBACK_STORY_IMAGE = '/hero-travel.jpg';
+
+export function extractYouTubeVideoId(url) {
+  const raw = String(url || '').trim();
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+
+    if (host === 'youtu.be') {
+      const candidate = parsed.pathname.split('/').filter(Boolean)[0] || '';
+      return /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : null;
+    }
+
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+      const vParam = parsed.searchParams.get('v');
+      if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) {
+        return vParam;
+      }
+
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      if (segments.length >= 2 && ['embed', 'shorts', 'live', 'v'].includes(segments[0])) {
+        return /^[A-Za-z0-9_-]{11}$/.test(segments[1]) ? segments[1] : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+export function getYouTubeThumbnailUrl(url) {
+  const videoId = extractYouTubeVideoId(url);
+  return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
+}
+
+export function getYouTubeEmbedUrl(url) {
+  const videoId = extractYouTubeVideoId(url);
+  return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0` : null;
+}
+
+export function hasUploadedImages(post) {
+  return Array.isArray(post?.images) && post.images.length > 0;
+}
 
 export function getMediaPostImageUrls(post) {
   const images = Array.isArray(post?.images) ? post.images : [];
 
-  if (images.length === 0) {
-    return [PLACEHOLDER_IMAGE];
+  if (images.length > 0) {
+    return images.map((image) => resolveBackendUrl(image));
   }
 
-  return images.map((image) => resolveBackendUrl(image));
+  const ytThumb = getYouTubeThumbnailUrl(post?.videoUrl);
+  if (ytThumb) {
+    return [ytThumb];
+  }
+
+  return [FALLBACK_STORY_IMAGE];
 }
 
 export function getMediaPostHeroImage(post) {

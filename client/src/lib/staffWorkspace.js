@@ -50,7 +50,7 @@ export const STAFF_WORKSPACE_SECTIONS = [
         to: '/admin/media-posts',
         label: 'Travel Stories',
         description: 'Journey highlights and departure stories.',
-        roles: ['admin'],
+        roles: ['admin', 'manager'],
       },
       {
         to: '/admin/reviews',

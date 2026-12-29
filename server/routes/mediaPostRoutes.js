@@ -578,7 +578,7 @@ router.post('/:id/interactions', softAuth, async (req, res) => {
     }
 });
 
-router.post('/', auth, requireAdmin, async (req, res) => {
+router.post('/', auth, requireAdminOrManager, async (req, res) => {
     try {
         await runUpload(packageImageUpload.array('images', MEDIA_POST_IMAGE_LIMIT), req, res);
     } catch (error) {
@@ -665,7 +665,7 @@ router.post('/', auth, requireAdmin, async (req, res) => {
     }
 });
 
-router.put('/reorder', auth, requireAdmin, async (req, res) => {
+router.put('/reorder', auth, requireAdminOrManager, async (req, res) => {
     try {
         const { orderedIds } = req.body;
         if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
@@ -691,7 +691,7 @@ router.put('/reorder', auth, requireAdmin, async (req, res) => {
     }
 });
 
-router.put('/:id', auth, requireAdmin, async (req, res) => {
+router.put('/:id', auth, requireAdminOrManager, async (req, res) => {
     try {
         await runUpload(packageImageUpload.array('images', MEDIA_POST_IMAGE_LIMIT), req, res);
     } catch (error) {

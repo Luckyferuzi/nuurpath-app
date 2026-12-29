@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios, { resolveBackendUrl } from '../lib/api';
-import { formatMediaPostInteractionLabel, formatMediaPostRelativeTime } from '../lib/mediaPosts.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import {
+  extractYouTubeVideoId,
+  formatMediaPostInteractionLabel,
+  formatMediaPostRelativeTime,
+  getYouTubeThumbnailUrl,
+  hasUploadedImages,
+} from '../lib/mediaPosts.js';
+import StoryMediaPlayer from './StoryMediaPlayer.jsx';
 import {
   StaffCardSection,
   StaffEmptyState,
@@ -11,10 +19,11 @@ import {
 } from './staff/WorkspacePrimitives.jsx';
 
 const MEDIA_POST_FILTERS = [
-  { value: 'all', label: 'All posts' },
+  { value: 'all', label: 'All' },
   { value: 'published', label: 'Published' },
   { value: 'draft', label: 'Drafts' },
-  { value: 'video', label: 'With video link' },
+  { value: 'photo', label: 'Photos' },
+  { value: 'video', label: 'Videos' },
 ];
 
 const defaultFormData = {
@@ -28,22 +37,10 @@ const defaultFormData = {
 };
 
 function matchesMediaPostFilter(post, filterValue) {
-  if (filterValue === 'all') {
-    return true;
-  }
-
-  if (filterValue === 'published') {
-    return Boolean(post?.isPublished);
-  }
-
-  if (filterValue === 'draft') {
-    return !post?.isPublished;
-  }
-
-  if (filterValue === 'video') {
-    return Boolean(String(post?.videoUrl || '').trim());
-  }
-
+  if (filterValue === 'published') return Boolean(post?.isPublished);
+  if (filterValue === 'draft') return !post?.isPublished;
+  if (filterValue === 'photo') return hasUploadedImages(post);
+  if (filterValue === 'video') return Boolean(String(post?.videoUrl || '').trim());
   return true;
 }
 
@@ -55,15 +52,9 @@ function getMediaPostFilterOptions(posts) {
 }
 
 function formatMediaPostDate(value) {
-  if (!value) {
-    return 'Recent journey';
-  }
-
+  if (!value) return 'Recent journey';
   const parsedDate = new Date(value);
-  if (Number.isNaN(parsedDate.getTime())) {
-    return 'Recent journey';
-  }
-
+  if (Number.isNaN(parsedDate.getTime())) return 'Recent journey';
   return parsedDate.toLocaleDateString();
 }
 
@@ -86,6 +77,9 @@ function buildFormDataPayload(formData, existingImages, newImages) {
 }
 
 const ManageMediaPosts = () => {
+  const { user } = useAuth();
+  const isAdmin = String(user?.role || '').toLowerCase() === 'admin';
+
   const [mediaPosts, setMediaPosts] = useState([]);
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -100,6 +94,15 @@ const ManageMediaPosts = () => {
   const [newImages, setNewImages] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [actionPostId, setActionPostId] = useState(null);
+
+  const youtubePreviewId = useMemo(
+    () => extractYouTubeVideoId(formData.videoUrl),
+    [formData.videoUrl],
+  );
+  const youtubePreviewThumb = useMemo(
+    () => getYouTubeThumbnailUrl(formData.videoUrl),
+    [formData.videoUrl],
+  );
 
   const revokeNewImagePreviews = useCallback((imagesToClear = []) => {
     imagesToClear.forEach((image) => {
@@ -116,18 +119,16 @@ const ManageMediaPosts = () => {
 
   const fetchDependencies = useCallback(async () => {
     setLoading(true);
-
     try {
       const [mediaPostsResponse, packagesResponse] = await Promise.all([
         fetchMediaPosts(),
         axios.get('/packages'),
       ]);
-
       setMediaPosts(mediaPostsResponse);
       setPackages(Array.isArray(packagesResponse.data) ? packagesResponse.data : []);
       setError(null);
     } catch (err) {
-      setError(err.response?.data?.msg || err.message || 'Failed to load travel evidence.');
+      setError(err.response?.data?.msg || err.message || 'Failed to load travel stories.');
     } finally {
       setLoading(false);
     }
@@ -137,30 +138,21 @@ const ManageMediaPosts = () => {
     fetchDependencies();
   }, [fetchDependencies]);
 
-  useEffect(() => (
-    () => {
-      revokeNewImagePreviews(newImages);
-    }
-  ), [newImages, revokeNewImagePreviews]);
+  useEffect(() => () => {
+    revokeNewImagePreviews(newImages);
+  }, [newImages, revokeNewImagePreviews]);
 
   const filteredMediaPosts = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-
     return mediaPosts.filter((post) => {
-      if (!matchesMediaPostFilter(post, mediaFilter)) {
-        return false;
-      }
-
-      if (!term) {
-        return true;
-      }
-
-      return (
-        String(post.title || '').toLowerCase().includes(term) ||
-        String(post.caption || '').toLowerCase().includes(term) ||
-        String(post.destination || '').toLowerCase().includes(term) ||
-        String(post.relatedPackage?.title || '').toLowerCase().includes(term)
-      );
+      if (!matchesMediaPostFilter(post, mediaFilter)) return false;
+      if (!term) return true;
+      return [
+        post.title,
+        post.caption,
+        post.destination,
+        post.relatedPackage?.title,
+      ].some((value) => String(value || '').toLowerCase().includes(term));
     });
   }, [mediaFilter, mediaPosts, searchTerm]);
 
@@ -190,14 +182,13 @@ const ManageMediaPosts = () => {
     setEditingMediaPostId(post.id);
     setShowForm(true);
     setMessage(null);
+    setError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleImageSelection = (event) => {
     const selectedFiles = Array.from(event.target.files || []);
-    if (selectedFiles.length === 0) {
-      return;
-    }
+    if (selectedFiles.length === 0) return;
 
     const previewImages = selectedFiles.map((file) => ({
       file,
@@ -205,7 +196,7 @@ const ManageMediaPosts = () => {
       key: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`,
     }));
 
-    setNewImages((currentImages) => [...currentImages, ...previewImages]);
+    setNewImages((currentImages) => [...currentImages, ...previewImages].slice(0, 8));
     event.target.value = '';
   };
 
@@ -219,7 +210,6 @@ const ManageMediaPosts = () => {
       if (imageToRemove?.previewUrl) {
         window.URL.revokeObjectURL(imageToRemove.previewUrl);
       }
-
       return currentImages.filter((image) => image.key !== imageKey);
     });
   };
@@ -230,34 +220,37 @@ const ManageMediaPosts = () => {
     setError(null);
     setMessage(null);
 
+    if (existingImages.length === 0 && newImages.length === 0 && !formData.videoUrl.trim()) {
+      setError('Add at least one photo or paste a YouTube video link before posting.');
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const payload = buildFormDataPayload(formData, existingImages, newImages);
-
       if (editingMediaPostId) {
         await axios.put(`/media-posts/${editingMediaPostId}`, payload, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        setMessage({ type: 'success', text: 'Travel evidence post updated successfully.' });
+        setMessage({ type: 'success', text: 'Travel story updated.' });
       } else {
         await axios.post('/media-posts', payload, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        setMessage({ type: 'success', text: 'Travel evidence post created successfully.' });
+        setMessage({ type: 'success', text: 'Travel story posted.' });
       }
 
       const refreshedMediaPosts = await fetchMediaPosts();
       setMediaPosts(refreshedMediaPosts);
       resetForm();
     } catch (err) {
-      setError(err.response?.data?.msg || err.message || 'Failed to save travel evidence post.');
+      setError(err.response?.data?.msg || err.message || 'Failed to save travel story.');
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (postId) => {
-    if (!window.confirm('Are you sure you want to delete this travel evidence post?')) {
-      return;
-    }
+    if (!isAdmin || !window.confirm('Delete this travel story?')) return;
 
     setActionPostId(postId);
     setError(null);
@@ -266,13 +259,10 @@ const ManageMediaPosts = () => {
     try {
       await axios.delete(`/media-posts/${postId}`);
       setMediaPosts((currentPosts) => currentPosts.filter((post) => post.id !== postId));
-      setMessage({ type: 'success', text: 'Travel evidence post deleted successfully.' });
-
-      if (editingMediaPostId === postId) {
-        resetForm();
-      }
+      setMessage({ type: 'success', text: 'Travel story deleted.' });
+      if (editingMediaPostId === postId) resetForm();
     } catch (err) {
-      setError(err.response?.data?.msg || err.message || 'Failed to delete travel evidence post.');
+      setError(err.response?.data?.msg || err.message || 'Failed to delete travel story.');
     } finally {
       setActionPostId(null);
     }
@@ -280,31 +270,24 @@ const ManageMediaPosts = () => {
 
   const handleMove = async (postId, direction) => {
     const currentIndex = mediaPosts.findIndex((post) => post.id === postId);
-    if (currentIndex === -1) {
-      return;
-    }
-
     const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-    if (targetIndex < 0 || targetIndex >= mediaPosts.length) {
-      return;
-    }
+    if (currentIndex === -1 || targetIndex < 0 || targetIndex >= mediaPosts.length) return;
 
     const reorderedPosts = [...mediaPosts];
     const [movedPost] = reorderedPosts.splice(currentIndex, 1);
     reorderedPosts.splice(targetIndex, 0, movedPost);
-    const orderedIds = reorderedPosts.map((post) => post.id);
-
-    setActionPostId(postId);
     setMediaPosts(reorderedPosts);
+    setActionPostId(postId);
     setError(null);
 
     try {
-      await axios.put('/media-posts/reorder', { orderedIds });
-      setMessage({ type: 'success', text: 'Travel evidence order updated.' });
+      await axios.put('/media-posts/reorder', {
+        orderedIds: reorderedPosts.map((post) => post.id),
+      });
+      setMessage({ type: 'success', text: 'Story order updated.' });
     } catch (err) {
-      setError(err.response?.data?.msg || err.message || 'Failed to reorder travel evidence.');
-      const refreshedMediaPosts = await fetchMediaPosts();
-      setMediaPosts(refreshedMediaPosts);
+      setMediaPosts(mediaPosts);
+      setError(err.response?.data?.msg || err.message || 'Failed to reorder stories.');
     } finally {
       setActionPostId(null);
     }
@@ -334,7 +317,7 @@ const ManageMediaPosts = () => {
       setMediaPosts(refreshedMediaPosts);
       setMessage({
         type: 'success',
-        text: !post.isPublished ? 'Travel evidence is now published on the homepage.' : 'Travel evidence has been moved back to draft.',
+        text: !post.isPublished ? 'Story is now live on the homepage and Stories page.' : 'Moved back to drafts.',
       });
     } catch (err) {
       setError(err.response?.data?.msg || err.message || 'Failed to update publish status.');
@@ -344,14 +327,14 @@ const ManageMediaPosts = () => {
   };
 
   if (loading) {
-    return <div className="p-10 text-center text-sm text-gray-500">Loading travel evidence...</div>;
+    return <div className="p-10 text-center text-sm text-[#4A5A53]">Loading travel stories...</div>;
   }
 
   return (
     <StaffPageShell
       eyebrow="Catalog & Publishing"
       title="Travel Stories"
-      description="Share departure updates and real journey highlights shown publicly on the homepage and Stories page."
+      description="Post real journey photos and YouTube videos shown on the homepage and Stories page."
       actions={(
         <button
           type="button"
@@ -359,12 +342,13 @@ const ManageMediaPosts = () => {
             if (showForm) {
               resetForm();
             } else {
+              setError(null);
               setShowForm(true);
             }
           }}
-          className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#094c30]"
+          className="rounded-full bg-[#081B26] px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5D3B]"
         >
-          {showForm ? 'Close Form' : '+ Add Story'}
+          {showForm ? 'Close Composer' : '+ New Story Post'}
         </button>
       )}
     >
@@ -373,387 +357,364 @@ const ManageMediaPosts = () => {
           {error}
         </div>
       )}
+
       {message && (
-        <div className={`rounded-xl px-4 py-3 text-sm ${message.type === 'success' ? 'border border-emerald-200 bg-emerald-50 text-[#0B5D3B]' : 'border border-red-200 bg-red-50 text-red-700'}`}>
-          {message.text}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#0B5D3B]">
+          <span>{message.text}</span>
+          <button type="button" onClick={() => setMessage(null)} className="text-xs underline">
+            Dismiss
+          </button>
         </div>
       )}
 
       {showForm && (
         <StaffCardSection
-          title={editingMediaPostId ? 'Edit Travel Evidence' : 'Create Travel Evidence'}
-          description="Images are stored in Neon-backed storage for this project size. Larger video stories should stay as external links, such as YouTube."
+          title={editingMediaPostId ? 'Edit Story Post' : 'New Story Post'}
+          description="Attach photos and/or a YouTube link. YouTube videos stream directly from YouTube without slowing down the website."
         >
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">Title</span>
+          <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_320px]">
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#4A5A53]">
+                  Story Headline *
+                </label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(event) => setFormData({ ...formData, title: event.target.value })}
                   required
-                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
+                  placeholder="e.g. October Umrah Group Arrival in Madinah"
+                  className="w-full rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-sm text-[#081B26] focus:border-[#081B26] focus:bg-white focus:outline-none"
                 />
-              </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">Destination or story label</span>
-                <input
-                  type="text"
-                  value={formData.destination}
-                  onChange={(event) => setFormData({ ...formData, destination: event.target.value })}
-                  placeholder="Makkah, Madinah, Zanzibar, Kigali..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-                />
-              </label>
-              <label className="block lg:col-span-2">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">Caption</span>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#4A5A53]">
+                  Story Update / Caption *
+                </label>
                 <textarea
+                  rows={4}
                   value={formData.caption}
                   onChange={(event) => setFormData({ ...formData, caption: event.target.value })}
                   required
-                  placeholder="Explain what happened, what the traveler experienced, or what this evidence proves."
-                  className="h-32 w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
+                  placeholder="Share what took place—hotel check-in, Ziyarah moments, group reflections, or traveler experience."
+                  className="w-full rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2.5 text-sm text-[#081B26] focus:border-[#081B26] focus:bg-white focus:outline-none"
                 />
-              </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">Event date</span>
-                <input
-                  type="date"
-                  value={formData.eventDate}
-                  onChange={(event) => setFormData({ ...formData, eventDate: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">Related package</span>
-                <select
-                  value={formData.relatedPackageId}
-                  onChange={(event) => setFormData({ ...formData, relatedPackageId: event.target.value })}
-                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-                >
-                  <option value="">Not linked to a package</option>
-                  {packages.map((pkg) => (
-                    <option key={pkg.id} value={pkg.id}>{pkg.title}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="block lg:col-span-2">
-                <span className="mb-2 block text-sm font-semibold text-gray-700">External video link</span>
-                <input
-                  type="url"
-                  value={formData.videoUrl}
-                  onChange={(event) => setFormData({ ...formData, videoUrl: event.target.value })}
-                  placeholder="https://www.youtube.com/watch?v=..."
-                  className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-                />
-              </label>
+              </div>
+
+              <div className="space-y-4 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-4">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26]">
+                        Photo Evidence
+                      </span>
+                      <p className="text-xs text-[#6D7C75]">Up to 8 real journey photos (JPG, PNG, WebP).</p>
+                    </div>
+                    <label className="cursor-pointer rounded-full border border-[#081B26] bg-white px-4 py-1.5 text-xs font-semibold text-[#081B26] transition hover:bg-[#081B26] hover:text-white">
+                      + Add Photos
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={handleImageSelection}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {(existingImages.length > 0 || newImages.length > 0) && (
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {existingImages.map((imageUrl) => (
+                        <div key={imageUrl} className="overflow-hidden rounded-xl border border-[#E4E8E5] bg-white">
+                          <img src={resolveBackendUrl(imageUrl)} alt="Story attachment" className="h-24 w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => removeExistingImage(imageUrl)}
+                            className="w-full border-t border-[#E4E8E5] py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                      {newImages.map((image) => (
+                        <div key={image.key} className="overflow-hidden rounded-xl border border-[#E4E8E5] bg-white">
+                          <img src={image.previewUrl} alt="New upload preview" className="h-24 w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => removeNewImage(image.key)}
+                            className="w-full border-t border-[#E4E8E5] py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-[#E4E8E5] pt-4">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26]">
+                    Video Evidence (YouTube Link)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.videoUrl}
+                    onChange={(event) => setFormData({ ...formData, videoUrl: event.target.value })}
+                    placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                    className="w-full rounded-xl border border-[#E4E8E5] bg-white px-3.5 py-2.5 text-sm text-[#081B26] focus:border-[#081B26] focus:outline-none"
+                  />
+
+                  {youtubePreviewId ? (
+                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white p-2.5">
+                      <img
+                        src={youtubePreviewThumb}
+                        alt="YouTube thumbnail preview"
+                        className="h-14 w-24 shrink-0 rounded-lg object-cover"
+                      />
+                      <div className="min-w-0">
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#0B5D3B]">
+                          YouTube Ready · Embedded on YouTube servers
+                        </span>
+                        <p className="mt-1 truncate text-xs text-[#4A5A53]">
+                          Plays directly on the homepage and story page only when clicked.
+                        </p>
+                      </div>
+                    </div>
+                  ) : formData.videoUrl.trim() ? (
+                    <p className="mt-2 text-xs text-[#6D7C75]">
+                      External link saved. For inline playback on the homepage, use a standard YouTube (`youtube.com` or `youtu.be`) link.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-[1.5rem] border border-[#E4E8E5] bg-[#F7F8F6] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-4">
+              <div className="space-y-3.5">
                 <div>
-                  <h3 className="text-lg font-black text-[#081B26]">Images</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#52626D]">
-                    Upload proof photos, traveler moments, or destination highlights. Keep bigger videos as external links.
-                  </p>
-                </div>
-                <label className="rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white">
-                  Add Images
+                  <label className="mb-1 block text-xs font-semibold text-[#081B26]">Location</label>
                   <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    onChange={handleImageSelection}
-                    className="hidden"
+                    type="text"
+                    value={formData.destination}
+                    onChange={(event) => setFormData({ ...formData, destination: event.target.value })}
+                    placeholder="Makkah, Madinah, Zanzibar..."
+                    className="w-full rounded-xl border border-[#E4E8E5] bg-white px-3.5 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:outline-none"
                   />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#081B26]">Story Date</label>
+                  <input
+                    type="date"
+                    value={formData.eventDate}
+                    onChange={(event) => setFormData({ ...formData, eventDate: event.target.value })}
+                    className="w-full rounded-xl border border-[#E4E8E5] bg-white px-3.5 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#081B26]">Related Package (optional)</label>
+                  <select
+                    value={formData.relatedPackageId}
+                    onChange={(event) => setFormData({ ...formData, relatedPackageId: event.target.value })}
+                    className="w-full rounded-xl border border-[#E4E8E5] bg-white px-3.5 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:outline-none"
+                  >
+                    <option value="">None</option>
+                    {packages.map((pkg) => (
+                      <option key={pkg.id} value={pkg.id}>{pkg.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <label className="flex items-start gap-2.5 rounded-xl border border-[#E4E8E5] bg-white p-3 text-xs font-semibold text-[#081B26]">
+                  <input
+                    type="checkbox"
+                    checked={formData.isPublished}
+                    onChange={(event) => setFormData({ ...formData, isPublished: event.target.checked })}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B5D3B]"
+                  />
+                  <span>Publish immediately on homepage &amp; Stories page</span>
                 </label>
               </div>
 
-              {(existingImages.length > 0 || newImages.length > 0) ? (
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {existingImages.map((imageUrl) => (
-                    <div key={imageUrl} className="overflow-hidden rounded-[1.25rem] border border-[#ece4d2] bg-white">
-                      <img src={resolveBackendUrl(imageUrl)} alt="Existing travel evidence" className="h-40 w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => removeExistingImage(imageUrl)}
-                        className="w-full border-t border-[#ece4d2] px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                  {newImages.map((image) => (
-                    <div key={image.key} className="overflow-hidden rounded-[1.25rem] border border-[#ece4d2] bg-white">
-                      <img src={image.previewUrl} alt="New travel evidence" className="h-40 w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => removeNewImage(image.key)}
-                        className="w-full border-t border-[#ece4d2] px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-[#52626D]">
-                  No images selected yet. Add at least one image or provide a video link before saving.
-                </p>
-              )}
-            </div>
-
-            <label className="inline-flex items-center gap-3 text-sm font-semibold text-[#081B26]">
-              <input
-                type="checkbox"
-                checked={formData.isPublished}
-                onChange={(event) => setFormData({ ...formData, isPublished: event.target.checked })}
-                className="h-4 w-4 rounded border-gray-300 text-[#081B26] focus:ring-[#9A7422]"
-              />
-              Publish this post on the homepage immediately
-            </label>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-full bg-[#081B26] px-6 py-3 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-[#0D2B3E] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {submitting ? 'Saving...' : editingMediaPostId ? 'Save Travel Evidence' : 'Create Travel Evidence'}
-              </button>
-              <button
-                type="button"
-                onClick={resetForm}
-                className="rounded-full border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-              >
-                Cancel
-              </button>
+              <div className="space-y-2 border-t border-[#E4E8E5] pt-3">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-full bg-[#081B26] py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:opacity-60"
+                >
+                  {submitting ? 'Saving...' : editingMediaPostId ? 'Save Changes' : formData.isPublished ? 'Publish Story' : 'Save Draft'}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="w-full rounded-full border border-[#E4E8E5] bg-white py-2 text-xs font-semibold text-[#4A5A53] hover:text-[#081B26]"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           </form>
         </StaffCardSection>
       )}
 
-      <StaffCardSection
-        title="Filter and Search"
-        description="Switch between published stories, drafts, and video-linked posts before narrowing to a destination or package."
-      >
-        <div className="space-y-4">
+      <StaffCardSection>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <StaffFilterPills
             options={getMediaPostFilterOptions(mediaPosts)}
             value={mediaFilter}
             onChange={setMediaFilter}
           />
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-gray-700">Search travel evidence</span>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search by title, caption, package, or destination..."
-              className="w-full rounded-2xl border border-gray-300 bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-            />
-          </label>
-        </div>
-      </StaffCardSection>
-
-      <StaffCardSection
-        title="Published and Draft Stories"
-        description="Use the order controls to shape homepage storytelling, then watch replies, likes, and video interest without leaving this workspace."
-      >
-        {filteredMediaPosts.length === 0 ? (
-          <StaffEmptyState
-            title="No travel evidence matches this view"
-            description="Try another filter, widen your search, or create the first proof post to begin building the public evidence section."
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search stories..."
+            className="w-full rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-2 text-sm text-[#081B26] focus:border-[#081B26] focus:bg-white focus:outline-none md:w-64"
           />
-        ) : (
-          <div className="grid gap-5 xl:grid-cols-2">
-            {filteredMediaPosts.map((post) => {
-              const currentIndex = mediaPosts.findIndex((item) => item.id === post.id);
-              const isFirst = currentIndex === 0;
-              const isLast = currentIndex === mediaPosts.length - 1;
-              const heroImage = post.heroImage || post.images?.[0];
+        </div>
 
-              return (
-                <article key={post.id} className="overflow-hidden rounded-[1.75rem] border border-[#E4E8E5] bg-white shadow-sm">
-                  <div className="relative h-64 bg-[#081B26]/10">
-                    {heroImage ? (
-                      <img
-                        src={resolveBackendUrl(heroImage)}
-                        alt={post.title}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-sm font-semibold text-[#52626D]">
-                        No image uploaded yet
-                      </div>
-                    )}
-                    <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#081B26]">
-                        Order #{currentIndex + 1}
-                      </span>
-                      <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] ${post.isPublished ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-                        {post.isPublished ? 'Published' : 'Draft'}
-                      </span>
-                    </div>
-                  </div>
+        <div className="mt-5">
+          {filteredMediaPosts.length === 0 ? (
+            <StaffEmptyState
+              title="No travel stories yet"
+              description="Post your first real photo update or YouTube video story to feature on the website."
+              action={(
+                <button
+                  type="button"
+                  onClick={() => setShowForm(true)}
+                  className="rounded-full bg-[#081B26] px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white"
+                >
+                  + New Story Post
+                </button>
+              )}
+            />
+          ) : (
+            <div className="grid gap-5 xl:grid-cols-2">
+              {filteredMediaPosts.map((post) => {
+                const currentIndex = mediaPosts.findIndex((item) => item.id === post.id);
+                const isFirst = currentIndex === 0;
+                const isLast = currentIndex === mediaPosts.length - 1;
+                const hasPhotos = hasUploadedImages(post);
+                const hasVideo = Boolean(post.videoUrl);
 
-                  <div className="p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="text-xs font-black uppercase tracking-[0.2em] text-[#9A7422]">
-                          {formatMediaPostDate(post.eventDate || post.createdAt)}
+                return (
+                  <article key={post.id} className="overflow-hidden rounded-2xl border border-[#E4E8E5] bg-white shadow-xs">
+                    <StoryMediaPlayer post={post} className="h-52" />
+
+                    <div className="p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#9A7422]">
+                          <span>#{currentIndex + 1}</span>
+                          <span>·</span>
+                          <span>{formatMediaPostDate(post.eventDate || post.createdAt)}</span>
+                          {post.destination && <span>· {post.destination}</span>}
                         </div>
-                        <h3 className="mt-2 text-2xl font-black text-[#081B26]">{post.title}</h3>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StaffInfoPill tone={post.isPublished ? 'accent' : 'warm'}>
+                            {post.isPublished ? 'Published' : 'Draft'}
+                          </StaffInfoPill>
+                          {hasPhotos && <StaffInfoPill tone="neutral">{post.images.length} photo{post.images.length === 1 ? '' : 's'}</StaffInfoPill>}
+                          {hasVideo && <StaffInfoPill tone="info">Video</StaffInfoPill>}
+                        </div>
                       </div>
+
+                      <h3 className="font-display mt-2.5 text-xl font-semibold text-[#081B26]">{post.title}</h3>
                       {post.relatedPackage?.title && (
-                        <span className="rounded-full bg-[#C49A3D]/20 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#9A7422]">
-                          {post.relatedPackage.title}
-                        </span>
+                        <p className="mt-1 text-xs font-medium text-[#0B5D3B]">Package: {post.relatedPackage.title}</p>
                       )}
-                    </div>
+                      <p className="mt-2 text-sm leading-6 text-[#52626D]">{post.caption}</p>
 
-                    <p className="mt-4 text-sm leading-7 text-[#52626D]">
-                      {post.caption}
-                    </p>
+                      <div className="mt-3 flex flex-wrap gap-4 border-t border-[#E4E8E5] pt-3 text-xs text-[#6D7C75]">
+                        <span>{post.engagement?.likes || 0} likes</span>
+                        <span>{post.engagement?.comments || 0} comments</span>
+                        <span>{post.engagement?.videoViews || 0} video plays</span>
+                      </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {post.destination && (
-                        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700">
-                          {post.destination}
-                        </span>
+                      {(post.recentComments?.length > 0 || post.recentInteractions?.length > 0) && (
+                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                          {post.recentComments?.slice(0, 1).map((comment) => (
+                            <div key={comment.id} className="rounded-xl bg-[#F7F8F6] px-3 py-2 text-xs">
+                              <span className="font-semibold text-[#081B26]">{comment.authorDisplayName || comment.authorName}: </span>
+                              <span className="text-[#52626D]">{comment.message}</span>
+                              <div className="mt-0.5 text-[10px] text-[#7A8791]">{formatMediaPostRelativeTime(comment.createdAt)}</div>
+                            </div>
+                          ))}
+                          {post.recentInteractions?.slice(0, 1).map((interaction) => (
+                            <div key={interaction.id} className="rounded-xl bg-[#F7F8F6] px-3 py-2 text-xs">
+                              <span className="font-semibold text-[#081B26]">{interaction.actorName}</span>{' '}
+                              <span className="text-[#52626D]">{formatMediaPostInteractionLabel(interaction.type)}</span>
+                              <div className="mt-0.5 text-[10px] text-[#7A8791]">{formatMediaPostRelativeTime(interaction.createdAt)}</div>
+                            </div>
+                          ))}
+                        </div>
                       )}
-                      <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700">
-                        {post.images?.length || 0} image{post.images?.length === 1 ? '' : 's'}
-                      </span>
-                      {post.videoUrl && (
-                        <a
-                          href={post.videoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full bg-[#081B26] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#0D2B3E]"
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        {post.isPublished && (
+                          <Link
+                            to={`/stories/${post.id}`}
+                            className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
+                          >
+                            View Public ↗
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(post)}
+                          className="rounded-full bg-[#081B26] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0D2B3E]"
                         >
-                          Watch video
-                        </a>
-                      )}
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePublishToggle(post)}
+                          disabled={actionPostId === post.id}
+                          className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081B26] hover:border-[#081B26] disabled:opacity-50"
+                        >
+                          {post.isPublished ? 'Unpublish' : 'Publish'}
+                        </button>
+                        {mediaFilter === 'all' && !searchTerm && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleMove(post.id, 'up')}
+                              disabled={isFirst || actionPostId === post.id}
+                              className="rounded-lg border border-[#E4E8E5] bg-white px-2.5 py-1 text-xs font-semibold text-[#081B26] disabled:opacity-40"
+                              title="Move up"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMove(post.id, 'down')}
+                              disabled={isLast || actionPostId === post.id}
+                              className="rounded-lg border border-[#E4E8E5] bg-white px-2.5 py-1 text-xs font-semibold text-[#081B26] disabled:opacity-40"
+                              title="Move down"
+                            >
+                              ↓
+                            </button>
+                          </>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(post.id)}
+                            disabled={actionPostId === post.id}
+                            className="ml-auto rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </div>
-
-                    <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
-                        <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Likes</div>
-                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.likes || 0}</div>
-                      </div>
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
-                        <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Comments</div>
-                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.comments || 0}</div>
-                      </div>
-                      <div className="rounded-[1.1rem] border border-[#ece4d2] bg-[#F7F8F6] px-4 py-3">
-                        <div className="text-[11px] font-black uppercase tracking-[0.16em] text-[#7a828f]">Video Opens</div>
-                        <div className="mt-2 text-2xl font-black text-[#081B26]">{post.engagement?.videoViews || 0}</div>
-                      </div>
-                    </div>
-
-                    {(post.recentComments?.length > 0 || post.recentInteractions?.length > 0) ? (
-                      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#F7F8F6] p-4">
-                          <div className="flex items-center justify-between gap-3">
-                            <h4 className="text-sm font-black text-[#081B26]">Latest replies</h4>
-                            <StaffInfoPill tone="warm">{post.engagement?.comments || 0}</StaffInfoPill>
-                          </div>
-                          <div className="mt-3 space-y-3">
-                            {post.recentComments?.length ? post.recentComments.map((comment) => (
-                              <div key={comment.id} className="rounded-[1rem] border border-white bg-white px-3 py-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-sm font-black text-[#081B26]">{comment.authorDisplayName || comment.authorName}</span>
-                                  <span className="text-xs text-[#7a828f]">{formatMediaPostRelativeTime(comment.createdAt)}</span>
-                                </div>
-                                <p className="mt-2 text-sm leading-6 text-[#52626D]">{comment.message}</p>
-                              </div>
-                            )) : (
-                              <p className="text-sm leading-6 text-[#52626D]">No replies yet on this story.</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="rounded-[1.25rem] border border-[#ece4d2] bg-[#F7F8F6] p-4">
-                          <div className="flex items-center justify-between gap-3">
-                            <h4 className="text-sm font-black text-[#081B26]">Recent activity</h4>
-                            <StaffInfoPill tone="accent">
-                              {(post.engagement?.likes || 0) + (post.engagement?.videoViews || 0)}
-                            </StaffInfoPill>
-                          </div>
-                          <div className="mt-3 space-y-3">
-                            {post.recentInteractions?.length ? post.recentInteractions.map((interaction) => (
-                              <div key={interaction.id} className="rounded-[1rem] border border-white bg-white px-3 py-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-sm font-black text-[#081B26]">{interaction.actorName}</span>
-                                  <span className="text-xs text-[#7a828f]">{formatMediaPostRelativeTime(interaction.createdAt)}</span>
-                                </div>
-                                <p className="mt-2 text-sm leading-6 text-[#52626D]">
-                                  {formatMediaPostInteractionLabel(interaction.type)}
-                                </p>
-                              </div>
-                            )) : (
-                              <p className="text-sm leading-6 text-[#52626D]">No likes or video opens tracked yet.</p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="mt-5 flex flex-wrap gap-3">
-                      <Link
-                        to={`/stories/${post.id}`}
-                        className="rounded-full border border-[#DCE2DE] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#F7F8F6]"
-                      >
-                        Preview Story
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleEdit(post)}
-                        className="rounded-full bg-[#081B26] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0D2B3E]"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePublishToggle(post)}
-                        disabled={actionPostId === post.id}
-                        className="rounded-full border border-[#081B26] px-4 py-2 text-sm font-bold text-[#081B26] transition hover:bg-[#081B26] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {post.isPublished ? 'Move to Draft' : 'Publish'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMove(post.id, 'up')}
-                        disabled={isFirst || actionPostId === post.id}
-                        className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Move Up
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMove(post.id, 'down')}
-                        disabled={isLast || actionPostId === post.id}
-                        className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Move Down
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(post.id)}
-                        disabled={actionPostId === post.id}
-                        className="rounded-full border border-red-200 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </StaffCardSection>
     </StaffPageShell>
   );

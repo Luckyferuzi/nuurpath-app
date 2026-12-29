@@ -125,6 +125,7 @@ function AppFrame() {
                 <Route path="consultations" element={<RequestsWorkspace defaultTab="consultations" />} />
                 <Route path="notifications" element={<StaffNotificationsPage />} />
                 <Route path="reviews" element={<ManageReviews />} />
+                <Route path="media-posts" element={<ManageMediaPosts />} />
                 <Route path="chat" element={<ChatComponent />} />
                 <Route
                   element={(
@@ -139,7 +140,6 @@ function AppFrame() {
                   <Route path="users" element={<ManageUsers />} />
                   <Route path="services" element={<ManageServices />} />
                   <Route path="packages" element={<ManagePackages />} />
-                  <Route path="media-posts" element={<ManageMediaPosts />} />
                   <Route path="newsletter" element={<ManageNewsletter />} />
                   <Route path="settings" element={<SiteSettingsAdmin />} />
                 </Route>
