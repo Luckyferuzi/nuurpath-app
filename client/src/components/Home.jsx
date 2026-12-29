@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { resolveBackendUrl } from '../lib/api';
 import {
   formatPackagePrice,
@@ -78,6 +78,65 @@ const CARE_PRINCIPLES = [
   },
 ];
 
+const SUPPLEMENTAL_SERVICE_DESKS = [
+  {
+    key: 'flight',
+    title: 'Flight Ticketing & Global Routes',
+    description: 'Clear airline fare quotes for East Africa, Middle East, Asia, and Europe with seat and baggage options explained upfront.',
+    ctaLabel: 'Request Flight Quote',
+    to: '/book-flight',
+    dotColor: 'bg-[#0B5694]',
+  },
+  {
+    key: 'visa',
+    title: 'Visa & Embassy Assistance',
+    description: 'Document checklists, form review, and submission follow-up for Umrah, Hajj, tourist, business, and study visas.',
+    ctaLabel: 'Start Visa Guidance',
+    to: '/services/request',
+    dotColor: 'bg-[#C49A3D]',
+  },
+  {
+    key: 'passport',
+    title: 'Passport & Travel Readiness',
+    description: 'Practical help preparing new or renewed passport files, minimum validity checks, and required supporting records.',
+    ctaLabel: 'Request Passport Help',
+    to: '/services/request',
+    dotColor: 'bg-[#C49A3D]',
+  },
+  {
+    key: 'holiday',
+    title: 'Tailored Halal Holidays',
+    description: 'Family and small-group itineraries across Zanzibar, Serengeti, Turkey, Dubai, and beyond with halal-conscious stays.',
+    ctaLabel: 'Plan Custom Trip',
+    to: '/book-consultation',
+    dotColor: 'bg-[#0B5D3B]',
+  },
+];
+
+const SIGNATURE_PROGRAMMES = [
+  {
+    eyebrow: 'Spiritual & Practical Preparation',
+    title: 'Pre-Umrah & Hajj Classes',
+    text: 'Travel with clarity—our sheikhs walk pilgrims through step-by-step rituals, Ihram guidance, and practical group logistics before departure.',
+    to: '/about',
+    cta: 'Meet Our Scholars →',
+  },
+  {
+    eyebrow: 'Dedicated Women’s Desk',
+    title: 'Sisters in Nuur',
+    text: 'A respectful space offering private advice, revert mentorship, and women-centered Umrah and holiday group departures.',
+    to: '/book-consultation',
+    cta: 'Book Private Session →',
+  },
+  {
+    eyebrow: 'How Arrangement Works',
+    title: '1. Inquire · 2. Review · 3. Confirm',
+    text: 'Send a request with zero online card traps. Our Dar es Salaam and Bukoba consultants check availability and follow up directly on WhatsApp.',
+    to: '/contact',
+    cta: 'Dar es Salaam & Bukoba →',
+  },
+];
+
 function isPilgrimagePackage(pkg) {
   const combined = `${pkg?.type || ''} ${pkg?.title || ''} ${pkg?.destination || ''}`.toLowerCase();
   return combined.includes('umrah') || combined.includes('hajj') || combined.includes('makkah') || combined.includes('madinah');
@@ -92,9 +151,7 @@ const Home = () => {
     packagesLoading,
   } = usePublicContent();
 
-  const navigate = useNavigate();
   const [heroMode, setHeroMode] = useState('pilgrimage');
-  const [finderDesk, setFinderDesk] = useState('/packages?category=pilgrimage');
 
   const hero = siteConfig?.hero || {};
 
@@ -117,8 +174,32 @@ const Home = () => {
     return base.slice(0, 3);
   }, [featuredPackages, packages]);
 
-  const extraServices = useMemo(() => {
-    return (services || []).slice(0, 4);
+  const beyondServiceRows = useMemo(() => {
+    const liveRows = (services || []).slice(0, 4).map((service) => {
+      const intent = getServiceIntent(service);
+      const dotColor = intent === 'visa' || intent === 'passport' || intent === 'document'
+        ? 'bg-[#C49A3D]'
+        : intent === 'flight'
+          ? 'bg-[#0B5694]'
+          : 'bg-[#0B5D3B]';
+      return {
+        key: `live-${service.id}`,
+        intent,
+        title: service.title,
+        description: getServicePublicDescription(service),
+        ctaLabel: getServiceCtaLabel(service),
+        to: getServiceEntryPath(service),
+        dotColor,
+      };
+    });
+
+    if (liveRows.length >= 4) {
+      return liveRows;
+    }
+
+    const coveredIntents = new Set(liveRows.map((row) => row.intent));
+    const additions = SUPPLEMENTAL_SERVICE_DESKS.filter((desk) => !coveredIntents.has(desk.key));
+    return [...liveRows, ...additions].slice(0, 4);
   }, [services]);
 
   const getPackageImage = (pkg) => {
@@ -214,41 +295,8 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 2. Calm Quick Desk Finder + Four-Desk Navigation Band */}
-      <section className="border-b border-[#E4E8E5] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-[#081B26]">Where are you headed?</h2>
-              <p className="mt-0.5 text-sm text-[#52626D]">Select the travel desk you need and begin with direct human guidance.</p>
-            </div>
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
-              <label className="sr-only" htmlFor="home-desk-finder">Select NuurPath service</label>
-              <select
-                id="home-desk-finder"
-                value={finderDesk}
-                onChange={(e) => setFinderDesk(e.target.value)}
-                className="w-full rounded-xl border border-[#D7DFDA] bg-[#F7F8F6] px-4 py-3 text-sm font-medium text-[#081B26] focus:border-[#0B5694] focus:bg-white focus:outline-none sm:min-w-[270px]"
-              >
-                <option value="/packages?category=pilgrimage">Hajj &amp; Umrah Programmes</option>
-                <option value="/packages?category=travel">Halal Holidays &amp; Tours</option>
-                <option value="/book-flight">Flight Ticketing Quote</option>
-                <option value="/services/request">Visas &amp; Passport Assistance</option>
-                <option value="/book-consultation">Private Consultation / Sisters in Nuur</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => navigate(finderDesk)}
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#081B26] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B5D3B]"
-              >
-                Continue ↗
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#081B26] text-white">
+      {/* 2. Borderless Four-Desk Quick Navigation Band */}
+      <section className="border-t border-white/10 bg-[#081B26] text-white">
         <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:px-8">
           {HERO_STRIP_DESKS.map((desk) => (
             <Link
@@ -416,40 +464,30 @@ const Home = () => {
               Whether you only need an airfare quote, Umrah or tourist visa processing, or passport guidance, our dedicated travel desk responds personally—without complicated portals.
             </p>
 
-            {extraServices.length > 0 && (
-              <div className="mt-8 divide-y divide-[#E4E8E5] border-y border-[#E4E8E5]">
-                {extraServices.map((service) => {
-                  const intent = getServiceIntent(service);
-                  const dotColor = intent === 'visa' || intent === 'passport' || intent === 'document'
-                    ? 'bg-[#C49A3D]'
-                    : intent === 'flight'
-                      ? 'bg-[#0B5694]'
-                      : 'bg-[#0B5D3B]';
-                  return (
-                    <Link
-                      key={service.id}
-                      to={getServiceEntryPath(service)}
-                      className="group flex flex-col gap-2 py-4 transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:pl-1.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2.5">
-                          <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
-                          <h3 className="text-sm font-semibold text-[#081B26] group-hover:text-[#0B5694]">
-                            {service.title}
-                          </h3>
-                        </div>
-                        <p className="mt-1 line-clamp-2 pl-4 text-xs leading-5 text-[#52626D]">
-                          {getServicePublicDescription(service)}
-                        </p>
-                      </div>
-                      <span className="shrink-0 pl-4 text-xs font-semibold text-[#0B5694] sm:pl-0">
-                        {getServiceCtaLabel(service)} →
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+            <div className="mt-8 divide-y divide-[#E4E8E5] border-y border-[#E4E8E5]">
+              {beyondServiceRows.map((service) => (
+                <Link
+                  key={service.key}
+                  to={service.to}
+                  className="group flex flex-col gap-2 py-4 transition sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:pl-1.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`h-2 w-2 rounded-full shrink-0 ${service.dotColor}`} aria-hidden="true" />
+                      <h3 className="text-sm font-semibold text-[#081B26] group-hover:text-[#0B5694]">
+                        {service.title}
+                      </h3>
+                    </div>
+                    <p className="mt-1 pl-4 text-xs leading-5 text-[#52626D]">
+                      {service.description}
+                    </p>
+                  </div>
+                  <span className="shrink-0 pl-4 text-xs font-semibold text-[#0B5694] sm:pl-0">
+                    {service.ctaLabel} →
+                  </span>
+                </Link>
+              ))}
+            </div>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
@@ -469,16 +507,16 @@ const Home = () => {
         </div>
       </PublicPageShell>
 
-      {/* 5. Care Principles (Pure Typography + Top Accent Rules, No Card Boxes) */}
-      <PublicPageShell background="stone" contentClassName="py-16 sm:py-20">
+      {/* 5. Care Principles & Signature Preparation */}
+      <PublicPageShell background="stone" contentClassName="py-14 sm:py-16">
         <PublicSectionHeading
           eyebrow="Our Commitment"
           title="Why travelers trust NuurPath"
         />
 
-        <div className="mt-10 grid gap-10 md:grid-cols-3">
+        <div className="mt-8 grid gap-8 md:grid-cols-3 lg:gap-10">
           {CARE_PRINCIPLES.map((item, idx) => (
-            <div key={item.title} className={`${item.rule} pt-6`}>
+            <div key={item.title} className={`${item.rule} pt-5`}>
               <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${item.tagColor}`}>
                 0{idx + 1}
               </p>
@@ -493,12 +531,35 @@ const Home = () => {
         </div>
       </PublicPageShell>
 
+      <PublicPageShell background="white" contentClassName="py-14 sm:py-16">
+        <PublicSectionHeading
+          eyebrow="Preparation & Process"
+          title="Guided from first inquiry to return"
+          description="Alongside our Dar es Salaam (GSM Plaza) and Bukoba desks, every traveler receives practical preparation and personal WhatsApp support."
+        />
+
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {SIGNATURE_PROGRAMMES.map((item) => (
+            <article key={item.title} className="flex flex-col justify-between rounded-2xl bg-[#F7F8F6] p-6 sm:p-7">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7422]">{item.eyebrow}</p>
+                <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[#52626D]">{item.text}</p>
+              </div>
+              <Link to={item.to} className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#0B5694] hover:underline">
+                {item.cta}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </PublicPageShell>
+
       {/* 6. Travel Stories & Traveler Testimonials */}
       <TravelEvidenceSection />
       <MemoriesGallery />
 
       {/* 7. Pre-Footer Consultation & Newsletter Band */}
-      <PublicPageShell background="stone" contentClassName="py-14 sm:py-16">
+      <PublicPageShell background="stone" contentClassName="py-12 sm:py-16">
         <div className="overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(8,27,38,0.07)]">
           <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
             <div className="p-8 sm:p-12">

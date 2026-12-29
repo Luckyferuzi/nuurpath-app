@@ -41,6 +41,7 @@ import NewsletterPreferencesPage from './components/NewsletterPreferencesPage.js
 import Footer from './components/Footer.jsx';
 import Home from './components/Home.jsx';
 import ChatWidget from './ChatWidget.jsx';
+import WhatsAppButton from './components/WhatsAppButton.jsx';
 import WishlistPage from './components/WishlistPage.jsx';
 import Team from './components/Team.jsx';
 import VerifyEmail from './components/VerifyEmail.jsx';
@@ -150,6 +151,7 @@ function AppFrame() {
         {!isStaffPortalRoute && (
           <>
             {footerVariant !== 'none' ? <Footer variant={footerVariant} /> : null}
+            <WhatsAppButton />
             <ChatWidget />
           </>
         )}
