@@ -47,10 +47,10 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
 
   if (isPanelVariant) {
     return (
-      <form onSubmit={handleSubscribe} className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={handleSubscribe} className="space-y-3">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           <div>
-            <label htmlFor="newsletter-panel-name" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
+            <label htmlFor="newsletter-panel-name" className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
               Your name
             </label>
             <input
@@ -60,11 +60,11 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="e.g. Amina Hassan"
-              className="w-full rounded-xl border border-[#DCE3DF] bg-white px-4 py-3 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
+              className="w-full rounded-lg border border-[#DCE3DF] bg-white px-3 py-2 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
             />
           </div>
           <div>
-            <label htmlFor="newsletter-panel-email" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
+            <label htmlFor="newsletter-panel-email" className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
               Email address
             </label>
             <input
@@ -74,24 +74,24 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-[#DCE3DF] bg-white px-4 py-3 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
+              className="w-full rounded-lg border border-[#DCE3DF] bg-white px-3 py-2 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
             />
           </div>
         </div>
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#081B26] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
           >
             {status === 'loading' ? 'Joining...' : 'Join Seasonal List'}
           </button>
-          <p className="text-[11px] text-[#64747F]">
+          <p className="text-[11px] leading-4 text-[#64747F]">
             Occasional seasonal notices only. Unsubscribe anytime.
           </p>
         </div>
         {message && (
-          <p className={`rounded-xl px-3.5 py-2 text-xs font-medium ${status === 'success' ? 'bg-emerald-50 text-[#0B5D3B]' : 'bg-red-50 text-red-700'}`}>
+          <p className={`rounded-lg px-3 py-1.5 text-xs font-medium ${status === 'success' ? 'bg-emerald-50 text-[#0B5D3B]' : 'bg-red-50 text-red-700'}`}>
             {message}
           </p>
         )}

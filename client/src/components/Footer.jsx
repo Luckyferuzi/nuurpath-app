@@ -74,15 +74,15 @@ const FullFooter = ({ brand, hasStories = false }) => {
 
   return (
     <footer className="np-nuur-dark border-t border-[#153142] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_1.95fr] lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_2fr] lg:gap-10">
           <div>
             <Link to="/" className="inline-flex items-center text-left">
-              <div className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white/95 px-3.5 py-2 shadow-sm">
+              <div className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm">
                 <img
                   src="/nuurpath-logo-clean.png"
                   alt={brand.name || 'NuurPath International Ltd'}
-                  className="h-11 w-auto object-contain"
+                  className="h-9 w-auto object-contain"
                   loading="eager"
                   onError={(e) => {
                     e.currentTarget.src = '/nuurpath-logo.png';
@@ -90,22 +90,22 @@ const FullFooter = ({ brand, hasStories = false }) => {
                 />
               </div>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
+            <p className="mt-2.5 max-w-xs text-[13px] leading-6 text-slate-300">
               {brand.tagline}
             </p>
             {brand.officeHours ? (
-              <p className="mt-3 text-xs font-medium text-[#E9D9B3]">
+              <p className="mt-1.5 text-xs font-medium text-[#E9D9B3]">
                 Office hours: {brand.officeHours}
               </p>
             ) : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:gap-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:gap-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
                 Services
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+              <ul className="mt-2.5 space-y-1.5 text-[13px] text-slate-200">
                 {travelLinks.map((link) => (
                   <li key={link.to}>
                     <Link to={link.to} className="inline-block py-0.5 transition-colors hover:text-[#E9D9B3]">
@@ -117,10 +117,10 @@ const FullFooter = ({ brand, hasStories = false }) => {
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
                 NuurPath
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+              <ul className="mt-2.5 space-y-1.5 text-[13px] text-slate-200">
                 {companyLinks.map((link) => (
                   <li key={link.to}>
                     <Link to={link.to} className="inline-block py-0.5 transition-colors hover:text-[#E9D9B3]">
@@ -132,12 +132,12 @@ const FullFooter = ({ brand, hasStories = false }) => {
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
                 Visit & Connect
               </p>
-              <div className="mt-4 space-y-2.5 text-sm leading-6 text-slate-200">
+              <div className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-slate-200">
                 <p>{brand.address}</p>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-white">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium text-white">
                   {phoneEntries.map((phone, index) => (
                     <React.Fragment key={phone.label}>
                       {index > 0 ? <span className="text-slate-500">/</span> : null}
@@ -153,12 +153,12 @@ const FullFooter = ({ brand, hasStories = false }) => {
                 >
                   {brand.email}
                 </a>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs font-semibold uppercase tracking-[0.14em]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em]">
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[36px] items-center text-[#E9D9B3] transition-colors hover:text-white"
+                    className="inline-flex items-center py-1 text-[#E9D9B3] transition-colors hover:text-white"
                   >
                     WhatsApp ↗
                   </a>
@@ -167,7 +167,7 @@ const FullFooter = ({ brand, hasStories = false }) => {
                       href={brand.instagramUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[36px] items-center text-slate-300 transition-colors hover:text-white"
+                      className="inline-flex items-center py-1 text-slate-300 transition-colors hover:text-white"
                     >
                       Instagram ↗
                     </a>
@@ -178,7 +178,7 @@ const FullFooter = ({ brand, hasStories = false }) => {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pr-16 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:mt-12 lg:pr-0">
+        <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pr-16 pt-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:mt-7 lg:pr-0">
           <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
             <Link to="/terms" className="hover:text-white">Terms</Link>
