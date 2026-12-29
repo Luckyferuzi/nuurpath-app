@@ -82,7 +82,7 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="inline-flex w-full items-center justify-center rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
           >
             {status === 'loading' ? 'Joining...' : 'Join Seasonal List'}
           </button>
