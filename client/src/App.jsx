@@ -17,6 +17,7 @@ import PrivateRoute from './components/PrivateRoute.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
 import RequestsWorkspace from './components/staff/RequestsWorkspace.jsx';
 import ManageUsers from './components/ManageUsers.jsx';
+import MyAccountAdmin from './components/MyAccountAdmin.jsx';
 import ManageServices from './components/ManageServices.jsx';
 import ServiceInquiryForm from './components/ServiceInquiryForm.jsx';
 import ManagePackages from './components/ManagePackages.jsx';
@@ -127,6 +128,7 @@ function AppFrame() {
                 <Route path="reviews" element={<ManageReviews />} />
                 <Route path="media-posts" element={<ManageMediaPosts />} />
                 <Route path="chat" element={<ChatComponent />} />
+                <Route path="account" element={<MyAccountAdmin />} />
                 <Route
                   element={(
                     <AdminRoute

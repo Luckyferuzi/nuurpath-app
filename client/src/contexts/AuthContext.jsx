@@ -91,6 +91,15 @@ export const AuthProvider = ({ children }) => {
         };
     }, [loadUser, logout, storeToken]);
 
+    const refreshSessionWithToken = useCallback(async (token) => {
+        if (!token) {
+            return await loadUser();
+        }
+        const useLocalStorage = Boolean(localStorage.getItem('token')) || !sessionStorage.getItem('token');
+        storeToken(token, useLocalStorage);
+        return await loadUser();
+    }, [loadUser, storeToken]);
+
     const login = useCallback(async (email, password, rememberMe = true) => {
         try {
             const res = await api.post('/auth/login', { email, password, rememberMe });
@@ -211,9 +220,10 @@ export const AuthProvider = ({ children }) => {
         staffLogin,
         register,
         adminSetup,
+        refreshSessionWithToken,
         logout,
         googleLogin
-    }), [user, isAuthenticated, loading, login, staffLogin, register, adminSetup, logout, googleLogin]);
+    }), [user, isAuthenticated, loading, login, staffLogin, register, adminSetup, refreshSessionWithToken, logout, googleLogin]);
 
     return (
         <AuthContext.Provider value={value}>

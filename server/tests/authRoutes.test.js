@@ -324,4 +324,82 @@ describe('auth routes', () => {
         expect(response.body.msg).toBe('Admin setup has already been completed.');
         expect(mockPrisma.user.create).not.toHaveBeenCalled();
     });
+
+    test('signed-in admin can update own email and password and receive a refreshed token', async () => {
+        const { app, mockPrisma, mockJwtSign } = loadRouterWithMocks('../../routes/authRoutes', '/auth');
+        const currentHash = await bcrypt.hash('oldpass123', 10);
+
+        mockPrisma.user.findUnique
+            .mockResolvedValueOnce({
+                id: 1,
+                name: 'Old Name',
+                username: null,
+                email: 'old@example.com',
+                role: 'admin',
+                password: currentHash,
+            })
+            .mockResolvedValueOnce(null);
+
+        mockPrisma.user.update.mockResolvedValue({
+            id: 1,
+            name: 'New Admin',
+            username: null,
+            email: 'new-admin@example.com',
+            role: 'admin',
+            profilePicture: null,
+            isVerified: true,
+        });
+
+        const response = await request(app)
+            .put('/auth/me/credentials')
+            .set('x-test-user-id', '1')
+            .set('x-test-user-role', 'admin')
+            .send({
+                name: 'New Admin',
+                email: 'new-admin@example.com',
+                currentPassword: 'oldpass123',
+                newPassword: 'newpass456',
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body.token).toBe('signed-jwt');
+        expect(response.body.user.email).toBe('new-admin@example.com');
+        expect(mockPrisma.user.update).toHaveBeenCalledWith(expect.objectContaining({
+            where: { id: 1 },
+            data: expect.objectContaining({
+                name: 'New Admin',
+                email: 'new-admin@example.com',
+                passwordChangedAt: expect.any(Date),
+            }),
+        }));
+        expect(mockJwtSign).toHaveBeenCalled();
+    });
+
+    test('self credentials update rejects wrong current password', async () => {
+        const { app, mockPrisma } = loadRouterWithMocks('../../routes/authRoutes', '/auth');
+        const currentHash = await bcrypt.hash('oldpass123', 10);
+
+        mockPrisma.user.findUnique.mockResolvedValueOnce({
+            id: 1,
+            name: 'Admin',
+            username: null,
+            email: 'admin@example.com',
+            role: 'admin',
+            password: currentHash,
+        });
+
+        const response = await request(app)
+            .put('/auth/me/credentials')
+            .set('x-test-user-id', '1')
+            .set('x-test-user-role', 'admin')
+            .send({
+                name: 'Admin',
+                email: 'other@example.com',
+                currentPassword: 'wrong-password',
+            });
+
+        expect(response.status).toBe(400);
+        expect(response.body.msg).toBe('Current password is incorrect.');
+        expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
 });

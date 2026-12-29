@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const prisma = require('../db');
 const auth = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/adminAuth');
+const { signAuthToken } = require('../utils/authToken');
 const {
     ADMIN_ROLE,
     MANAGER_ROLE,
@@ -236,7 +237,12 @@ router.put('/:id', auth, requireAdmin, async (req, res) => {
             select: { id: true, name: true, email: true, role: true },
         });
 
-        res.json(updatedUser);
+        if (Number(req.user?.id) === id) {
+            const token = await signAuthToken(updatedUser, '7d');
+            return res.json({ ...updatedUser, token });
+        }
+
+        return res.json(updatedUser);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');

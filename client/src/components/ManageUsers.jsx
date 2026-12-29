@@ -19,7 +19,7 @@ function getRoleLabel(role) {
 }
 
 const ManageUsers = () => {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, refreshSessionWithToken } = useAuth();
   const [users, setUsers] = useState([]);
   const [counts, setCounts] = useState({ all: 0, staff: 0, customers: 0, manager: 0, admin: 0 });
   const [currentPage, setCurrentPage] = useState(1);
@@ -120,7 +120,12 @@ const ManageUsers = () => {
       }
 
       if (editingId) {
-        await axios.put(`/users/${editingId}`, payload);
+        const res = await axios.put(`/users/${editingId}`, payload);
+        if (res.data?.token && typeof refreshSessionWithToken === 'function') {
+          await refreshSessionWithToken(res.data.token);
+        } else if (currentUser?.id && String(editingId) === String(currentUser.id) && typeof refreshSessionWithToken === 'function') {
+          await refreshSessionWithToken(null);
+        }
         setFeedback('Account updated.');
       } else {
         await axios.post('/users', payload);

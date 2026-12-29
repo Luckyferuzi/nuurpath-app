@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const { check, validationResult } = require('express-validator');
 const { OAuth2Client } = require('google-auth-library');
 const prisma = require('../db');
 const env = require('../config/env');
 const auth = require('../middleware/auth');
+const { signAuthToken } = require('../utils/authToken');
+const { isValidEmail } = require('../utils/validation');
 const {
     forgotPasswordLimiter,
     loginLimiter,
@@ -36,16 +37,6 @@ const VERIFICATION_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const STAFF_LOGIN_PATH = '/staff/login';
 const CUSTOMER_LOGIN_PATH = '/login';
-
-function createAuthPayload(user) {
-    return {
-        user: {
-            id: user.id,
-            role: user.role,
-            email: user.email,
-        },
-    };
-}
 
 function normalizeEmailInput(value) {
     return typeof value === 'string' ? value.trim() : '';
@@ -104,33 +95,14 @@ async function sendVerificationEmailSafely({ email, verificationToken }) {
             ].join('\n'),
         });
 
-        return !result?.skipped;
+        if (!result?.skipped) {
+            return true;
+        }
+        return false;
     } catch (error) {
         console.error(`[Auth] Verification email failed for ${email}:`, error.message);
         return false;
     }
-}
-
-async function signAuthToken(user, expiresIn) {
-    if (!env.JWT_SECRET) {
-        throw new Error('Server authentication is not configured');
-    }
-
-    return new Promise((resolve, reject) => {
-        jwt.sign(
-            createAuthPayload(user),
-            env.JWT_SECRET,
-            { expiresIn },
-            (err, token) => {
-                if (err) {
-                    reject(err);
-                    return;
-                }
-
-                resolve(token);
-            }
-        );
-    });
 }
 
 async function countAdmins() {
@@ -175,6 +147,125 @@ router.get('/me', auth, async (req, res) => {
         return res.json(user);
     } catch (err) {
         console.error('Error in /api/auth/me:', err.message);
+        return res.status(500).json({ msg: 'Server Error' });
+    }
+});
+
+// @route   PUT api/auth/me/credentials
+// @desc    Update own display name, email, and/or password (requires current password)
+// @access  Private
+router.put('/me/credentials', auth, async (req, res) => {
+    try {
+        const userId = req.user?.id ? Number(req.user.id) : null;
+        if (!userId || Number.isNaN(userId)) {
+            return res.status(400).json({ msg: 'Invalid user ID.' });
+        }
+
+        const {
+            name,
+            email,
+            currentPassword,
+            newPassword,
+        } = req.body || {};
+
+        const normalizedCurrentPassword = normalizeSecretInput(currentPassword);
+        if (!normalizedCurrentPassword) {
+            return res.status(400).json({ msg: 'Current password is required to save changes.' });
+        }
+
+        const existingUser = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                username: true,
+                email: true,
+                role: true,
+                password: true,
+            },
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({ msg: 'Account not found.' });
+        }
+
+        if (!existingUser.password) {
+            return res.status(400).json({ msg: 'Password confirmation is unavailable for this account.' });
+        }
+
+        const isCurrentMatch = await bcrypt.compare(normalizedCurrentPassword, existingUser.password);
+        if (!isCurrentMatch) {
+            return res.status(400).json({ msg: 'Current password is incorrect.' });
+        }
+
+        const updateData = {};
+
+        if (name !== undefined) {
+            const trimmedName = typeof name === 'string' ? name.trim() : '';
+            if (!trimmedName) {
+                return res.status(400).json({ msg: 'Name cannot be empty.' });
+            }
+            updateData.name = trimmedName;
+        }
+
+        if (email !== undefined) {
+            const normalizedEmail = normalizeEmailInput(email);
+            if (!isValidEmail(normalizedEmail)) {
+                return res.status(400).json({ msg: 'Please provide a valid email address.' });
+            }
+
+            if (normalizedEmail.toLowerCase() !== String(existingUser.email || '').toLowerCase()) {
+                const duplicateUser = await prisma.user.findUnique({
+                    where: { email: normalizedEmail },
+                    select: { id: true },
+                });
+
+                if (duplicateUser && duplicateUser.id !== userId) {
+                    return res.status(400).json({ msg: 'That email address is already in use.' });
+                }
+            }
+
+            updateData.email = normalizedEmail;
+        }
+
+        const normalizedNewPassword = normalizeSecretInput(newPassword);
+        if (normalizedNewPassword) {
+            if (normalizedNewPassword.length < 6) {
+                return res.status(400).json({ msg: 'New password must be at least 6 characters long.' });
+            }
+
+            const salt = await bcrypt.genSalt(10);
+            updateData.password = await bcrypt.hash(normalizedNewPassword, salt);
+            updateData.passwordChangedAt = new Date();
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            return res.status(400).json({ msg: 'No changes were provided.' });
+        }
+
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: updateData,
+            select: {
+                id: true,
+                name: true,
+                username: true,
+                email: true,
+                role: true,
+                profilePicture: true,
+                isVerified: true,
+            },
+        });
+
+        const token = await signAuthToken(updatedUser, '7d');
+
+        return res.json({
+            msg: 'Account details updated.',
+            user: updatedUser,
+            token,
+        });
+    } catch (err) {
+        console.error('Error updating own credentials:', err.message);
         return res.status(500).json({ msg: 'Server Error' });
     }
 });

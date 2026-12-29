@@ -82,6 +82,12 @@ export const STAFF_WORKSPACE_SECTIONS = [
         description: 'Brand contacts, hero, about & policies.',
         roles: ['admin'],
       },
+      {
+        to: '/admin/account',
+        label: 'My Account',
+        description: 'Update your own email and password.',
+        roles: ['admin', 'manager'],
+      },
     ],
   },
 ];
@@ -146,6 +152,10 @@ export const STAFF_PAGE_META = {
   '/admin/settings': {
     title: 'Site Settings',
     description: 'Configure contacts, hero highlights, company story, and legal pages.',
+  },
+  '/admin/account': {
+    title: 'My Account',
+    description: 'Update your sign-in email, display name, and staff password.',
   },
 };
 

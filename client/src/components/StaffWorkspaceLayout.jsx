@@ -145,12 +145,16 @@ const StaffWorkspaceLayout = () => {
                     </span>
                   )}
                 </Link>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-1.5 text-xs font-medium text-[#4A5A53]">
+                <Link
+                  to="/admin/account"
+                  title="My Account — update email or password"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-1.5 text-xs font-medium text-[#4A5A53] transition hover:border-[#081B26]"
+                >
                   <span className="hidden max-w-[180px] truncate sm:inline text-[#081B26]">{displayName}</span>
                   <span className="rounded-full bg-[#081B26] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
                     {roleLabel}
                   </span>
-                </div>
+                </Link>
               </div>
             </div>
           </header>
