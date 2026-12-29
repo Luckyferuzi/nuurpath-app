@@ -153,7 +153,7 @@ const FullFooter = ({ brand, hasStories = false }) => {
                 >
                   {brand.email}
                 </a>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] sm:pr-16 lg:pr-0">
                   <a
                     href={whatsappUrl}
                     target="_blank"
