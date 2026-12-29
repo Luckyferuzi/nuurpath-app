@@ -659,78 +659,136 @@ const RequestsWorkspace = ({ defaultTab = 'all' }) => {
               }
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
-                    <th className="py-3 pr-3">Type</th>
-                    <th className="py-3 pr-3">Customer</th>
-                    <th className="py-3 pr-3">Request</th>
-                    <th className="py-3 pr-3">Schedule</th>
-                    <th className="py-3 pr-3">Owner</th>
-                    <th className="py-3 pr-3">Status</th>
-                    <th className="py-3 pr-3">Flags</th>
-                    <th className="py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E8E5]">
-                  {filteredItems.map((item) => {
-                    const cfg = DEPT_CONFIG[item.type];
-                    const isSelected = selectedUid === item.uid;
-                    return (
-                      <tr
-                        key={item.uid}
-                        onClick={() => setSelectedUid(item.uid)}
-                        className={`cursor-pointer transition ${
-                          isSelected ? 'bg-[#F7F8F6]' : 'hover:bg-[#F7F8F6]/70'
-                        }`}
-                      >
-                        <td className="py-3.5 pr-3 align-top whitespace-nowrap">
+            <>
+              <div className="space-y-3 md:hidden">
+                {filteredItems.map((item) => {
+                  const cfg = DEPT_CONFIG[item.type];
+                  const isSelected = selectedUid === item.uid;
+                  return (
+                    <div
+                      key={item.uid}
+                      onClick={() => setSelectedUid(item.uid)}
+                      className={`cursor-pointer rounded-xl border p-4 transition ${
+                        isSelected
+                          ? 'border-[#081B26] bg-[#F7F8F6]'
+                          : 'border-[#E4E8E5] bg-white hover:border-[#C49A3D]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
                           <StaffInfoPill tone={cfg.tone}>{cfg.label}</StaffInfoPill>
-                          <div className="mt-1 text-[11px] text-[#6D7C75]">#{item.id}</div>
-                        </td>
-                        <td className="py-3.5 pr-3 align-top">
-                          <div className="font-semibold text-[#081B26]">{item.customerName}</div>
+                          <span className="text-[11px] font-medium text-[#6D7C75]">#{item.id}</span>
+                        </div>
+                        <StaffStatusPill status={item.status} />
+                      </div>
+                      <div className="mt-2.5">
+                        <div className="font-semibold text-[#081B26]">{item.customerName}</div>
+                        {(item.customerPhone || item.customerEmail) && (
                           <div className="text-xs text-[#4A5A53]">{item.customerPhone || item.customerEmail}</div>
-                        </td>
-                        <td className="py-3.5 pr-3 align-top max-w-[260px]">
-                          <div className="font-medium text-[#081B26] truncate">{item.subject}</div>
-                          <div className="text-xs text-[#4A5A53] truncate">{item.subtext}</div>
-                        </td>
-                        <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#4A5A53]">
-                          <div>{item.scheduleLabel}</div>
-                          <div className="text-[11px] text-[#6D7C75]">Sent {formatDayAge(item.createdAt)}</div>
-                        </td>
-                        <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#081B26]">
-                          {getStaffDisplayName(item.assignedStaff) || <span className="text-[#6D7C75]">Unassigned</span>}
-                        </td>
-                        <td className="py-3.5 pr-3 align-top whitespace-nowrap">
-                          <StaffStatusPill status={item.status} />
-                        </td>
-                        <td className="py-3.5 pr-3 align-top">
-                          <div className="flex flex-wrap gap-1">
-                            {item.isOverdueFollowUp && <StaffInfoPill tone="danger">Overdue</StaffInfoPill>}
-                            {item.isWaitingForDocuments && <StaffInfoPill tone="warm">Docs</StaffInfoPill>}
-                          </div>
-                        </td>
-                        <td className="py-3.5 text-right align-top whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedUid(item.uid);
-                            }}
-                            className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
-                          >
-                            Manage
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        )}
+                      </div>
+                      <div className="mt-2 rounded-lg bg-[#F7F8F6] px-3 py-2">
+                        <div className="truncate text-xs font-semibold text-[#081B26]">{item.subject}</div>
+                        <div className="mt-0.5 truncate text-[11px] text-[#4A5A53]">
+                          {item.subtext} · {item.scheduleLabel}
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#4A5A53]">
+                          <span>{getStaffDisplayName(item.assignedStaff) || 'Unassigned'}</span>
+                          <span>· {formatDayAge(item.createdAt)}</span>
+                          {item.isOverdueFollowUp && <StaffInfoPill tone="danger">Overdue</StaffInfoPill>}
+                          {item.isWaitingForDocuments && <StaffInfoPill tone="warm">Docs</StaffInfoPill>}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedUid(item.uid);
+                          }}
+                          className="rounded-full bg-[#081B26] px-3.5 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Manage
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
+                      <th className="py-3 pr-3">Type</th>
+                      <th className="py-3 pr-3">Customer</th>
+                      <th className="py-3 pr-3">Request</th>
+                      <th className="py-3 pr-3">Schedule</th>
+                      <th className="py-3 pr-3">Owner</th>
+                      <th className="py-3 pr-3">Status</th>
+                      <th className="py-3 pr-3">Flags</th>
+                      <th className="py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E8E5]">
+                    {filteredItems.map((item) => {
+                      const cfg = DEPT_CONFIG[item.type];
+                      const isSelected = selectedUid === item.uid;
+                      return (
+                        <tr
+                          key={item.uid}
+                          onClick={() => setSelectedUid(item.uid)}
+                          className={`cursor-pointer transition ${
+                            isSelected ? 'bg-[#F7F8F6]' : 'hover:bg-[#F7F8F6]/70'
+                          }`}
+                        >
+                          <td className="py-3.5 pr-3 align-top whitespace-nowrap">
+                            <StaffInfoPill tone={cfg.tone}>{cfg.label}</StaffInfoPill>
+                            <div className="mt-1 text-[11px] text-[#6D7C75]">#{item.id}</div>
+                          </td>
+                          <td className="py-3.5 pr-3 align-top">
+                            <div className="font-semibold text-[#081B26]">{item.customerName}</div>
+                            <div className="text-xs text-[#4A5A53]">{item.customerPhone || item.customerEmail}</div>
+                          </td>
+                          <td className="py-3.5 pr-3 align-top max-w-[260px]">
+                            <div className="font-medium text-[#081B26] truncate">{item.subject}</div>
+                            <div className="text-xs text-[#4A5A53] truncate">{item.subtext}</div>
+                          </td>
+                          <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#4A5A53]">
+                            <div>{item.scheduleLabel}</div>
+                            <div className="text-[11px] text-[#6D7C75]">Sent {formatDayAge(item.createdAt)}</div>
+                          </td>
+                          <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#081B26]">
+                            {getStaffDisplayName(item.assignedStaff) || <span className="text-[#6D7C75]">Unassigned</span>}
+                          </td>
+                          <td className="py-3.5 pr-3 align-top whitespace-nowrap">
+                            <StaffStatusPill status={item.status} />
+                          </td>
+                          <td className="py-3.5 pr-3 align-top">
+                            <div className="flex flex-wrap gap-1">
+                              {item.isOverdueFollowUp && <StaffInfoPill tone="danger">Overdue</StaffInfoPill>}
+                              {item.isWaitingForDocuments && <StaffInfoPill tone="warm">Docs</StaffInfoPill>}
+                            </div>
+                          </td>
+                          <td className="py-3.5 text-right align-top whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedUid(item.uid);
+                              }}
+                              className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
+                            >
+                              Manage
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </StaffCardSection>

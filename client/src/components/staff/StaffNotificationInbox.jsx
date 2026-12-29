@@ -63,54 +63,72 @@ const StaffNotificationInbox = () => {
 
   return (
     <div className="border-b border-white/10 px-4 py-4">
-      <div className="rounded-[1.35rem] border border-white/10 bg-white/6 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            to="/admin/notifications"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#C49A3D]/15 text-[#F4DF9C] transition hover:bg-[#C49A3D]/25 hover:text-white"
-            aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Open notifications'}
-            title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Open notifications'}
-          >
-            <BellIcon />
-            {unreadCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[#C49A3D] px-1.5 py-0.5 text-[10px] font-bold text-[#081B26]">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </Link>
-
-          <button
-            type="button"
-            onClick={pushEnabled ? disableBackgroundAlerts : requestDeviceAlerts}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-              pushEnabled
-                ? 'border-[#C49A3D]/50 bg-[#C49A3D]/20 text-[#F4DF9C] hover:bg-[#C49A3D]/30'
-                : deviceAlertsBlocked
-                  ? 'border-red-400/35 bg-red-500/10 text-red-200 hover:bg-red-500/15'
-                  : deviceAlertsEnabled
-                    ? 'border-white/15 bg-white/10 text-white hover:bg-white/14'
-                    : 'border-white/10 bg-white/6 text-white/68 hover:bg-white/10 hover:text-white'
-            }`}
-            aria-label={deviceAlertLabel}
-            title={deviceAlertLabel}
-          >
-            <DeviceIcon inactive={!deviceAlertsEnabled} />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleSound}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-              soundEnabled
-                ? 'border-white/10 bg-white/6 text-white/85 hover:bg-white/10 hover:text-white'
-                : 'border-white/10 bg-transparent text-white/45 hover:bg-white/6 hover:text-white/75'
-            }`}
-            aria-label={soundEnabled ? 'Mute notification sound' : 'Turn on notification sound'}
-            title={soundEnabled ? 'Mute notification sound' : 'Turn on notification sound'}
-          >
-            <SoundIcon muted={!soundEnabled} />
-          </button>
+      <Link to="/admin" className="flex items-center gap-3">
+        <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1 shadow-xs">
+          <img
+            src="/nuurpath-logo-clean.png"
+            alt="NuurPath"
+            className="h-full w-auto object-contain"
+            onError={(e) => {
+              e.currentTarget.src = '/nuurpath-logo.png';
+            }}
+          />
         </div>
+        <div className="min-w-0">
+          <p className="font-display text-base font-semibold leading-tight text-white">NuurPath</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C49A3D]">Staff Desk</p>
+        </div>
+      </Link>
+
+      <div className="mt-3.5 flex items-center gap-2">
+        <Link
+          to="/admin/notifications"
+          className="inline-flex flex-1 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/6 px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/12 hover:text-white"
+          aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Open notifications'}
+          title="View alerts inbox"
+        >
+          <span className="inline-flex items-center gap-2">
+            <BellIcon />
+            <span>Alerts</span>
+          </span>
+          {unreadCount > 0 && (
+            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[#C49A3D] px-1.5 py-0.5 text-[10px] font-bold text-[#081B26]">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </Link>
+
+        <button
+          type="button"
+          onClick={pushEnabled ? disableBackgroundAlerts : requestDeviceAlerts}
+          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+            pushEnabled
+              ? 'border-[#C49A3D]/50 bg-[#C49A3D]/20 text-[#F4DF9C] hover:bg-[#C49A3D]/30'
+              : deviceAlertsBlocked
+                ? 'border-red-400/35 bg-red-500/10 text-red-200 hover:bg-red-500/15'
+                : deviceAlertsEnabled
+                  ? 'border-white/15 bg-white/10 text-white hover:bg-white/14'
+                  : 'border-white/10 bg-white/6 text-white/68 hover:bg-white/10 hover:text-white'
+          }`}
+          aria-label={deviceAlertLabel}
+          title={deviceAlertLabel}
+        >
+          <DeviceIcon inactive={!deviceAlertsEnabled} />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleSound}
+          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+            soundEnabled
+              ? 'border-white/10 bg-white/6 text-white/85 hover:bg-white/10 hover:text-white'
+              : 'border-white/10 bg-transparent text-white/45 hover:bg-white/6 hover:text-white/75'
+          }`}
+          aria-label={soundEnabled ? 'Mute notification sound' : 'Turn on notification sound'}
+          title={soundEnabled ? 'Mute notification sound' : 'Turn on notification sound'}
+        >
+          <SoundIcon muted={!soundEnabled} />
+        </button>
       </div>
     </div>
   );

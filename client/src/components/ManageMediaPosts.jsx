@@ -349,32 +349,23 @@ const ManageMediaPosts = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Publishing"
+      eyebrow="Catalog & Publishing"
       title="Travel Stories"
       description="Share departure updates and real journey highlights shown publicly on the homepage and Stories page."
       actions={(
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">Stories</span>
-          <Link to="/admin/reviews" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-            Reviews
-          </Link>
-          <Link to="/admin/newsletter" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-            Newsletter
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              if (showForm) {
-                resetForm();
-              } else {
-                setShowForm(true);
-              }
-            }}
-            className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#094c30]"
-          >
-            {showForm ? 'Close Form' : '+ Add Story'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (showForm) {
+              resetForm();
+            } else {
+              setShowForm(true);
+            }
+          }}
+          className="rounded-full bg-[#0B5D3B] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#094c30]"
+        >
+          {showForm ? 'Close Form' : '+ Add Story'}
+        </button>
       )}
     >
       {error && (

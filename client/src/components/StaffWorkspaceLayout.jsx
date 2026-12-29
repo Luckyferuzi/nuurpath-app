@@ -7,19 +7,22 @@ import {
   isStaffWorkspaceItemActive,
 } from '../lib/staffWorkspace.js';
 import StaffNotificationInbox from './staff/StaffNotificationInbox.jsx';
+import { useStaffNotifications } from '../contexts/StaffNotificationsContext.jsx';
 
 const StaffWorkspaceLayout = () => {
   const { user, logout } = useAuth();
+  const { unreadCount } = useStaffNotifications();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const role = String(user?.role || '').toLowerCase();
+  const roleLabel = role === 'admin' ? 'Admin' : 'Manager';
   const navigationSections = getStaffWorkspaceSections(role);
   const pageMeta = getStaffPageMeta(location.pathname);
   const displayName = user?.name || user?.email || 'Staff User';
   const activeSection = navigationSections.find((section) => (
-    section.items.some((item) => isStaffWorkspaceItemActive(location.pathname, item.to))
+    section.items.some((item) => isStaffWorkspaceItemActive(location.pathname, item.to, item.matchPaths))
   )) || navigationSections[0];
 
   useEffect(() => {
@@ -102,12 +105,12 @@ const StaffWorkspaceLayout = () => {
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 border-b border-[#E4E8E5] bg-white/95 backdrop-blur">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] text-[#081B26] lg:hidden"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4E8E5] bg-[#F7F8F6] text-[#081B26] lg:hidden"
                   aria-label="Open navigation"
                 >
                   <svg
@@ -122,33 +125,37 @@ const StaffWorkspaceLayout = () => {
                     <path d="M4 7h16M4 12h16M4 17h16" />
                   </svg>
                 </button>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7422]">
-                      {activeSection?.label || 'Staff'}
-                    </span>
-                    <span className="text-[#CBD4CE]">/</span>
-                    <h2 className="truncate font-display text-xl font-semibold text-[#081B26] sm:text-2xl">
-                      {pageMeta.title}
-                    </h2>
-                  </div>
+                <div className="flex min-w-0 items-center gap-2 text-xs">
+                  <span className="font-semibold uppercase tracking-[0.16em] text-[#9A7422]">
+                    {activeSection?.label || 'Workspace'}
+                  </span>
+                  <span className="text-[#CBD4CE]" aria-hidden="true">/</span>
+                  <span className="truncate font-semibold text-[#081B26]">{pageMeta.title}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex shrink-0 items-center gap-2">
                 <Link
-                  to="/admin/requests"
-                  className="hidden sm:inline-flex rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#081B26] transition hover:border-[#0B5694] hover:text-[#0B5694]"
+                  to="/admin/notifications"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-1.5 text-xs font-semibold text-[#081B26] transition hover:border-[#081B26] lg:hidden"
                 >
-                  Requests Queue
+                  <span>Alerts</span>
+                  {unreadCount > 0 && (
+                    <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[#C49A3D] px-1 text-[10px] font-bold text-[#081B26]">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
                 </Link>
-                <div className="rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#4A5A53]">
-                  {displayName}
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-1.5 text-xs font-medium text-[#4A5A53]">
+                  <span className="hidden max-w-[180px] truncate sm:inline text-[#081B26]">{displayName}</span>
+                  <span className="rounded-full bg-[#081B26] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
+                    {roleLabel}
+                  </span>
                 </div>
               </div>
             </div>
           </header>
 
-          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
             <Outlet />
           </main>
         </div>

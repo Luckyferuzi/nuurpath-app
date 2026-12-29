@@ -386,33 +386,52 @@ const ManagePackages = () => {
               }
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
-                    <th className="py-3 pr-2">Order</th>
-                    <th className="py-3 pr-3">Package</th>
-                    <th className="py-3 pr-3">Category</th>
-                    <th className="py-3 pr-3">Destination</th>
-                    <th className="py-3 pr-3">Price</th>
-                    <th className="py-3 pr-3">Featured</th>
-                    <th className="py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E8E5]">
-                  {filteredPackages.map((pkg) => {
-                    const id = getPkgId(pkg);
-                    const pilgrimage = isPilgrimageType(pkg.type);
-                    const thumb = Array.isArray(pkg.images) && pkg.images[0] ? resolveBackendUrl(pkg.images[0]) : '';
-                    return (
-                      <tr key={id} className="hover:bg-[#F7F8F6]/70">
-                        <td className="py-3 pr-2 whitespace-nowrap">
+            <>
+              <div className="space-y-3 md:hidden">
+                {filteredPackages.map((pkg) => {
+                  const id = getPkgId(pkg);
+                  const pilgrimage = isPilgrimageType(pkg.type);
+                  const thumb = Array.isArray(pkg.images) && pkg.images[0] ? resolveBackendUrl(pkg.images[0]) : '';
+                  return (
+                    <div key={id} className="rounded-xl border border-[#E4E8E5] bg-white p-4 space-y-3">
+                      <div className="flex items-start gap-3">
+                        {thumb ? (
+                          <img src={thumb} alt={pkg.title} className="h-14 w-16 rounded-lg object-cover border border-[#E4E8E5] shrink-0" />
+                        ) : (
+                          <div className="h-14 w-16 rounded-lg bg-[#F7F8F6] border border-[#E4E8E5] shrink-0" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <StaffInfoPill tone={pilgrimage ? 'accent' : 'info'}>{pkg.type}</StaffInfoPill>
+                            <span className="text-xs font-semibold text-[#0B5D3B]">
+                              ${Number(pkg.price || 0).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-semibold text-[#081B26]">{pkg.title}</div>
+                          <div className="text-xs text-[#6D7C75]">
+                            {[pkg.destination, pkg.duration].filter(Boolean).join(' · ')}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E8E5] pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFeatured(pkg)}
+                          className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                            pkg.isFeatured
+                              ? 'bg-amber-50 text-[#9A7422] border border-[#C49A3D]/40'
+                              : 'bg-[#F7F8F6] text-[#6D7C75] border border-[#E4E8E5]'
+                          }`}
+                        >
+                          {pkg.isFeatured ? `Featured #${pkg.featuredOrder || 1}` : 'Set Featured'}
+                        </button>
+                        <div className="inline-flex items-center gap-1.5">
                           {filter === 'all' && !search && (
-                            <div className="inline-flex gap-1">
+                            <>
                               <button
                                 type="button"
                                 onClick={() => moveRow(id, -1)}
-                                className="rounded border border-[#E4E8E5] bg-white px-2 py-0.5 text-xs hover:border-[#081B26]"
+                                className="rounded border border-[#E4E8E5] bg-white px-2 py-1 text-xs"
                                 title="Move up"
                               >
                                 ↑
@@ -420,71 +439,134 @@ const ManagePackages = () => {
                               <button
                                 type="button"
                                 onClick={() => moveRow(id, 1)}
-                                className="rounded border border-[#E4E8E5] bg-white px-2 py-0.5 text-xs hover:border-[#081B26]"
+                                className="rounded border border-[#E4E8E5] bg-white px-2 py-1 text-xs"
                                 title="Move down"
                               >
                                 ↓
                               </button>
-                            </div>
+                            </>
                           )}
-                        </td>
-                        <td className="py-3 pr-3">
-                          <div className="flex items-center gap-3">
-                            {thumb ? (
-                              <img src={thumb} alt={pkg.title} className="h-11 w-14 rounded-lg object-cover border border-[#E4E8E5] shrink-0" />
-                            ) : (
-                              <div className="h-11 w-14 rounded-lg bg-[#F7F8F6] border border-[#E4E8E5] shrink-0" />
-                            )}
-                            <div>
-                              <div className="font-semibold text-[#081B26]">{pkg.title}</div>
-                              <div className="text-xs text-[#6D7C75]">{pkg.duration}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3 pr-3 whitespace-nowrap">
-                          <StaffInfoPill tone={pilgrimage ? 'accent' : 'info'}>{pkg.type}</StaffInfoPill>
-                        </td>
-                        <td className="py-3 pr-3 text-[#4A5A53]">{pkg.destination}</td>
-                        <td className="py-3 pr-3 font-semibold text-[#0B5D3B]">
-                          ${Number(pkg.price || 0).toLocaleString()}
-                        </td>
-                        <td className="py-3 pr-3 whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() => handleToggleFeatured(pkg)}
-                            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                              pkg.isFeatured
-                                ? 'bg-amber-50 text-[#9A7422] border border-[#C49A3D]/40'
-                                : 'bg-[#F7F8F6] text-[#6D7C75] border border-[#E4E8E5] hover:text-[#081B26]'
-                            }`}
+                            onClick={() => openEditDrawer(pkg)}
+                            className="rounded-full border border-[#E4E8E5] bg-white px-3 py-1 text-xs font-semibold text-[#081B26]"
                           >
-                            {pkg.isFeatured ? `Featured #${pkg.featuredOrder || 1}` : 'Set Featured'}
+                            Edit
                           </button>
-                        </td>
-                        <td className="py-3 text-right whitespace-nowrap">
-                          <div className="inline-flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(pkg)}
+                            className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
+                      <th className="py-3 pr-2">Order</th>
+                      <th className="py-3 pr-3">Package</th>
+                      <th className="py-3 pr-3">Category</th>
+                      <th className="py-3 pr-3">Destination</th>
+                      <th className="py-3 pr-3">Price</th>
+                      <th className="py-3 pr-3">Featured</th>
+                      <th className="py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E8E5]">
+                    {filteredPackages.map((pkg) => {
+                      const id = getPkgId(pkg);
+                      const pilgrimage = isPilgrimageType(pkg.type);
+                      const thumb = Array.isArray(pkg.images) && pkg.images[0] ? resolveBackendUrl(pkg.images[0]) : '';
+                      return (
+                        <tr key={id} className="hover:bg-[#F7F8F6]/70">
+                          <td className="py-3 pr-2 whitespace-nowrap">
+                            {filter === 'all' && !search && (
+                              <div className="inline-flex gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moveRow(id, -1)}
+                                  className="rounded border border-[#E4E8E5] bg-white px-2 py-0.5 text-xs hover:border-[#081B26]"
+                                  title="Move up"
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => moveRow(id, 1)}
+                                  className="rounded border border-[#E4E8E5] bg-white px-2 py-0.5 text-xs hover:border-[#081B26]"
+                                  title="Move down"
+                                >
+                                  ↓
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <div className="flex items-center gap-3">
+                              {thumb ? (
+                                <img src={thumb} alt={pkg.title} className="h-11 w-14 rounded-lg object-cover border border-[#E4E8E5] shrink-0" />
+                              ) : (
+                                <div className="h-11 w-14 rounded-lg bg-[#F7F8F6] border border-[#E4E8E5] shrink-0" />
+                              )}
+                              <div>
+                                <div className="font-semibold text-[#081B26]">{pkg.title}</div>
+                                <div className="text-xs text-[#6D7C75]">{pkg.duration}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3 pr-3 whitespace-nowrap">
+                            <StaffInfoPill tone={pilgrimage ? 'accent' : 'info'}>{pkg.type}</StaffInfoPill>
+                          </td>
+                          <td className="py-3 pr-3 text-[#4A5A53]">{pkg.destination}</td>
+                          <td className="py-3 pr-3 font-semibold text-[#0B5D3B]">
+                            ${Number(pkg.price || 0).toLocaleString()}
+                          </td>
+                          <td className="py-3 pr-3 whitespace-nowrap">
                             <button
                               type="button"
-                              onClick={() => openEditDrawer(pkg)}
-                              className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
+                              onClick={() => handleToggleFeatured(pkg)}
+                              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                                pkg.isFeatured
+                                  ? 'bg-amber-50 text-[#9A7422] border border-[#C49A3D]/40'
+                                  : 'bg-[#F7F8F6] text-[#6D7C75] border border-[#E4E8E5] hover:text-[#081B26]'
+                              }`}
                             >
-                              Edit
+                              {pkg.isFeatured ? `Featured #${pkg.featuredOrder || 1}` : 'Set Featured'}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(pkg)}
-                              className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openEditDrawer(pkg)}
+                                className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(pkg)}
+                                className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </StaffCardSection>

@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import axios from '../lib/api';
 import { formatAdminDate } from '../lib/staffRequestUtils.js';
 import {
@@ -630,18 +629,11 @@ const ManageNewsletter = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Publishing"
+      eyebrow="Catalog & Publishing"
       title="Newsletter"
       description="Prepare travel updates and manage subscriber records."
       actions={(
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/admin/media-posts" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-            Stories
-          </Link>
-          <Link to="/admin/reviews" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-            Reviews
-          </Link>
-          <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">Newsletter</span>
           <button
             type="button"
             onClick={resetComposer}

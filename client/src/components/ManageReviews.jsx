@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import axios from '../lib/api';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { formatAdminDate, formatAdminDateTime } from '../lib/staffRequestUtils.js';
@@ -185,24 +184,9 @@ const ManageReviews = () => {
 
   return (
     <StaffPageShell
-      eyebrow="Publishing"
+      eyebrow="Catalog & Publishing"
       title="Traveler Reviews"
       description="Approve or hide traveler reviews shown publicly on package pages."
-      actions={
-        isAdmin ? (
-          <div className="flex flex-wrap gap-2">
-            <Link to="/admin/media-posts" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-              Stories
-            </Link>
-            <span className="rounded-full bg-[#081B26] px-4 py-2 text-xs font-semibold text-white">
-              Reviews
-            </span>
-            <Link to="/admin/newsletter" className="rounded-full border border-[#E4E8E5] bg-white px-4 py-2 text-xs font-semibold text-[#081B26] hover:border-[#081B26]">
-              Newsletter
-            </Link>
-          </div>
-        ) : null
-      }
     >
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

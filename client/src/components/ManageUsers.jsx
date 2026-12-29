@@ -227,57 +227,100 @@ const ManageUsers = () => {
               }
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
-                    <th className="py-3 pr-3">Name</th>
-                    <th className="py-3 pr-3">Email</th>
-                    <th className="py-3 pr-3">Role</th>
-                    <th className="py-3 pr-3">Created</th>
-                    <th className="py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E8E5]">
-                  {users.map((account) => {
-                    const isSelf = currentUser?.id && String(account.id) === String(currentUser.id);
-                    return (
-                      <tr key={account.id} className="hover:bg-[#F7F8F6]/70">
-                        <td className="py-3 pr-3 font-semibold text-[#081B26]">
-                          {account.name || 'Unnamed User'}
-                          {isSelf && <span className="ml-2 text-xs text-[#9A7422]">(You)</span>}
-                        </td>
-                        <td className="py-3 pr-3 text-[#4A5A53]">{account.email}</td>
-                        <td className="py-3 pr-3">
-                          <StaffInfoPill tone={getRoleBadgeTone(account.role)}>{getRoleLabel(account.role)}</StaffInfoPill>
-                        </td>
-                        <td className="py-3 pr-3 text-xs text-[#6D7C75]">{formatAdminDate(account.createdAt)}</td>
-                        <td className="py-3 text-right whitespace-nowrap">
-                          <div className="inline-flex gap-2">
+            <>
+              <div className="space-y-3 md:hidden">
+                {users.map((account) => {
+                  const isSelf = currentUser?.id && String(account.id) === String(currentUser.id);
+                  return (
+                    <div key={account.id} className="rounded-xl border border-[#E4E8E5] bg-white p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[#081B26]">
+                            {account.name || 'Unnamed User'}
+                            {isSelf && <span className="ml-1.5 text-xs text-[#9A7422]">(You)</span>}
+                          </div>
+                          <div className="mt-0.5 truncate text-xs text-[#4A5A53]">{account.email}</div>
+                        </div>
+                        <StaffInfoPill tone={getRoleBadgeTone(account.role)}>{getRoleLabel(account.role)}</StaffInfoPill>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E4E8E5] pt-2.5">
+                        <span className="text-[11px] text-[#6D7C75]">Joined {formatAdminDate(account.createdAt)}</span>
+                        <div className="inline-flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openModalForEdit(account)}
+                            className="rounded-full border border-[#E4E8E5] bg-white px-3 py-1 text-xs font-semibold text-[#081B26]"
+                          >
+                            Edit
+                          </button>
+                          {!isSelf && (
                             <button
                               type="button"
-                              onClick={() => openModalForEdit(account)}
-                              className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
+                              onClick={() => handleDelete(account)}
+                              className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700"
                             >
-                              Edit
+                              Delete
                             </button>
-                            {!isSelf && (
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E4E8E5] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D7C75]">
+                      <th className="py-3 pr-3">Name</th>
+                      <th className="py-3 pr-3">Email</th>
+                      <th className="py-3 pr-3">Role</th>
+                      <th className="py-3 pr-3">Created</th>
+                      <th className="py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E8E5]">
+                    {users.map((account) => {
+                      const isSelf = currentUser?.id && String(account.id) === String(currentUser.id);
+                      return (
+                        <tr key={account.id} className="hover:bg-[#F7F8F6]/70">
+                          <td className="py-3 pr-3 font-semibold text-[#081B26]">
+                            {account.name || 'Unnamed User'}
+                            {isSelf && <span className="ml-2 text-xs text-[#9A7422]">(You)</span>}
+                          </td>
+                          <td className="py-3 pr-3 text-[#4A5A53]">{account.email}</td>
+                          <td className="py-3 pr-3">
+                            <StaffInfoPill tone={getRoleBadgeTone(account.role)}>{getRoleLabel(account.role)}</StaffInfoPill>
+                          </td>
+                          <td className="py-3 pr-3 text-xs text-[#6D7C75]">{formatAdminDate(account.createdAt)}</td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex gap-2">
                               <button
                                 type="button"
-                                onClick={() => handleDelete(account)}
-                                className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                onClick={() => openModalForEdit(account)}
+                                className="rounded-full border border-[#E4E8E5] bg-white px-3.5 py-1 text-xs font-semibold text-[#081B26] hover:border-[#081B26]"
                               >
-                                Delete
+                                Edit
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                              {!isSelf && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(account)}
+                                  className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                >
+                                  Delete
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 

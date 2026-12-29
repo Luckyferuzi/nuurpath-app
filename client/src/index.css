@@ -726,10 +726,6 @@
     inset-block: calc(var(--spacing) * 0);
   }
 
-  .-top-1\.5 {
-    top: calc(var(--spacing) * -1.5);
-  }
-
   .top-0 {
     top: calc(var(--spacing) * 0);
   }
@@ -756,10 +752,6 @@
 
   .top-\[74px\] {
     top: 74px;
-  }
-
-  .-right-1\.5 {
-    right: calc(var(--spacing) * -1.5);
   }
 
   .-right-6 {
@@ -1025,6 +1017,10 @@
     margin-left: calc(var(--spacing) * 1);
   }
 
+  .ml-1\.5 {
+    margin-left: calc(var(--spacing) * 1.5);
+  }
+
   .ml-2 {
     margin-left: calc(var(--spacing) * 2);
   }
@@ -1135,6 +1131,10 @@
     height: calc(var(--spacing) * 12);
   }
 
+  .h-14 {
+    height: calc(var(--spacing) * 14);
+  }
+
   .h-16 {
     height: calc(var(--spacing) * 16);
   }
@@ -1207,8 +1207,8 @@
     height: 500px;
   }
 
-  .h-\[640px\] {
-    height: 640px;
+  .h-\[620px\] {
+    height: 620px;
   }
 
   .h-full {
@@ -1307,6 +1307,10 @@
     width: calc(var(--spacing) * 8);
   }
 
+  .w-9 {
+    width: calc(var(--spacing) * 9);
+  }
+
   .w-10 {
     width: calc(var(--spacing) * 10);
   }
@@ -1391,6 +1395,10 @@
     max-width: 84vw;
   }
 
+  .max-w-\[180px\] {
+    max-width: 180px;
+  }
+
   .max-w-\[260px\] {
     max-width: 260px;
   }
@@ -1429,6 +1437,10 @@
 
   .min-w-50 {
     min-width: calc(var(--spacing) * 50);
+  }
+
+  .min-w-\[1\.1rem\] {
+    min-width: 1.1rem;
   }
 
   .min-w-\[1\.25rem\] {
@@ -2227,12 +2239,6 @@
 
   .bg-\[\#C49A3D\] {
     background-color: #c49a3d;
-  }
-
-  .bg-\[\#C49A3D\]\/15 {
-    background-color: #c49a3d26;
-    background-color: color(display-p3 .742802 .610333 .304157 / .15);
-    background-color: lab(66.3135% 9.13408 53.054 / .15);
   }
 
   .bg-\[\#C49A3D\]\/20 {
@@ -3061,6 +3067,10 @@
 
   .pt-2 {
     padding-top: calc(var(--spacing) * 2);
+  }
+
+  .pt-2\.5 {
+    padding-top: calc(var(--spacing) * 2.5);
   }
 
   .pt-4 {
@@ -4183,14 +4193,14 @@
   }
 
   @media (hover: hover) {
-    .hover\:border-\[\#0B5694\]:hover {
-      border-color: #0b5694;
+    .hover\:border-\[\#081B26\]:hover {
+      border-color: #081b26;
     }
   }
 
   @media (hover: hover) {
-    .hover\:border-\[\#081B26\]:hover {
-      border-color: #081b26;
+    .hover\:border-\[\#C49A3D\]:hover {
+      border-color: #c49a3d;
     }
   }
 
@@ -4293,14 +4303,6 @@
   @media (hover: hover) {
     .hover\:bg-\[\#C49A3D\]:hover {
       background-color: #c49a3d;
-    }
-  }
-
-  @media (hover: hover) {
-    .hover\:bg-\[\#C49A3D\]\/25:hover {
-      background-color: #c49a3d40;
-      background-color: color(display-p3 .742802 .610333 .304157 / .25);
-      background-color: lab(66.3135% 9.13408 53.054 / .25);
     }
   }
 
@@ -4491,6 +4493,18 @@
   }
 
   @media (hover: hover) {
+    .hover\:bg-white\/12:hover {
+      background-color: #ffffff1f;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/12:hover {
+        background-color: color-mix(in oklab, var(--color-white) 12%, transparent);
+      }
+    }
+  }
+
+  @media (hover: hover) {
     .hover\:bg-white\/14:hover {
       background-color: #ffffff24;
     }
@@ -4663,6 +4677,13 @@
   }
 
   @media (hover: hover) {
+    .hover\:shadow-xs:hover {
+      --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, #0000000d);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+
+  @media (hover: hover) {
     .hover\:file\:bg-blue-100:hover::-webkit-file-upload-button {
       background-color: var(--color-blue-100);
     }
@@ -4808,6 +4829,12 @@
   @media (min-width: 40rem) {
     .sm\:mt-10 {
       margin-top: calc(var(--spacing) * 10);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:inline {
+      display: inline;
     }
   }
 
@@ -4966,6 +4993,12 @@
   }
 
   @media (min-width: 40rem) {
+    .sm\:p-5 {
+      padding: calc(var(--spacing) * 5);
+    }
+  }
+
+  @media (min-width: 40rem) {
     .sm\:p-6 {
       padding: calc(var(--spacing) * 6);
     }
@@ -5008,6 +5041,12 @@
   }
 
   @media (min-width: 40rem) {
+    .sm\:px-5 {
+      padding-inline: calc(var(--spacing) * 5);
+    }
+  }
+
+  @media (min-width: 40rem) {
     .sm\:px-6 {
       padding-inline: calc(var(--spacing) * 6);
     }
@@ -5016,6 +5055,12 @@
   @media (min-width: 40rem) {
     .sm\:px-8 {
       padding-inline: calc(var(--spacing) * 8);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .sm\:py-3\.5 {
+      padding-block: calc(var(--spacing) * 3.5);
     }
   }
 
@@ -5070,13 +5115,6 @@
   @media (min-width: 40rem) {
     .sm\:pl-0 {
       padding-left: calc(var(--spacing) * 0);
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .sm\:text-2xl {
-      font-size: var(--text-2xl);
-      line-height: var(--tw-leading, var(--text-2xl--line-height));
     }
   }
 
@@ -5143,6 +5181,12 @@
   }
 
   @media (min-width: 40rem) {
+    .sm\:text-\[1\.75rem\] {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (min-width: 40rem) {
     .sm\:text-\[13px\] {
       font-size: 13px;
     }
@@ -5183,6 +5227,24 @@
   }
 
   @media (min-width: 48rem) {
+    .md\:block {
+      display: block;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .md\:flex {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .md\:hidden {
+      display: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
     .md\:w-64 {
       width: calc(var(--spacing) * 64);
     }
@@ -5197,6 +5259,12 @@
   @media (min-width: 48rem) {
     .md\:w-80 {
       width: calc(var(--spacing) * 80);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .md\:flex-none {
+      flex: none;
     }
   }
 
@@ -5246,13 +5314,6 @@
     .md\:border-r {
       border-right-style: var(--tw-border-style);
       border-right-width: 1px;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .md\:border-b-0 {
-      border-bottom-style: var(--tw-border-style);
-      border-bottom-width: 0;
     }
   }
 
@@ -5709,12 +5770,6 @@
   }
 
   @media (min-width: 80rem) {
-    .xl\:grid-cols-\[minmax\(0\,1\.2fr\)_minmax\(280px\,0\.8fr\)\] {
-      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
-    }
-  }
-
-  @media (min-width: 80rem) {
     .xl\:grid-cols-\[minmax\(0\,1\.08fr\)_380px\] {
       grid-template-columns: minmax(0, 1.08fr) 380px;
     }
@@ -5729,6 +5784,12 @@
   @media (min-width: 80rem) {
     .xl\:grid-cols-\[minmax\(0\,1\.15fr\)_minmax\(360px\,0\.85fr\)\] {
       grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .xl\:grid-cols-\[minmax\(0\,1\.25fr\)_minmax\(290px\,0\.75fr\)\] {
+      grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr);
     }
   }
 

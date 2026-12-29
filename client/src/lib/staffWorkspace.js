@@ -32,7 +32,7 @@ export const STAFF_WORKSPACE_SECTIONS = [
   },
   {
     id: 'content',
-    label: 'Offerings & Publishing',
+    label: 'Catalog & Publishing',
     items: [
       {
         to: '/admin/packages',
@@ -48,22 +48,27 @@ export const STAFF_WORKSPACE_SECTIONS = [
       },
       {
         to: '/admin/media-posts',
-        label: 'Publishing',
-        description: 'Stories, traveler reviews, and newsletter.',
+        label: 'Travel Stories',
+        description: 'Journey highlights and departure stories.',
         roles: ['admin'],
-        matchPaths: ['/admin/media-posts', '/admin/reviews', '/admin/newsletter'],
       },
       {
         to: '/admin/reviews',
         label: 'Reviews',
         description: 'Moderate public traveler testimonials.',
-        roles: ['manager'],
+        roles: ['admin', 'manager'],
+      },
+      {
+        to: '/admin/newsletter',
+        label: 'Newsletter',
+        description: 'Seasonal campaigns and subscribers.',
+        roles: ['admin'],
       },
     ],
   },
   {
     id: 'team',
-    label: 'Workspace',
+    label: 'Administration',
     items: [
       {
         to: '/admin/users',

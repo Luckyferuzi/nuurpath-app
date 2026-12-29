@@ -3,14 +3,16 @@ import { getOperationalStatusBadgeClassName, getOperationalStatusLabel } from '.
 
 export function StaffPageShell({ eyebrow = 'NuurPath Workspace', title, description, actions, children }) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[#E4E8E5] pb-5 lg:flex-row lg:items-center lg:justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 border-b border-[#E4E8E5] pb-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-3xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A7422]">{eyebrow}</p>
-          <h1 className="font-display mt-1 text-2xl font-semibold text-[#081B26] sm:text-3xl">{title}</h1>
-          {description && <p className="mt-1.5 text-sm leading-6 text-[#4A5A53]">{description}</p>}
+          {eyebrow && (
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7422]">{eyebrow}</p>
+          )}
+          <h1 className="font-display mt-0.5 text-2xl font-semibold text-[#081B26] sm:text-[1.75rem]">{title}</h1>
+          {description && <p className="mt-1 text-sm leading-6 text-[#4A5A53]">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
       {children}
@@ -28,10 +30,10 @@ export function StaffMetricCard({ label, value, hint, tone = 'default' }) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#E4E8E5] bg-white p-5 shadow-xs">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6D7C75]">{label}</div>
-      <div className={`mt-2.5 font-display text-3xl font-semibold ${toneClasses[tone] || toneClasses.default}`}>{value}</div>
-      {hint && <p className="mt-1.5 text-xs leading-5 text-[#4A5A53]">{hint}</p>}
+    <div className="rounded-2xl border border-[#E4E8E5] bg-white p-4 shadow-xs sm:p-5">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6D7C75]">{label}</div>
+      <div className={`mt-2 font-display text-2xl font-semibold sm:text-3xl ${toneClasses[tone] || toneClasses.default}`}>{value}</div>
+      {hint && <p className="mt-1 text-xs leading-5 text-[#4A5A53]">{hint}</p>}
     </div>
   );
 }

@@ -199,8 +199,8 @@ const ChatComponent = () => {
       title="Customer Chat"
       description="Respond to live travelers and browse saved support conversations."
     >
-      <div className="flex flex-col md:flex-row h-[640px] rounded-2xl border border-[#E4E8E5] bg-white overflow-hidden shadow-xs">
-        <aside className="w-full md:w-80 border-b md:border-b-0 md:border-r border-[#E4E8E5] flex flex-col bg-white">
+      <div className="flex h-[620px] flex-col overflow-hidden rounded-2xl border border-[#E4E8E5] bg-white shadow-xs md:flex-row">
+        <aside className={`${selectedUser ? 'hidden md:flex' : 'flex'} w-full flex-1 flex-col border-[#E4E8E5] bg-white md:w-80 md:flex-none md:border-r`}>
           <div className="p-3 border-b border-[#E4E8E5] bg-[#F7F8F6]">
             <input
               type="search"
@@ -246,13 +246,22 @@ const ChatComponent = () => {
           </ul>
         </aside>
 
-        <section className="flex-1 flex flex-col bg-[#F7F8F6]">
+        <section className={`${selectedUser ? 'flex' : 'hidden md:flex'} flex-1 flex-col bg-[#F7F8F6]`}>
           {selectedUser ? (
             <>
-              <div className="px-5 py-3.5 bg-white border-b border-[#E4E8E5] flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-semibold text-base text-[#081B26]">{selectedUser.name}</h3>
-                  <p className="text-xs text-[#6D7C75]">{selectedUser.email}</p>
+              <div className="flex items-center justify-between gap-3 border-b border-[#E4E8E5] bg-white px-4 py-3 sm:px-5 sm:py-3.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUser(null)}
+                    className="inline-flex shrink-0 items-center rounded-full border border-[#E4E8E5] bg-[#F7F8F6] px-2.5 py-1 text-xs font-semibold text-[#081B26] md:hidden"
+                  >
+                    ← Chats
+                  </button>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-semibold text-[#081B26]">{selectedUser.name}</h3>
+                    <p className="truncate text-xs text-[#6D7C75]">{selectedUser.email}</p>
+                  </div>
                 </div>
                 <button
                   type="button"
