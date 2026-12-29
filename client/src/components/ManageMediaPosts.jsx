@@ -372,8 +372,8 @@ const ManageMediaPosts = () => {
           title={editingMediaPostId ? 'Edit Story Post' : 'New Story Post'}
           description="Attach photos and/or a YouTube link. YouTube videos stream directly from YouTube without slowing down the website."
         >
-          <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_320px]">
-            <div className="space-y-4">
+          <form onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.35fr)_320px]">
+            <div className="min-w-0 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-[#4A5A53]">
                   Story Headline *
@@ -466,17 +466,17 @@ const ManageMediaPosts = () => {
                   />
 
                   {youtubePreviewId ? (
-                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white p-2.5">
+                    <div className="mt-3 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-white p-3 sm:flex-row sm:items-center">
                       <img
                         src={youtubePreviewThumb}
                         alt="YouTube thumbnail preview"
-                        className="h-14 w-24 shrink-0 rounded-lg object-cover"
+                        className="h-28 w-full shrink-0 rounded-lg object-cover sm:h-14 sm:w-24"
                       />
                       <div className="min-w-0">
                         <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#0B5D3B]">
                           YouTube Ready · Embedded on YouTube servers
                         </span>
-                        <p className="mt-1 truncate text-xs text-[#4A5A53]">
+                        <p className="mt-1 text-xs leading-5 text-[#4A5A53]">
                           Plays directly on the homepage and story page only when clicked.
                         </p>
                       </div>
@@ -490,7 +490,7 @@ const ManageMediaPosts = () => {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-4">
+            <div className="flex min-w-0 flex-col justify-between space-y-4 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-4">
               <div className="space-y-3.5">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-[#081B26]">Location</label>
