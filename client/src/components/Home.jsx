@@ -558,31 +558,47 @@ const Home = () => {
       <TravelEvidenceSection />
       <MemoriesGallery />
 
-      {/* 7. Pre-Footer Consultation & Seasonal Schedules Band */}
+      {/* 7. Pre-Footer Consultation & Seasonal Schedules Photographic Showcase */}
       <PublicPageShell background="stone" contentClassName="py-12 sm:py-16">
-        <div className="overflow-hidden rounded-3xl border border-[#E4E8E5] bg-white shadow-[0_14px_40px_rgba(8,27,38,0.05)]">
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="p-7 sm:p-10 lg:p-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5694]">
-                Personal Guidance
-              </p>
-              <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26] sm:text-4xl">
+        <div className="relative overflow-hidden rounded-3xl bg-[#081B26] shadow-[0_24px_60px_rgba(8,27,38,0.16)]">
+          <img
+            src="/hero-travel.jpg"
+            alt="Sunlit stone courtyard arches overlooking the mosque horizon"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            loading="lazy"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#081B26]/92 via-[#081B26]/76 to-[#081B26]/48"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#081B26]/82 via-transparent to-[#081B26]/35"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:p-14">
+            <div className="text-white">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E9D9B3]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C49A3D]" aria-hidden="true" />
+                <span>Personal Guidance</span>
+              </div>
+              <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-white sm:text-4xl">
                 Speak with a NuurPath advisor directly
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-[#52626D]">
+              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-200 sm:text-base">
                 Plan your journey with our Dar es Salaam or Bukoba team — from Umrah preparation and Sisters in Nuur departures to custom holidays and visa support.
               </p>
               <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                 <Link
                   to="/book-consultation"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5D3B]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B5D3B] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-[#0D7248]"
                 >
                   Book Consultation
                   <span aria-hidden="true">→</span>
                 </Link>
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F7F8F6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
                   Contact Offices
                   <span aria-hidden="true">→</span>
@@ -590,17 +606,18 @@ const Home = () => {
               </div>
             </div>
 
-            <div className="border-t border-[#E4E8E5] bg-[#F5F7F5] p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5D3B]">
-                Seasonal Schedules
-              </p>
+            <div className="rounded-2xl border border-white/30 bg-white/95 p-6 shadow-[0_20px_50px_rgba(8,27,38,0.28)] backdrop-blur-md sm:p-8">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5D3B]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B5D3B]" aria-hidden="true" />
+                <span>Seasonal Schedules</span>
+              </div>
               <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
                 Stay informed on upcoming departures
               </h3>
               <p className="mt-2 text-sm leading-6 text-[#52626D]">
                 Get notified when new Umrah groups, Ramadan dates, and Halal holiday schedules open for booking.
               </p>
-              <div className="mt-6">
+              <div className="mt-5">
                 <NewsletterForm variant="panel" />
               </div>
             </div>
