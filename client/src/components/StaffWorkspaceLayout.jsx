@@ -126,10 +126,10 @@ const StaffWorkspaceLayout = () => {
                   </svg>
                 </button>
                 <div className="flex min-w-0 items-center gap-2 text-xs">
-                  <span className="font-semibold uppercase tracking-[0.16em] text-[#9A7422]">
+                  <span className="hidden font-semibold uppercase tracking-[0.16em] text-[#9A7422] sm:inline">
                     {activeSection?.label || 'Workspace'}
                   </span>
-                  <span className="text-[#CBD4CE]" aria-hidden="true">/</span>
+                  <span className="hidden text-[#CBD4CE] sm:inline" aria-hidden="true">/</span>
                   <span className="truncate font-semibold text-[#081B26]">{pageMeta.title}</span>
                 </div>
               </div>

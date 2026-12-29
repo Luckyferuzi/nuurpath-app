@@ -131,32 +131,30 @@ export function StaffFilterPills({ options, value, onChange }) {
 
 export function StaffSectionTabs({ tabs, value, onChange }) {
   return (
-    <div className="overflow-x-auto">
-      <div className="inline-flex min-w-full gap-1.5 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-1.5">
-        {tabs.map((tab) => {
-          const isActive = tab.value === value;
+    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#E4E8E5] bg-[#F7F8F6] p-1.5">
+      {tabs.map((tab) => {
+        const isActive = tab.value === value;
 
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => onChange(tab.value)}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-                isActive
-                  ? 'bg-[#081B26] text-white shadow-xs'
-                  : 'text-[#4A5A53] hover:bg-white hover:text-[#081B26]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              {tab.count !== undefined && (
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isActive ? 'bg-white/15 text-white' : 'bg-white text-[#9A7422]'}`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+        return (
+          <button
+            key={tab.value}
+            type="button"
+            onClick={() => onChange(tab.value)}
+            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              isActive
+                ? 'bg-[#081B26] text-white shadow-xs'
+                : 'text-[#4A5A53] hover:bg-white hover:text-[#081B26]'
+            }`}
+          >
+            <span>{tab.label}</span>
+            {tab.count !== undefined && (
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isActive ? 'bg-white/15 text-white' : 'bg-white text-[#9A7422]'}`}>
+                {tab.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }

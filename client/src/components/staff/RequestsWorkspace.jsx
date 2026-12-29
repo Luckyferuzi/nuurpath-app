@@ -6,7 +6,6 @@ import {
   getOperationalStatusOptions,
 } from '../../lib/operationalPipeline.js';
 import {
-  formatDayAge,
   getStaffDisplayName,
   getStaffRoleLabel,
   isOwnedByCurrentStaff,
@@ -696,7 +695,7 @@ const RequestsWorkspace = ({ defaultTab = 'all' }) => {
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#4A5A53]">
                           <span>{getStaffDisplayName(item.assignedStaff) || 'Unassigned'}</span>
-                          <span>· {formatDayAge(item.createdAt)}</span>
+                          <span>· Sent {formatAdminDate(item.createdAt, 'Recently')}</span>
                           {item.isOverdueFollowUp && <StaffInfoPill tone="danger">Overdue</StaffInfoPill>}
                           {item.isWaitingForDocuments && <StaffInfoPill tone="warm">Docs</StaffInfoPill>}
                         </div>
@@ -756,7 +755,7 @@ const RequestsWorkspace = ({ defaultTab = 'all' }) => {
                           </td>
                           <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#4A5A53]">
                             <div>{item.scheduleLabel}</div>
-                            <div className="text-[11px] text-[#6D7C75]">Sent {formatDayAge(item.createdAt)}</div>
+                            <div className="text-[11px] text-[#6D7C75]">Sent {formatAdminDate(item.createdAt, 'Recently')}</div>
                           </td>
                           <td className="py-3.5 pr-3 align-top whitespace-nowrap text-xs text-[#081B26]">
                             {getStaffDisplayName(item.assignedStaff) || <span className="text-[#6D7C75]">Unassigned</span>}
