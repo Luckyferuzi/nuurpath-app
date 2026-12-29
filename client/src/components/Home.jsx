@@ -558,45 +558,47 @@ const Home = () => {
       <TravelEvidenceSection />
       <MemoriesGallery />
 
-      {/* 7. Pre-Footer Consultation & Newsletter Band */}
+      {/* 7. Pre-Footer Consultation & Seasonal Schedules Band */}
       <PublicPageShell background="stone" contentClassName="py-12 sm:py-16">
-        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(8,27,38,0.07)]">
-          <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="p-8 sm:p-12">
+        <div className="overflow-hidden rounded-3xl border border-[#E4E8E5] bg-white shadow-[0_14px_40px_rgba(8,27,38,0.05)]">
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="p-7 sm:p-10 lg:p-12">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5694]">
                 Personal Guidance
               </p>
-              <h2 className="font-display mt-2 text-3xl font-semibold text-[#081B26] sm:text-4xl">
+              <h2 className="font-display mt-2 text-2xl font-semibold text-[#081B26] sm:text-4xl">
                 Speak with a NuurPath advisor directly
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-[#52626D]">
-                Book a private consultation with our Dar es Salaam or Bukoba team for Umrah preparation, Sisters in Nuur departures, custom holidays, or visa support.
+                Plan your journey with our Dar es Salaam or Bukoba team — from Umrah preparation and Sisters in Nuur departures to custom holidays and visa support.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                 <Link
                   to="/book-consultation"
-                  className="rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5D3B]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#0B5D3B]"
                 >
-                  Book Consultation ↗
+                  Book Consultation
+                  <span aria-hidden="true">→</span>
                 </Link>
                 <Link
                   to="/contact"
-                  className="rounded-full bg-[#F7F8F6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F7F8F6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#081B26] transition hover:bg-[#E9EEEC]"
                 >
                   Contact Offices
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>
 
-            <div className="np-nuur-dark p-8 text-white sm:p-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E9D9B3]">
-                Travel Updates
+            <div className="border-t border-[#E4E8E5] bg-[#F5F7F5] p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B5D3B]">
+                Seasonal Schedules
               </p>
-              <h3 className="font-display mt-2 text-2xl font-semibold text-white">
-                Departure & visa alerts
+              <h3 className="font-display mt-2 text-2xl font-semibold text-[#081B26]">
+                Stay informed on upcoming departures
               </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-300">
-                Receive upcoming Umrah dates and seasonal holiday announcements.
+              <p className="mt-2 text-sm leading-6 text-[#52626D]">
+                Get notified when new Umrah groups, Ramadan dates, and Halal holiday schedules open for booking.
               </p>
               <div className="mt-6">
                 <NewsletterForm variant="panel" />

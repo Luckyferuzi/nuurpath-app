@@ -8,16 +8,26 @@ const travelLinks = [
   { to: '/packages?category=travel', label: 'Halal Holidays' },
   { to: '/book-flight', label: 'Flight Ticketing' },
   { to: '/services/request', label: 'Visas & Passports' },
-  { to: '/book-consultation', label: 'Private Consultation' },
 ];
 
-const companyLinks = [
+const getCompanyLinks = (hasStories) => [
   { to: '/about', label: 'About NuurPath' },
-  { to: '/stories', label: 'Travel Stories' },
+  { to: '/book-consultation', label: 'Private Consultation' },
+  ...(hasStories ? [{ to: '/stories', label: 'Travel Stories' }] : []),
   { to: '/contact', label: 'Contact & Offices' },
-  { to: '/terms', label: 'Terms & Conditions' },
-  { to: '/privacy', label: 'Privacy Policy' },
 ];
+
+function getPhoneEntries(phones) {
+  const raw = String(phones || '+255 767 770 939 / +255 764 770 939');
+  return raw
+    .split('/')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((label) => ({
+      label,
+      href: `tel:${label.replace(/[^\d+]/g, '')}`,
+    }));
+}
 
 function getPrimaryPhone(phones) {
   return String(phones || '').split('/')[0]?.trim() || '+255 767 770 939';
@@ -57,111 +67,118 @@ const CompactFooter = ({ brand }) => (
   </footer>
 );
 
-const FullFooter = ({ brand }) => {
+const FullFooter = ({ brand, hasStories = false }) => {
   const whatsappUrl = buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like to inquire about your travel services.');
+  const phoneEntries = getPhoneEntries(brand.phones);
+  const companyLinks = getCompanyLinks(hasStories);
 
   return (
     <footer className="np-nuur-dark border-t border-[#153142] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_1fr_1fr_1.1fr]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_1.95fr] lg:gap-12">
           <div>
-            <Link to="/" className="inline-flex items-center gap-3.5 text-left">
-              <div className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm">
+            <Link to="/" className="inline-flex items-center text-left">
+              <div className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white/95 px-3.5 py-2 shadow-sm">
                 <img
                   src="/nuurpath-logo-clean.png"
-                  alt={brand.shortName || 'NuurPath'}
-                  className="h-10 w-auto object-contain"
+                  alt={brand.name || 'NuurPath International Ltd'}
+                  className="h-11 w-auto object-contain"
                   loading="eager"
                   onError={(e) => {
                     e.currentTarget.src = '/nuurpath-logo.png';
                   }}
                 />
               </div>
-              <div>
-                <p className="font-display text-xl font-semibold tracking-tight text-white">
-                  {brand.shortName || 'NuurPath'}
-                </p>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C49A3D]">
-                  International Ltd
-                </p>
-              </div>
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">
+            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
               {brand.tagline}
             </p>
-            <p className="mt-4 text-xs font-medium text-[#E9D9B3]">
-              {brand.officeHours}
-            </p>
+            {brand.officeHours ? (
+              <p className="mt-3 text-xs font-medium text-[#E9D9B3]">
+                Office hours: {brand.officeHours}
+              </p>
+            ) : null}
           </div>
 
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
-              Services
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
-              {travelLinks.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="transition-colors hover:text-[#E9D9B3]">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:gap-8">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+                Services
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+                {travelLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className="inline-block py-0.5 transition-colors hover:text-[#E9D9B3]">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
-              NuurPath
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
-              {companyLinks.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="transition-colors hover:text-[#E9D9B3]">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+                NuurPath
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
+                {companyLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className="inline-block py-0.5 transition-colors hover:text-[#E9D9B3]">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
-              Visit & Connect
-            </p>
-            <div className="mt-4 space-y-3 text-sm leading-6 text-slate-200">
-              <p>{brand.address}</p>
-              <p className="font-medium text-white">{brand.phones}</p>
-              <a
-                href={`mailto:${brand.email}`}
-                className="block font-medium text-[#E9D9B3] transition-colors hover:text-white"
-              >
-                {brand.email}
-              </a>
-              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold uppercase tracking-[0.14em]">
+            <div className="col-span-2 sm:col-span-1">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C49A3D]">
+                Visit & Connect
+              </p>
+              <div className="mt-4 space-y-2.5 text-sm leading-6 text-slate-200">
+                <p>{brand.address}</p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-white">
+                  {phoneEntries.map((phone, index) => (
+                    <React.Fragment key={phone.label}>
+                      {index > 0 ? <span className="text-slate-500">/</span> : null}
+                      <a href={phone.href} className="transition-colors hover:text-[#E9D9B3]">
+                        {phone.label}
+                      </a>
+                    </React.Fragment>
+                  ))}
+                </div>
                 <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#E9D9B3] transition-colors hover:text-white"
+                  href={`mailto:${brand.email}`}
+                  className="block font-medium text-[#E9D9B3] transition-colors hover:text-white"
                 >
-                  WhatsApp ↗
+                  {brand.email}
                 </a>
-                {brand.instagramUrl ? (
+                <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-semibold uppercase tracking-[0.14em]">
                   <a
-                    href={brand.instagramUrl}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-slate-300 transition-colors hover:text-white"
+                    className="inline-flex min-h-[36px] items-center text-[#E9D9B3] transition-colors hover:text-white"
                   >
-                    Instagram ↗
+                    WhatsApp ↗
                   </a>
-                ) : null}
+                  {brand.instagramUrl ? (
+                    <a
+                      href={brand.instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[36px] items-center text-slate-300 transition-colors hover:text-white"
+                    >
+                      Instagram ↗
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pr-16 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:mt-12 lg:pr-0">
           <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
             <Link to="/terms" className="hover:text-white">Terms</Link>
@@ -175,14 +192,14 @@ const FullFooter = ({ brand }) => {
 };
 
 const Footer = ({ variant = 'full' }) => {
-  const { siteConfig } = usePublicContent();
+  const { siteConfig, mediaPosts = [] } = usePublicContent();
   const brand = siteConfig?.brand || {};
 
   if (variant === 'compact') {
     return <CompactFooter brand={brand} />;
   }
 
-  return <FullFooter brand={brand} />;
+  return <FullFooter brand={brand} hasStories={mediaPosts.length > 0} />;
 };
 
 export default Footer;

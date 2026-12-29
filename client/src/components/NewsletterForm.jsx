@@ -47,34 +47,51 @@ const NewsletterForm = ({ variant = 'footer', onSuccess = null }) => {
 
   if (isPanelVariant) {
     return (
-      <form onSubmit={handleSubscribe} className="space-y-3">
+      <form onSubmit={handleSubscribe} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Full name"
-            className="w-full rounded-md border border-[#D3D9D5] bg-white px-3.5 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
-          />
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="Email address"
-            className="w-full rounded-md border border-[#D3D9D5] bg-white px-3.5 py-2.5 text-sm text-[#0D1B24] outline-none transition focus:border-[#0B5694]"
-          />
+          <div>
+            <label htmlFor="newsletter-panel-name" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
+              Your name
+            </label>
+            <input
+              id="newsletter-panel-name"
+              type="text"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Amina Hassan"
+              className="w-full rounded-xl border border-[#DCE3DF] bg-white px-4 py-3 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
+            />
+          </div>
+          <div>
+            <label htmlFor="newsletter-panel-email" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52626D]">
+              Email address
+            </label>
+            <input
+              id="newsletter-panel-email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-[#DCE3DF] bg-white px-4 py-3 text-sm text-[#081B26] placeholder:text-[#7A8791] shadow-[0_1px_2px_rgba(8,27,38,0.03)] outline-none transition focus:border-[#0B5D3B] focus:ring-2 focus:ring-[#0B5D3B]/15"
+            />
+          </div>
         </div>
-        <button
-          type="submit"
-          disabled={status === 'loading'}
-          className="w-full rounded-md bg-[#0B5D3B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#094a2f] disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {status === 'loading' ? 'Subscribing...' : 'Subscribe for Updates'}
-        </button>
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="submit"
+            disabled={status === 'loading'}
+            className="inline-flex w-full items-center justify-center rounded-full bg-[#081B26] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#0B5D3B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+          >
+            {status === 'loading' ? 'Joining...' : 'Join Seasonal List'}
+          </button>
+          <p className="text-[11px] text-[#64747F]">
+            Occasional seasonal notices only. Unsubscribe anytime.
+          </p>
+        </div>
         {message && (
-          <p className={`rounded-md px-3 py-1.5 text-xs font-medium ${status === 'success' ? 'bg-emerald-50 text-[#0B5D3B]' : 'bg-red-50 text-red-700'}`}>
+          <p className={`rounded-xl px-3.5 py-2 text-xs font-medium ${status === 'success' ? 'bg-emerald-50 text-[#0B5D3B]' : 'bg-red-50 text-red-700'}`}>
             {message}
           </p>
         )}
