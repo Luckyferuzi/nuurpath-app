@@ -568,11 +568,7 @@ const Home = () => {
             loading="lazy"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#081B26]/92 via-[#081B26]/76 to-[#081B26]/48"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[#081B26]/82 via-transparent to-[#081B26]/35"
+            className="absolute inset-0 bg-gradient-to-b from-[#081B26]/68 via-[#081B26]/76 to-[#081B26]/88 lg:bg-gradient-to-r lg:from-[#081B26]/86 lg:via-[#081B26]/66 lg:to-[#081B26]/40"
             aria-hidden="true"
           />
 
