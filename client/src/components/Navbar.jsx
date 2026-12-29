@@ -167,14 +167,14 @@ const Navbar = () => {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setIsMenuOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-[#081B26]/55 backdrop-blur-xs lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-[68px] z-40 bg-[#081B26]/18 lg:hidden"
           />
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-t border-[#E4E8E5] bg-white px-4 py-3.5 shadow-xl lg:hidden"
+            className="fixed right-3 top-[74px] z-50 w-[min(248px,calc(100vw-24px))] max-h-[calc(100dvh-86px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E4E8E5] bg-white p-2 shadow-[0_18px_44px_rgba(8,27,38,0.16)] lg:hidden"
           >
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="space-y-0.5">
               {customerLinks.map((link) => (
                 <NavLink
                   key={link.to}
@@ -182,7 +182,7 @@ const Navbar = () => {
                   end={link.to === '/'}
                   onClick={() => setIsMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+                    `flex items-center justify-between rounded-xl px-3 py-2 text-[13.5px] font-medium transition-colors ${
                       isActive
                         ? 'bg-[#F7F8F6] font-semibold text-[#0B5D3B]'
                         : 'text-[#0D1B24] hover:bg-[#F7F8F6] hover:text-[#0B5694]'
@@ -191,7 +191,7 @@ const Navbar = () => {
                 >
                   {({ isActive }) => (
                     <>
-                      <span className="truncate">{link.label}</span>
+                      <span>{link.label}</span>
                       {isActive && (
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C49A3D]" aria-hidden="true" />
                       )}
@@ -201,55 +201,50 @@ const Navbar = () => {
               ))}
             </div>
 
-            <div className="mt-3 border-t border-[#E4E8E5] pt-3">
+            <div className="mt-1.5 border-t border-[#F0F2F0] pt-2">
               {isAuthenticated ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="space-y-1.5 px-1">
                   <Link
                     to="/dashboard"
                     onClick={() => setIsMenuOpen(false)}
-                    className="flex-1 rounded-lg bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white"
+                    className="block rounded-xl bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white"
                   >
                     My Account
                   </Link>
-                  <Link
-                    to="/wishlist"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-xs font-medium text-[#0D1B24]"
-                  >
-                    Saved
-                  </Link>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      to="/wishlist"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="rounded-xl border border-[#E4E8E5] px-2.5 py-1.5 text-center text-xs font-medium text-[#0D1B24]"
+                    >
+                      Saved
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      type="button"
+                      className="rounded-xl border border-[#E4E8E5] px-2.5 py-1.5 text-center text-xs font-medium text-[#52626D]"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
                   {isStaffUser && (
                     <Link
                       to="/admin"
                       onClick={() => setIsMenuOpen(false)}
-                      className="rounded-lg bg-[#C49A3D] px-3 py-2 text-center text-xs font-semibold text-[#081B26]"
+                      className="block rounded-xl bg-[#C49A3D] px-3 py-2 text-center text-xs font-semibold text-[#081B26]"
                     >
                       Staff Desk
                     </Link>
                   )}
-                  <button
-                    onClick={handleLogout}
-                    type="button"
-                    className="rounded-lg border border-[#E4E8E5] px-3 py-2 text-center text-xs font-medium text-[#52626D]"
-                  >
-                    Sign Out
-                  </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="px-1">
                   <Link
                     to="/login"
                     onClick={() => setIsMenuOpen(false)}
-                    className="rounded-lg bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white"
+                    className="block rounded-xl bg-[#081B26] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#0B5D3B]"
                   >
-                    Account Sign In
-                  </Link>
-                  <Link
-                    to="/book-consultation"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="rounded-lg border border-[#E4E8E5] bg-[#F7F8F6] px-3 py-2 text-center text-xs font-semibold text-[#0B5D3B]"
-                  >
-                    Book Advisor →
+                    Sign In
                   </Link>
                 </div>
               )}
