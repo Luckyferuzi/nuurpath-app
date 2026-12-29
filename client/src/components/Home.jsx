@@ -565,7 +565,7 @@ const Home = () => {
             src="/hero-travel.jpg"
             alt="Sunlit stone courtyard arches overlooking the mosque horizon"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] md:object-center"
-            loading="lazy"
+            loading="eager"
           />
           <div
             className="absolute inset-0 bg-gradient-to-b from-[#081B26]/68 via-[#081B26]/76 to-[#081B26]/88 lg:bg-gradient-to-r lg:from-[#081B26]/86 lg:via-[#081B26]/66 lg:to-[#081B26]/40"
