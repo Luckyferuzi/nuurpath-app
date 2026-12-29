@@ -564,7 +564,7 @@ const Home = () => {
           <img
             src="/hero-travel.jpg"
             alt="Sunlit stone courtyard arches overlooking the mosque horizon"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[18%_center] md:object-center"
             loading="lazy"
           />
           <div
