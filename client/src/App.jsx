@@ -84,7 +84,8 @@ function AppFrame() {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
-      if (String(event.key || '').toLowerCase() !== 's') return;
+      const isSKey = event.code === 'KeyS' || String(event.key || '').toLowerCase() === 's';
+      if (!isSKey) return;
 
       const targetTag = String(event.target?.tagName || '').toUpperCase();
       if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || event.target?.isContentEditable) {
