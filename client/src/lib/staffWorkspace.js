@@ -204,3 +204,11 @@ export function getStaffPageMeta(pathname) {
 
   return partialMatch ? STAFF_PAGE_META[partialMatch] : STAFF_PAGE_META['/admin'];
 }
+
+export function getStaffPortalEntryPath(user, isAuthenticated) {
+  const role = String(user?.role || '').toLowerCase();
+  if (isAuthenticated && (role === 'admin' || role === 'manager')) {
+    return '/admin';
+  }
+  return '/staff/login';
+}

@@ -20,6 +20,7 @@ const StaffLogin = () => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -138,6 +139,7 @@ const StaffLogin = () => {
                             <input
                                 type="email"
                                 name="email"
+                                autoComplete="username"
                                 value={formData.email}
                                 onChange={onChange}
                                 required
@@ -146,14 +148,24 @@ const StaffLogin = () => {
                         </div>
                         <div>
                             <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-[#081B26]">Password</label>
-                            <input
-                                type="password"
-                                name="password"
-                                value={formData.password}
-                                onChange={onChange}
-                                required
-                                className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
-                            />
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    name="password"
+                                    autoComplete="current-password"
+                                    value={formData.password}
+                                    onChange={onChange}
+                                    required
+                                    className="w-full rounded-2xl border border-[#DCE2DE] bg-[#F7F8F6] px-4 py-3 pr-16 text-sm text-[#081B26] outline-none transition focus:border-[#9A7422] focus:bg-white"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((current) => !current)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-[#52626D] transition hover:text-[#081B26]"
+                                >
+                                    {showPassword ? 'Hide' : 'Show'}
+                                </button>
+                            </div>
                         </div>
                         <label className="flex items-center gap-3 text-sm text-[#495266]">
                             <input

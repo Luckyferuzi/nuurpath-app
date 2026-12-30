@@ -1,6 +1,8 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
+import { getStaffPortalEntryPath } from '../lib/staffWorkspace.js';
 import { buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const travelLinks = [
@@ -68,9 +70,35 @@ const CompactFooter = ({ brand }) => (
 );
 
 const FullFooter = ({ brand, hasStories = false }) => {
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const tapStateRef = useRef({ count: 0, timerId: null });
   const whatsappUrl = buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like to inquire about your travel services.');
   const phoneEntries = getPhoneEntries(brand.phones);
   const companyLinks = getCompanyLinks(hasStories);
+
+  useEffect(() => () => {
+    if (tapStateRef.current.timerId) {
+      window.clearTimeout(tapStateRef.current.timerId);
+    }
+  }, []);
+
+  const handleCopyrightTap = () => {
+    if (tapStateRef.current.timerId) {
+      window.clearTimeout(tapStateRef.current.timerId);
+    }
+    tapStateRef.current.count += 1;
+    if (tapStateRef.current.count >= 5) {
+      tapStateRef.current.count = 0;
+      tapStateRef.current.timerId = null;
+      navigate(getStaffPortalEntryPath(user, isAuthenticated));
+      return;
+    }
+    tapStateRef.current.timerId = window.setTimeout(() => {
+      tapStateRef.current.count = 0;
+      tapStateRef.current.timerId = null;
+    }, 2500);
+  };
 
   return (
     <footer className="np-nuur-dark border-t border-[#153142] text-white">
@@ -179,7 +207,7 @@ const FullFooter = ({ brand, hasStories = false }) => {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pr-16 pt-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:mt-7 lg:pr-0">
-          <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <p onClick={handleCopyrightTap} className="select-none">© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>

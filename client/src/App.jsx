@@ -1,7 +1,8 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, matchPath } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, matchPath } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { AuthProvider } from './contexts/AuthContext.jsx';
+import { AuthProvider, useAuth } from './contexts/AuthContext.jsx';
+import { getStaffPortalEntryPath } from './lib/staffWorkspace.js';
 import { PublicContentProvider } from './contexts/PublicContentContext.jsx';
 import { StaffNotificationsProvider } from './contexts/StaffNotificationsContext.jsx';
 import PackageList from './components/PackageList.jsx';
@@ -73,10 +74,30 @@ const getPublicFooterVariant = (pathname) => (
 
 function AppFrame() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
   const isAdminWorkspaceRoute = location.pathname.startsWith('/admin');
   const isStaffPortalRoute = location.pathname.startsWith('/staff') || isAdminWorkspaceRoute;
   const showStandaloneStaffHeader = location.pathname.startsWith('/staff');
   const footerVariant = !isStaffPortalRoute ? getPublicFooterVariant(location.pathname) : 'none';
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
+      if (String(event.key || '').toLowerCase() !== 's') return;
+
+      const targetTag = String(event.target?.tagName || '').toUpperCase();
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || event.target?.isContentEditable) {
+        return;
+      }
+
+      event.preventDefault();
+      navigate(getStaffPortalEntryPath(user, isAuthenticated));
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAuthenticated, navigate, user]);
 
   return (
     <PublicContentProvider enabled={!isStaffPortalRoute}>
