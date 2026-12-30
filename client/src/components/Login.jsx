@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { useStaffPortalTapTrigger } from '../hooks/useStaffPortalTapTrigger.js';
 import GoogleLoginButton, { isGoogleAuthConfigured } from './GoogleLoginButton.jsx';
 import { PublicPageShell } from './PublicPageShell.jsx';
 
@@ -15,6 +16,7 @@ const Login = () => {
 
   const navigate = useNavigate();
   const { login, user, isAuthenticated } = useAuth();
+  const handleAccountBadgeTap = useStaffPortalTapTrigger();
   const { email, password } = formData;
 
   useEffect(() => {
@@ -71,7 +73,12 @@ const Login = () => {
         </aside>
 
         <div className="p-7 sm:p-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A7422]">Traveler Account</p>
+          <p
+            onClick={handleAccountBadgeTap}
+            className="inline-block select-none touch-manipulation py-1 -my-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A7422]"
+          >
+            Traveler Account
+          </p>
           <h1 className="font-display mt-2 text-3xl font-semibold text-[#081B26]">Sign in to NuurPath</h1>
           <p className="mt-2 text-sm leading-6 text-[#52626D]">
             Track your package, flight, and visa inquiries, save programmes, and message our team.

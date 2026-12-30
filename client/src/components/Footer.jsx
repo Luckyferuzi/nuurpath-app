@@ -1,8 +1,7 @@
-import React, { useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext.jsx';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { usePublicContent } from '../contexts/PublicContentContext.jsx';
-import { getStaffPortalEntryPath } from '../lib/staffWorkspace.js';
+import { useStaffPortalTapTrigger } from '../hooks/useStaffPortalTapTrigger.js';
 import { buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const travelLinks = [
@@ -39,66 +38,50 @@ function getPhoneHref(phones) {
   return getPrimaryPhone(phones).replace(/[^\d+]/g, '');
 }
 
-const CompactFooter = ({ brand }) => (
-  <footer className="border-t border-[#E4E8E5] bg-white">
-    <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm text-[#52626D] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="font-semibold text-[#0D1B24]">{brand.name}</span>
-        <span className="text-xs text-[#7A8791]">{brand.address}</span>
+const CompactFooter = ({ brand }) => {
+  const handleCompactBrandTap = useStaffPortalTapTrigger();
+
+  return (
+    <footer className="border-t border-[#E4E8E5] bg-white">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm text-[#52626D] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span
+            onClick={handleCompactBrandTap}
+            className="inline-block select-none touch-manipulation py-2 -my-2 font-semibold text-[#0D1B24]"
+          >
+            {brand.name}
+          </span>
+          <span className="text-xs text-[#7A8791]">{brand.address}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0D1B24]">
+          <a href={`tel:${getPhoneHref(brand.phones)}`} className="hover:text-[#0B5D3B]">
+            Call
+          </a>
+          <a
+            href={buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like travel assistance.')}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[#0B5D3B]"
+          >
+            WhatsApp
+          </a>
+          <Link to="/contact" className="hover:text-[#0B5D3B]">
+            Contact
+          </Link>
+          <Link to="/privacy" className="hover:text-[#0B5D3B]">
+            Privacy
+          </Link>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0D1B24]">
-        <a href={`tel:${getPhoneHref(brand.phones)}`} className="hover:text-[#0B5D3B]">
-          Call
-        </a>
-        <a
-          href={buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like travel assistance.')}
-          target="_blank"
-          rel="noreferrer"
-          className="hover:text-[#0B5D3B]"
-        >
-          WhatsApp
-        </a>
-        <Link to="/contact" className="hover:text-[#0B5D3B]">
-          Contact
-        </Link>
-        <Link to="/privacy" className="hover:text-[#0B5D3B]">
-          Privacy
-        </Link>
-      </div>
-    </div>
-  </footer>
-);
+    </footer>
+  );
+};
 
 const FullFooter = ({ brand, hasStories = false }) => {
-  const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
-  const tapStateRef = useRef({ count: 0, timerId: null });
+  const handleCopyrightTap = useStaffPortalTapTrigger();
   const whatsappUrl = buildWhatsAppUrl('Assalamu alaikum NuurPath team, I would like to inquire about your travel services.');
   const phoneEntries = getPhoneEntries(brand.phones);
   const companyLinks = getCompanyLinks(hasStories);
-
-  useEffect(() => () => {
-    if (tapStateRef.current.timerId) {
-      window.clearTimeout(tapStateRef.current.timerId);
-    }
-  }, []);
-
-  const handleCopyrightTap = () => {
-    if (tapStateRef.current.timerId) {
-      window.clearTimeout(tapStateRef.current.timerId);
-    }
-    tapStateRef.current.count += 1;
-    if (tapStateRef.current.count >= 5) {
-      tapStateRef.current.count = 0;
-      tapStateRef.current.timerId = null;
-      navigate(getStaffPortalEntryPath(user, isAuthenticated));
-      return;
-    }
-    tapStateRef.current.timerId = window.setTimeout(() => {
-      tapStateRef.current.count = 0;
-      tapStateRef.current.timerId = null;
-    }, 2500);
-  };
 
   return (
     <footer className="np-nuur-dark border-t border-[#153142] text-white">
@@ -207,7 +190,7 @@ const FullFooter = ({ brand, hasStories = false }) => {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pr-16 pt-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:pr-20 lg:mt-7 lg:pr-0">
-          <p onClick={handleCopyrightTap} className="select-none">© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <p onClick={handleCopyrightTap} className="inline-block select-none touch-manipulation py-2 -my-2">© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>

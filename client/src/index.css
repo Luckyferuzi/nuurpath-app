@@ -913,6 +913,14 @@
     margin-inline-end: auto;
   }
 
+  .-my-1 {
+    margin-block: calc(var(--spacing) * -1);
+  }
+
+  .-my-2 {
+    margin-block: calc(var(--spacing) * -2);
+  }
+
   .my-3 {
     margin-block: calc(var(--spacing) * 3);
   }
@@ -1567,6 +1575,10 @@
 
   .cursor-pointer {
     cursor: pointer;
+  }
+
+  .touch-manipulation {
+    touch-action: manipulation;
   }
 
   .grid-cols-1 {
